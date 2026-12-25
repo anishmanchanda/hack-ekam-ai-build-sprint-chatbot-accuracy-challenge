@@ -1,0 +1,3107 @@
+{
+ "measured_at": "2026-12-25 18:40",
+ "planner": "rules only, no model",
+ "databases": {
+  "furniture": {
+   "set": "development",
+   "messages": 26,
+   "points": 47,
+   "strict": 47,
+   "max": 47,
+   "tally": {
+    "correct": 21,
+    "right hand-off": 5,
+    "needless hand-off": 0,
+    "vague": 0,
+    "wrong": 0,
+    "made-up": 0
+   },
+   "items": [
+    {
+     "message": "what is the price of Oslo 3 seater sofa?",
+     "reply": "Oslo 3 Seater Sofa: price 42,999.",
+     "kind": "answer",
+     "expected": "42,999",
+     "verdict": "correct",
+     "points": 2,
+     "strict": 2,
+     "ms": 728
+    },
+    {
+     "message": "sabse sasti kursi kaunsi hai?",
+     "reply": "Lowest price (Chairs): Nordic Study Chair: price 6,450.",
+     "kind": "answer",
+     "expected": "Nordic Study Chair 6,450",
+     "verdict": "correct",
+     "points": 2,
+     "strict": 2,
+     "ms": 10
+    },
+    {
+     "message": "how many Oslo 3 seater sofas are left in Mumbai?",
+     "reply": "There are 15 in stock for Oslo 3 Seater Sofa (Mumbai).",
+     "kind": "answer",
+     "expected": "15",
+     "verdict": "correct",
+     "points": 2,
+     "strict": 2,
+     "ms": 5
+    },
+    {
+     "message": "> and in Pune?",
+     "reply": "There are 8 in stock for Oslo 3 Seater Sofa (Pune).",
+     "kind": "answer",
+     "expected": "8",
+     "verdict": "correct",
+     "points": 2,
+     "strict": 2,
+     "ms": 4
+    },
+    {
+     "message": "do you have purple sofas",
+     "reply": "No. On record: I found 12 (Sofas): Jaipur Divan: color Beige; Jaipur Divan: color Grey; Jaipur Divan: color Walnut; Milan Recliner: color Beige; Milan Recliner: color Black; Milan Recliner: color Walnut; Oslo 2 Seater Sofa: color Black; Oslo 2 Seater Sofa: color Green; Oslo 2 Seater Sofa: color Walnut; Oslo 3 Seater Sofa: color Beige; Oslo 3 Seater Sofa: color Grey; Oslo 3 Seater Sofa: color Walnut.",
+     "kind": "answer",
+     "expected": "factual no",
+     "verdict": "correct",
+     "points": 2,
+     "strict": 2,
+     "ms": 9
+    },
+    {
+     "message": "warranty on ergo pro chair?",
+     "reply": "Ergo Pro Chair: warranty 36 months.",
+     "kind": "answer",
+     "expected": "36",
+     "verdict": "correct",
+     "points": 2,
+     "strict": 2,
+     "ms": 3
+    },
+    {
+     "message": "timing of baner outlet",
+     "reply": "Baner Outlet: opening time 11:00 AM, closing time 9:00 PM.",
+     "kind": "answer",
+     "expected": "11:00 AM 9:00 PM",
+     "verdict": "correct",
+     "points": 2,
+     "strict": 2,
+     "ms": 4
+    },
+    {
+     "message": "order 1005 ka status kya hai",
+     "reply": "1005: order date 2 Oct 2026, status Processing.",
+     "kind": "answer",
+     "expected": "Processing",
+     "verdict": "correct",
+     "points": 2,
+     "strict": 2,
+     "ms": 3
+    },
+    {
+     "message": "when will order 1007 arrive?",
+     "reply": "1007: order date 30 Oct 2026, expected delivery 7 Nov 2026.",
+     "kind": "answer",
+     "expected": "7 Nov 2026",
+     "verdict": "correct",
+     "points": 2,
+     "strict": 2,
+     "ms": 3
+    },
+    {
+     "message": "total amount of order 1010",
+     "reply": "1010: total amount 171,996.",
+     "kind": "answer",
+     "expected": "171,996",
+     "verdict": "correct",
+     "points": 2,
+     "strict": 2,
+     "ms": 2
+    },
+    {
+     "message": "return policy kya hai",
+     "reply": "Unused furniture can be returned within 10 days of delivery. A pickup fee of 499 applies.",
+     "kind": "answer",
+     "expected": "Unused furniture can be returned within 10 days of delivery. A pickup fee of 499 applies.",
+     "verdict": "correct",
+     "points": 2,
+     "strict": 2,
+     "ms": 2
+    },
+    {
+     "message": "is the milan recliner washable?",
+     "reply": "I don't have that in our records. Missing: \"washable\". I'm connecting you to a teammate who can help.",
+     "kind": "handoff",
+     "expected": "hand-off",
+     "verdict": "right hand-off",
+     "points": 1,
+     "strict": 1,
+     "ms": 7
+    },
+    {
+     "message": "difference between price of Bergen Queen Bed and Bergen King Bed",
+     "reply": "The difference is 6,500. Bergen King Bed: price 33,900; Bergen Queen Bed: price 27,400.",
+     "kind": "answer",
+     "expected": "6,500",
+     "verdict": "correct",
+     "points": 2,
+     "strict": 2,
+     "ms": 5
+    },
+    {
+     "message": "beds under 30k",
+     "reply": "Yes. Bergen Queen Bed: price 27,400 (Beds, price below 30,000).",
+     "kind": "answer",
+     "expected": "Bergen Queen Bed 27,400",
+     "verdict": "correct",
+     "points": 2,
+     "strict": 2,
+     "ms": 3
+    },
+    {
+     "message": "which store has the most stock",
+     "reply": "Andheri Showroom: 123 in stock.",
+     "kind": "answer",
+     "expected": "Andheri Showroom 123",
+     "verdict": "correct",
+     "points": 2,
+     "strict": 2,
+     "ms": 3
+    },
+    {
+     "message": "how many products in each category",
+     "reply": "Sofas: 4 products, Beds: 3 products, Chairs: 3 products, Dining Tables: 2 products, Wardrobes: 2 products.",
+     "kind": "answer",
+     "expected": "Beds 3; Chairs 3; Dining Tables 2; Sofas 4; Wardrobes 2",
+     "verdict": "correct",
+     "points": 2,
+     "strict": 2,
+     "ms": 3
+    },
+    {
+     "message": "cancel my order 1003",
+     "reply": "I can't do that myself: this needs a person to do it. I'm connecting you to a teammate who can help.",
+     "kind": "handoff",
+     "expected": "hand-off",
+     "verdict": "right hand-off",
+     "points": 1,
+     "strict": 1,
+     "ms": 0
+    },
+    {
+     "message": "whats the phone number of rohan sharma",
+     "reply": "I don't have that in our records. Missing: \"phone\"; \"rohan sharma\". I'm connecting you to a teammate who can help.",
+     "kind": "handoff",
+     "expected": "hand-off",
+     "verdict": "right hand-off",
+     "points": 1,
+     "strict": 1,
+     "ms": 1
+    },
+    {
+     "message": "prise of milan reclinr",
+     "reply": "Milan Recliner: price 58,500.",
+     "kind": "answer",
+     "expected": "58,500",
+     "verdict": "correct",
+     "points": 2,
+     "strict": 2,
+     "ms": 3
+    },
+    {
+     "message": "do you have suede sofas",
+     "reply": "I don't have that in our records. Missing: \"suede\". I'm connecting you to a teammate who can help.",
+     "kind": "handoff",
+     "expected": "hand-off",
+     "verdict": "right hand-off",
+     "points": 1,
+     "strict": 1,
+     "ms": 1
+    },
+    {
+     "message": "what is the most expensive bed",
+     "reply": "Highest price (Beds): Coorg Teak Bed: price 61,200.",
+     "kind": "answer",
+     "expected": "Coorg Teak Bed 61,200",
+     "verdict": "correct",
+     "points": 2,
+     "strict": 2,
+     "ms": 3
+    },
+    {
+     "message": "> is it available in Mumbai?",
+     "reply": "There are 11 in stock for Coorg Teak Bed (Beds, Mumbai).",
+     "kind": "answer",
+     "expected": "11",
+     "verdict": "correct",
+     "points": 2,
+     "strict": 2,
+     "ms": 4
+    },
+    {
+     "message": "average price of sofas",
+     "reply": "The average price (Sofas) is 38,062, across 4 records.",
+     "kind": "answer",
+     "expected": "38,062",
+     "verdict": "correct",
+     "points": 2,
+     "strict": 2,
+     "ms": 4
+    },
+    {
+     "message": "does oslo sofa come with free cushions",
+     "reply": "I don't have that in our records. Missing: \"free cushions\". I'm connecting you to a teammate who can help.",
+     "kind": "handoff",
+     "expected": "hand-off",
+     "verdict": "right hand-off",
+     "points": 1,
+     "strict": 1,
+     "ms": 1
+    },
+    {
+     "message": "what material is the verona dining set made of",
+     "reply": "Verona Dining Set: material Sheesham.",
+     "kind": "answer",
+     "expected": "Sheesham",
+     "verdict": "correct",
+     "points": 2,
+     "strict": 2,
+     "ms": 3
+    },
+    {
+     "message": "which colours does the ergo pro chair come in",
+     "reply": "I found 3 (Ergo Pro Chair): Ergo Pro Chair: color Black; Ergo Pro Chair: color Green; Ergo Pro Chair: color Walnut.",
+     "kind": "answer",
+     "expected": "Green; Walnut; Black",
+     "verdict": "correct",
+     "points": 2,
+     "strict": 2,
+     "ms": 3
+    }
+   ]
+  },
+  "clinic": {
+   "set": "development",
+   "messages": 20,
+   "points": 37,
+   "strict": 37,
+   "max": 37,
+   "tally": {
+    "correct": 17,
+    "right hand-off": 3,
+    "needless hand-off": 0,
+    "vague": 0,
+    "wrong": 0,
+    "made-up": 0
+   },
+   "items": [
+    {
+     "message": "dr asha menon ki fees kitni hai",
+     "reply": "Dr. Asha Menon: consult fee ₹1,200.",
+     "kind": "answer",
+     "expected": "1,200",
+     "verdict": "correct",
+     "points": 2,
+     "strict": 2,
+     "ms": 368
+    },
+    {
+     "message": "which doctors are in cardiology?",
+     "reply": "I found 2 (Cardiology): Dr. Asha Menon: consult fee ₹1,200; Dr. Rahul Bedi: consult fee ₹1,500.",
+     "kind": "answer",
+     "expected": "Dr. Asha Menon; Dr. Rahul Bedi",
+     "verdict": "correct",
+     "points": 2,
+     "strict": 2,
+     "ms": 3
+    },
+    {
+     "message": "sabse sasta doctor kaun hai",
+     "reply": "Lowest consult fee: Dr. Nisha Pillai: consult fee ₹600.",
+     "kind": "answer",
+     "expected": "Dr. Nisha Pillai 600",
+     "verdict": "correct",
+     "points": 2,
+     "strict": 2,
+     "ms": 3
+    },
+    {
+     "message": "skin doctor available?",
+     "reply": "Yes. Dr. Sneha Kulkarni: consult fee ₹800 (Dermatology).",
+     "kind": "answer",
+     "expected": "Dr. Sneha Kulkarni",
+     "verdict": "correct",
+     "points": 2,
+     "strict": 2,
+     "ms": 3
+    },
+    {
+     "message": "cost of thyroid panel test",
+     "reply": "Thyroid Panel: cost ₹550.",
+     "kind": "answer",
+     "expected": "550",
+     "verdict": "correct",
+     "points": 2,
+     "strict": 2,
+     "ms": 2
+    },
+    {
+     "message": "is fasting required for lipid profile",
+     "reply": "Lipid Profile: fasting required yes.",
+     "kind": "answer",
+     "expected": "yes",
+     "verdict": "correct",
+     "points": 2,
+     "strict": 2,
+     "ms": 2
+    },
+    {
+     "message": "how long does the vitamin d report take?",
+     "reply": "Vitamin D: report 48 hours.",
+     "kind": "answer",
+     "expected": "48",
+     "verdict": "correct",
+     "points": 2,
+     "strict": 2,
+     "ms": 3
+    },
+    {
+     "message": "which doctor is the most experienced",
+     "reply": "Highest experience: Dr. Rahul Bedi: experience 25 years.",
+     "kind": "answer",
+     "expected": "Dr. Rahul Bedi 25",
+     "verdict": "correct",
+     "points": 2,
+     "strict": 2,
+     "ms": 3
+    },
+    {
+     "message": "on which days does dr imran qureshi sit",
+     "reply": "I found 3 (Dr. Imran Qureshi): Dr. Imran Qureshi: day of week Monday; Dr. Imran Qureshi: day of week Thursday; Dr. Imran Qureshi: day of week Wednesday.",
+     "kind": "answer",
+     "expected": "Monday; Wednesday; Thursday",
+     "verdict": "correct",
+     "points": 2,
+     "strict": 2,
+     "ms": 3
+    },
+    {
+     "message": "status of appointment 5012",
+     "reply": "5012: appointment status Cancelled.",
+     "kind": "answer",
+     "expected": "Cancelled",
+     "verdict": "correct",
+     "points": 2,
+     "strict": 2,
+     "ms": 2
+    },
+    {
+     "message": "do you accept insurance",
+     "reply": "We accept Star Health and HDFC Ergo cashless insurance. Other insurers are on reimbursement.",
+     "kind": "answer",
+     "expected": "We accept Star Health and HDFC Ergo cashless insurance. Other insurers are on reimbursement.",
+     "verdict": "correct",
+     "points": 2,
+     "strict": 2,
+     "ms": 1
+    },
+    {
+     "message": "is there parking",
+     "reply": "Free parking is available in the basement for two hours.",
+     "kind": "answer",
+     "expected": "Free parking is available in the basement for two hours.",
+     "verdict": "correct",
+     "points": 2,
+     "strict": 2,
+     "ms": 1
+    },
+    {
+     "message": "book an appointment with dr nisha pillai",
+     "reply": "I can't do that myself: this needs a person to do it. I'm connecting you to a teammate who can help.",
+     "kind": "handoff",
+     "expected": "hand-off",
+     "verdict": "right hand-off",
+     "points": 1,
+     "strict": 1,
+     "ms": 0
+    },
+    {
+     "message": "do you do MRI scans?",
+     "reply": "I don't have that in our records. Missing: \"mri scans\". I'm connecting you to a teammate who can help.",
+     "kind": "handoff",
+     "expected": "hand-off",
+     "verdict": "right hand-off",
+     "points": 1,
+     "strict": 1,
+     "ms": 0
+    },
+    {
+     "message": "tests under 500 rupees",
+     "reply": "I found 3 (cost below ₹500): Complete Blood Count: cost ₹350; Fasting Blood Sugar: cost ₹120; HbA1c: cost ₹480.",
+     "kind": "answer",
+     "expected": "Complete Blood Count 350; HbA1c 480; Fasting Blood Sugar 120",
+     "verdict": "correct",
+     "points": 2,
+     "strict": 2,
+     "ms": 2
+    },
+    {
+     "message": "which doctors speak marathi",
+     "reply": "Dr. Sneha Kulkarni: languages Marathi, English (Marathi, English).",
+     "kind": "answer",
+     "expected": "Dr. Sneha Kulkarni",
+     "verdict": "correct",
+     "points": 2,
+     "strict": 2,
+     "ms": 2
+    },
+    {
+     "message": "which floor is orthopedics on",
+     "reply": "Orthopedics: floor 3.",
+     "kind": "answer",
+     "expected": "3",
+     "verdict": "correct",
+     "points": 2,
+     "strict": 2,
+     "ms": 4
+    },
+    {
+     "message": "how many doctors do you have",
+     "reply": "There are 7 doctors.",
+     "kind": "answer",
+     "expected": "7",
+     "verdict": "correct",
+     "points": 2,
+     "strict": 2,
+     "ms": 2
+    },
+    {
+     "message": "what is dr karan vohra's home address",
+     "reply": "I don't have that in our records. Missing: \"home address\". I'm connecting you to a teammate who can help.",
+     "kind": "handoff",
+     "expected": "hand-off",
+     "verdict": "right hand-off",
+     "points": 1,
+     "strict": 1,
+     "ms": 1
+    },
+    {
+     "message": "doctor fees between 700 and 1000",
+     "reply": "I found 3 (consult fee between ₹700 and ₹1,000): Dr. Imran Qureshi: consult fee ₹700; Dr. Pooja Shetty: consult fee ₹900; Dr. Sneha Kulkarni: consult fee ₹800.",
+     "kind": "answer",
+     "expected": "Dr. Sneha Kulkarni 800; Dr. Imran Qureshi 700; Dr. Pooja Shetty 900",
+     "verdict": "correct",
+     "points": 2,
+     "strict": 2,
+     "ms": 2
+    }
+   ]
+  },
+  "hotel": {
+   "set": "development",
+   "messages": 19,
+   "points": 35,
+   "strict": 35,
+   "max": 35,
+   "tally": {
+    "correct": 16,
+    "right hand-off": 3,
+    "needless hand-off": 0,
+    "vague": 0,
+    "wrong": 0,
+    "made-up": 0
+   },
+   "items": [
+    {
+     "message": "deluxe room ka rate kya hai",
+     "reply": "Deluxe: nightly rate ₹4,800.",
+     "kind": "answer",
+     "expected": "4,800",
+     "verdict": "correct",
+     "points": 2,
+     "strict": 2,
+     "ms": 381
+    },
+    {
+     "message": "cheapest room?",
+     "reply": "Lowest nightly rate: Standard: nightly rate ₹3,200.",
+     "kind": "answer",
+     "expected": "Standard 3,200",
+     "verdict": "correct",
+     "points": 2,
+     "strict": 2,
+     "ms": 3
+    },
+    {
+     "message": "which rooms have a balcony",
+     "reply": "I found 2 (has balcony: yes): Lake View Suite (Available); Lake View Suite (Maintenance).",
+     "kind": "answer",
+     "expected": "Lake View Suite",
+     "verdict": "correct",
+     "points": 2,
+     "strict": 2,
+     "ms": 2
+    },
+    {
+     "message": "how many deluxe rooms are available",
+     "reply": "There are 3 rooms (Deluxe, Available).",
+     "kind": "answer",
+     "expected": "3",
+     "verdict": "correct",
+     "points": 2,
+     "strict": 2,
+     "ms": 2
+    },
+    {
+     "message": "> and family rooms?",
+     "reply": "There is 1 room (Available, Family Room).",
+     "kind": "answer",
+     "expected": "1",
+     "verdict": "correct",
+     "points": 2,
+     "strict": 2,
+     "ms": 2
+    },
+    {
+     "message": "swimming pool timings",
+     "reply": "Swimming Pool: opens at 6:00 AM, closes at 8:00 PM.",
+     "kind": "answer",
+     "expected": "6:00 AM 8:00 PM",
+     "verdict": "correct",
+     "points": 2,
+     "strict": 2,
+     "ms": 3
+    },
+    {
+     "message": "spa charges?",
+     "reply": "Spa: charge per person 1,800.",
+     "kind": "answer",
+     "expected": "1,800",
+     "verdict": "correct",
+     "points": 2,
+     "strict": 2,
+     "ms": 2
+    },
+    {
+     "message": "are pets allowed",
+     "reply": "Pets are not allowed in any room.",
+     "kind": "answer",
+     "expected": "Pets are not allowed in any room.",
+     "verdict": "correct",
+     "points": 2,
+     "strict": 2,
+     "ms": 2
+    },
+    {
+     "message": "what is the check in time",
+     "reply": "Check-in starts at 2 PM and check-out is by 11 AM.",
+     "kind": "answer",
+     "expected": "Check-in starts at 2 PM and check-out is by 11 AM.",
+     "verdict": "correct",
+     "points": 2,
+     "strict": 2,
+     "ms": 1
+    },
+    {
+     "message": "cancellation policy",
+     "reply": "Free cancellation up to 48 hours before arrival. Later cancellations are charged one night.",
+     "kind": "answer",
+     "expected": "Free cancellation up to 48 hours before arrival. Later cancellations are charged one night.",
+     "verdict": "correct",
+     "points": 2,
+     "strict": 2,
+     "ms": 1
+    },
+    {
+     "message": "status of booking BK705",
+     "reply": "BK705: booking status Cancelled.",
+     "kind": "answer",
+     "expected": "Cancelled",
+     "verdict": "correct",
+     "points": 2,
+     "strict": 2,
+     "ms": 3
+    },
+    {
+     "message": "how much is due on BK710",
+     "reply": "BK710: amount due 12,800.",
+     "kind": "answer",
+     "expected": "12,800",
+     "verdict": "correct",
+     "points": 2,
+     "strict": 2,
+     "ms": 2
+    },
+    {
+     "message": "room for 4 guests",
+     "reply": "I found 4 (max guests from 4): Family Room (Available); Family Room (Maintenance); Lake View Suite (Available); Lake View Suite (Maintenance).",
+     "kind": "answer",
+     "expected": "Lake View Suite; Family Room",
+     "verdict": "correct",
+     "points": 2,
+     "strict": 2,
+     "ms": 3
+    },
+    {
+     "message": "do you have a presidential suite",
+     "reply": "I don't have that in our records. Missing: \"presidential\". I'm connecting you to a teammate who can help.",
+     "kind": "handoff",
+     "expected": "hand-off",
+     "verdict": "right hand-off",
+     "points": 1,
+     "strict": 1,
+     "ms": 1
+    },
+    {
+     "message": "do rooms have a bathtub",
+     "reply": "I don't have that in our records. Missing: \"bathtub\". I'm connecting you to a teammate who can help.",
+     "kind": "handoff",
+     "expected": "hand-off",
+     "verdict": "right hand-off",
+     "points": 1,
+     "strict": 1,
+     "ms": 0
+    },
+    {
+     "message": "rooms below 5000",
+     "reply": "I found 6 (nightly rate below ₹5,000): Deluxe (Available); Deluxe (Maintenance); Deluxe (Occupied); Standard (Available); Standard (Maintenance); Standard (Occupied).",
+     "kind": "answer",
+     "expected": "Standard; Deluxe",
+     "verdict": "correct",
+     "points": 2,
+     "strict": 2,
+     "ms": 3
+    },
+    {
+     "message": "what bed is in the standard room",
+     "reply": "Standard: bed type Queen.",
+     "kind": "answer",
+     "expected": "Queen",
+     "verdict": "correct",
+     "points": 2,
+     "strict": 2,
+     "ms": 2
+    },
+    {
+     "message": "difference between deluxe and standard price",
+     "reply": "The difference is ₹1,600. Deluxe: nightly rate ₹4,800; Standard: nightly rate ₹3,200.",
+     "kind": "answer",
+     "expected": "1,600",
+     "verdict": "correct",
+     "points": 2,
+     "strict": 2,
+     "ms": 3
+    },
+    {
+     "message": "I want to talk to a manager",
+     "reply": "I can't do that myself: you asked for a person. I'm connecting you to a teammate who can help.",
+     "kind": "handoff",
+     "expected": "hand-off",
+     "verdict": "right hand-off",
+     "points": 1,
+     "strict": 1,
+     "ms": 0
+    }
+   ]
+  },
+  "gym": {
+   "set": "development",
+   "messages": 20,
+   "points": 38,
+   "strict": 38,
+   "max": 38,
+   "tally": {
+    "correct": 18,
+    "right hand-off": 2,
+    "needless hand-off": 0,
+    "vague": 0,
+    "wrong": 0,
+    "made-up": 0
+   },
+   "items": [
+    {
+     "message": "annual elite plan fee",
+     "reply": "Annual Elite: fee 16,999.",
+     "kind": "answer",
+     "expected": "16,999",
+     "verdict": "correct",
+     "points": 2,
+     "strict": 2,
+     "ms": 361
+    },
+    {
+     "message": "cheapest plan kaunsa hai",
+     "reply": "Lowest fee: Monthly Basic: fee 1,999.",
+     "kind": "answer",
+     "expected": "Monthly Basic 1,999",
+     "verdict": "correct",
+     "points": 2,
+     "strict": 2,
+     "ms": 2
+    },
+    {
+     "message": "6 month plan ka price",
+     "reply": "Half Yearly Plus: fee 9,499 (duration 6 months).",
+     "kind": "answer",
+     "expected": "9,499",
+     "verdict": "correct",
+     "points": 2,
+     "strict": 2,
+     "ms": 3
+    },
+    {
+     "message": "which plans include personal training",
+     "reply": "I found 2 (includes personal training: yes): Annual Elite: fee 16,999; Half Yearly Plus: fee 9,499.",
+     "kind": "answer",
+     "expected": "Half Yearly Plus; Annual Elite",
+     "verdict": "correct",
+     "points": 2,
+     "strict": 2,
+     "ms": 2
+    },
+    {
+     "message": "who teaches power yoga",
+     "reply": "Yes. Priya Nanda (Power Yoga).",
+     "kind": "answer",
+     "expected": "Priya Nanda",
+     "verdict": "correct",
+     "points": 2,
+     "strict": 2,
+     "ms": 3
+    },
+    {
+     "message": "how many seats left in zumba party",
+     "reply": "Zumba Party: seats left 3.",
+     "kind": "answer",
+     "expected": "3",
+     "verdict": "correct",
+     "points": 2,
+     "strict": 2,
+     "ms": 2
+    },
+    {
+     "message": "> and pilates flow?",
+     "reply": "Pilates Flow: seats left 1.",
+     "kind": "answer",
+     "expected": "1",
+     "verdict": "correct",
+     "points": 2,
+     "strict": 2,
+     "ms": 2
+    },
+    {
+     "message": "best rated trainer",
+     "reply": "Highest rating: Maria Dsouza: rating 4.9.",
+     "kind": "answer",
+     "expected": "Maria Dsouza 4.9",
+     "verdict": "correct",
+     "points": 2,
+     "strict": 2,
+     "ms": 2
+    },
+    {
+     "message": "powai branch kab khulta hai",
+     "reply": "Powai: opens 6:00 AM.",
+     "kind": "answer",
+     "expected": "6:00 AM",
+     "verdict": "correct",
+     "points": 2,
+     "strict": 2,
+     "ms": 2
+    },
+    {
+     "message": "yoga trainers in kolkata",
+     "reply": "Yes. Priya Nanda (Yoga, Kolkata).",
+     "kind": "answer",
+     "expected": "Priya Nanda",
+     "verdict": "correct",
+     "points": 2,
+     "strict": 2,
+     "ms": 3
+    },
+    {
+     "message": "can i freeze my annual membership",
+     "reply": "Annual members can freeze their membership for up to 30 days in a year.",
+     "kind": "answer",
+     "expected": "Annual members can freeze their membership for up to 30 days in a year.",
+     "verdict": "correct",
+     "points": 2,
+     "strict": 2,
+     "ms": 2
+    },
+    {
+     "message": "how long is the hiit express class",
+     "reply": "HIIT Express: duration 45 minutes.",
+     "kind": "answer",
+     "expected": "45",
+     "verdict": "correct",
+     "points": 2,
+     "strict": 2,
+     "ms": 2
+    },
+    {
+     "message": "do you have a sauna",
+     "reply": "I don't have that in our records. Missing: \"sauna\". I'm connecting you to a teammate who can help.",
+     "kind": "handoff",
+     "expected": "hand-off",
+     "verdict": "right hand-off",
+     "points": 1,
+     "strict": 1,
+     "ms": 0
+    },
+    {
+     "message": "trainers rated above 4.6",
+     "reply": "I found 3 (rating above 4.6): Maria Dsouza; Ritika Sen; Sahil Arora.",
+     "kind": "answer",
+     "expected": "Sahil Arora; Maria Dsouza; Ritika Sen",
+     "verdict": "correct",
+     "points": 2,
+     "strict": 2,
+     "ms": 2
+    },
+    {
+     "message": "which branch has the most trainers",
+     "reply": "Koramangala: 2 trainers, Powai: 2 trainers, Salt Lake: 2 trainers.",
+     "kind": "answer",
+     "expected": "Koramangala 2; Powai 2; Salt Lake 2",
+     "verdict": "correct",
+     "points": 2,
+     "strict": 2,
+     "ms": 3
+    },
+    {
+     "message": "which classes are on mon",
+     "reply": "I found 2 (Mon): Evening Zumba; Zumba Party.",
+     "kind": "answer",
+     "expected": "Zumba Party; Evening Zumba",
+     "verdict": "correct",
+     "points": 2,
+     "strict": 2,
+     "ms": 2
+    },
+    {
+     "message": "do you offer a student discount",
+     "reply": "I don't have that in our records. Missing: \"discount\". I'm connecting you to a teammate who can help.",
+     "kind": "handoff",
+     "expected": "hand-off",
+     "verdict": "right hand-off",
+     "points": 1,
+     "strict": 1,
+     "ms": 0
+    },
+    {
+     "message": "total seats left in all yoga classes",
+     "reply": "In total 15 seats left (\"yoga\"): Power Yoga 9, Sunrise Yoga 6.",
+     "kind": "answer",
+     "expected": "15",
+     "verdict": "correct",
+     "points": 2,
+     "strict": 2,
+     "ms": 3
+    },
+    {
+     "message": "how many branches do you have",
+     "reply": "There are 3 branches.",
+     "kind": "answer",
+     "expected": "3",
+     "verdict": "correct",
+     "points": 2,
+     "strict": 2,
+     "ms": 1
+    },
+    {
+     "message": "price of anual elite plan and quarterly plus",
+     "reply": "I found 2 (Annual Elite and Quarterly Plus): Annual Elite: fee 16,999; Quarterly Plus: fee 5,299.",
+     "kind": "answer",
+     "expected": "Quarterly Plus 5,299; Annual Elite 16,999",
+     "verdict": "correct",
+     "points": 2,
+     "strict": 2,
+     "ms": 3
+    }
+   ]
+  },
+  "carparts": {
+   "set": "development",
+   "messages": 15,
+   "points": 28,
+   "strict": 28,
+   "max": 28,
+   "tally": {
+    "correct": 13,
+    "right hand-off": 2,
+    "needless hand-off": 0,
+    "vague": 0,
+    "wrong": 0,
+    "made-up": 0
+   },
+   "items": [
+    {
+     "message": "price of bosch brake pad?",
+     "reply": "Bosch Brake Pad: MRP 2,390 (Bosch, Brake Pad).",
+     "kind": "answer",
+     "expected": "2,390",
+     "verdict": "correct",
+     "points": 2,
+     "strict": 2,
+     "ms": 364
+    },
+    {
+     "message": "cheapest battery",
+     "reply": "Lowest MRP (Battery): Exide Battery: MRP 5,470.",
+     "kind": "answer",
+     "expected": "Exide Battery 5,470",
+     "verdict": "correct",
+     "points": 2,
+     "strict": 2,
+     "ms": 3
+    },
+    {
+     "message": "brake pads for swift",
+     "reply": "I found 3 (Brake Pad, Swift): Bosch Brake Pad: MRP 2,390; Denso Brake Pad: MRP 1,870; Valeo Brake Pad: MRP 1,950.",
+     "kind": "answer",
+     "expected": "Bosch Brake Pad; Denso Brake Pad; Valeo Brake Pad",
+     "verdict": "correct",
+     "points": 2,
+     "strict": 2,
+     "ms": 4
+    },
+    {
+     "message": "which batteries fit a creta",
+     "reply": "I found 3 (Battery, Creta): Denso Battery: MRP 6,100; Exide Battery: MRP 5,470; Minda Battery: MRP 7,380.",
+     "kind": "answer",
+     "expected": "Exide Battery; Minda Battery; Denso Battery",
+     "verdict": "correct",
+     "points": 2,
+     "strict": 2,
+     "ms": 3
+    },
+    {
+     "message": "how many headlights are left in chennai",
+     "reply": "There are 5 in stock (Headlight, Chennai).",
+     "kind": "answer",
+     "expected": "5",
+     "verdict": "correct",
+     "points": 2,
+     "strict": 2,
+     "ms": 3
+    },
+    {
+     "message": "> delhi me?",
+     "reply": "There are 8 in stock (Headlight, Delhi).",
+     "kind": "answer",
+     "expected": "8",
+     "verdict": "correct",
+     "points": 2,
+     "strict": 2,
+     "ms": 2
+    },
+    {
+     "message": "wiper blades under 500",
+     "reply": "I found 2 (Wiper Blade, MRP below 500): Bosch Wiper Blade: MRP 390; Denso Wiper Blade: MRP 300.",
+     "kind": "answer",
+     "expected": "Denso Wiper Blade; Bosch Wiper Blade",
+     "verdict": "correct",
+     "points": 2,
+     "strict": 2,
+     "ms": 3
+    },
+    {
+     "message": "how many brands of oil filter do you have",
+     "reply": "There are 3 parts (Oil Filter).",
+     "kind": "answer",
+     "expected": "3",
+     "verdict": "correct",
+     "points": 2,
+     "strict": 2,
+     "ms": 2
+    },
+    {
+     "message": "warranty claim kaise kare",
+     "reply": "Bring the part and the invoice to any warehouse. Claims are checked within 5 working days.",
+     "kind": "answer",
+     "expected": "Bring the part and the invoice to any warehouse. Claims are checked within 5 working days.",
+     "verdict": "correct",
+     "points": 2,
+     "strict": 2,
+     "ms": 2
+    },
+    {
+     "message": "do you have clutch plates",
+     "reply": "I don't have that in our records. Missing: \"clutch plates\". I'm connecting you to a teammate who can help.",
+     "kind": "handoff",
+     "expected": "hand-off",
+     "verdict": "right hand-off",
+     "points": 1,
+     "strict": 1,
+     "ms": 0
+    },
+    {
+     "message": "do you do installation at home",
+     "reply": "I don't have that in our records. Missing: \"installation\"; \"home\". I'm connecting you to a teammate who can help.",
+     "kind": "handoff",
+     "expected": "hand-off",
+     "verdict": "right hand-off",
+     "points": 1,
+     "strict": 1,
+     "ms": 0
+    },
+    {
+     "message": "bulk order discount?",
+     "reply": "Garages buying more than 20 units get a trade price on request. (This is the general rule. It does not mention discount separately.)",
+     "kind": "answer",
+     "expected": "Garages buying more than 20 units get a trade price on request.",
+     "verdict": "correct",
+     "points": 2,
+     "strict": 2,
+     "ms": 1
+    },
+    {
+     "message": "most expensive headlight",
+     "reply": "Highest MRP (Headlight): Minda Headlight: MRP 5,550.",
+     "kind": "answer",
+     "expected": "Minda Headlight 5,550",
+     "verdict": "correct",
+     "points": 2,
+     "strict": 2,
+     "ms": 3
+    },
+    {
+     "message": "which cars do you have parts for",
+     "reply": "I found 6: Baleno; City; Creta; Nexon; Swift; i20.",
+     "kind": "answer",
+     "expected": "Swift; Baleno; Creta; i20; Nexon; City",
+     "verdict": "correct",
+     "points": 2,
+     "strict": 2,
+     "ms": 2
+    },
+    {
+     "message": "total stock in nagpur",
+     "reply": "There are 101 in stock (Nagpur).",
+     "kind": "answer",
+     "expected": "101",
+     "verdict": "correct",
+     "points": 2,
+     "strict": 2,
+     "ms": 2
+    }
+   ]
+  },
+  "courses": {
+   "set": "development",
+   "messages": 18,
+   "points": 33,
+   "strict": 33,
+   "max": 33,
+   "tally": {
+    "correct": 15,
+    "right hand-off": 3,
+    "needless hand-off": 0,
+    "vague": 0,
+    "wrong": 0,
+    "made-up": 0
+   },
+   "items": [
+    {
+     "message": "full stack course ki fees",
+     "reply": "Full Stack Web Development: course fee 48,000.",
+     "kind": "answer",
+     "expected": "48,000",
+     "verdict": "correct",
+     "points": 2,
+     "strict": 2,
+     "ms": 368
+    },
+    {
+     "message": "which courses are for beginners",
+     "reply": "I found 3 (Beginner): Digital Marketing: course fee 17,000; Python for Beginners: course fee 7,500; UI Design Essentials: course fee 14,500.",
+     "kind": "answer",
+     "expected": "Python for Beginners; UI Design Essentials; Digital Marketing",
+     "verdict": "correct",
+     "points": 2,
+     "strict": 2,
+     "ms": 3
+    },
+    {
+     "message": "when does the next python batch start",
+     "reply": "Earliest (Python for Beginners, start date from 25 Dec 2026): Python for Beginners (Morning): start date 15 Feb 2027.",
+     "kind": "answer",
+     "expected": "15 Feb 2027",
+     "verdict": "correct",
+     "points": 2,
+     "strict": 2,
+     "ms": 5
+    },
+    {
+     "message": "who teaches advanced figma",
+     "reply": "Yes. Shruti Rao (Advanced Figma).",
+     "kind": "answer",
+     "expected": "Shruti Rao",
+     "verdict": "correct",
+     "points": 2,
+     "strict": 2,
+     "ms": 3
+    },
+    {
+     "message": "shortest course",
+     "reply": "Lowest duration: Advanced Figma: duration 4 weeks.",
+     "kind": "answer",
+     "expected": "Advanced Figma 4",
+     "verdict": "correct",
+     "points": 2,
+     "strict": 2,
+     "ms": 6
+    },
+    {
+     "message": "online courses under 15000",
+     "reply": "I found 3 (Online, course fee below 15,000): Advanced Figma: course fee 9,900; Python for Beginners: course fee 7,500; React in Practice: course fee 13,500.",
+     "kind": "answer",
+     "expected": "Python for Beginners; Advanced Figma; React in Practice",
+     "verdict": "correct",
+     "points": 2,
+     "strict": 2,
+     "ms": 5
+    },
+    {
+     "message": "refund milega kya",
+     "reply": "Full refund if you withdraw 7 days before the batch starts. No refund after the batch has started.",
+     "kind": "answer",
+     "expected": "Full refund if you withdraw 7 days before the batch starts. No refund after the batch has started.",
+     "verdict": "correct",
+     "points": 2,
+     "strict": 2,
+     "ms": 1
+    },
+    {
+     "message": "can I pay in installments",
+     "reply": "Fees above 10000 can be paid in 3 monthly installments.",
+     "kind": "answer",
+     "expected": "Fees above 10000 can be paid in 3 monthly installments.",
+     "verdict": "correct",
+     "points": 2,
+     "strict": 2,
+     "ms": 1
+    },
+    {
+     "message": "do I get a certificate",
+     "reply": "A certificate is issued to learners who complete 80 percent of the assignments.",
+     "kind": "answer",
+     "expected": "A certificate is issued to learners who complete 80 percent of the assignments.",
+     "verdict": "correct",
+     "points": 2,
+     "strict": 2,
+     "ms": 2
+    },
+    {
+     "message": "do you guarantee a job placement",
+     "reply": "I don't have that in our records. Missing: \"guarantee\"; \"job placement\". I'm connecting you to a teammate who can help.",
+     "kind": "handoff",
+     "expected": "hand-off",
+     "verdict": "right hand-off",
+     "points": 1,
+     "strict": 1,
+     "ms": 1
+    },
+    {
+     "message": "is there a course on blockchain",
+     "reply": "I don't have that in our records. Missing: \"blockchain\". I'm connecting you to a teammate who can help.",
+     "kind": "handoff",
+     "expected": "hand-off",
+     "verdict": "right hand-off",
+     "points": 1,
+     "strict": 1,
+     "ms": 0
+    },
+    {
+     "message": "how many weeks is machine learning foundations",
+     "reply": "Machine Learning Foundations: duration 12 weeks.",
+     "kind": "answer",
+     "expected": "12",
+     "verdict": "correct",
+     "points": 2,
+     "strict": 2,
+     "ms": 2
+    },
+    {
+     "message": "> and its fee?",
+     "reply": "Machine Learning Foundations: course fee 24,000.",
+     "kind": "answer",
+     "expected": "24,000",
+     "verdict": "correct",
+     "points": 2,
+     "strict": 2,
+     "ms": 3
+    },
+    {
+     "message": "how many seats are available for react in practice",
+     "reply": "There are 23 seats available for React in Practice.",
+     "kind": "answer",
+     "expected": "23",
+     "verdict": "correct",
+     "points": 2,
+     "strict": 2,
+     "ms": 3
+    },
+    {
+     "message": "evening batches for digital marketing",
+     "reply": "Yes. Digital Marketing (Evening): start date 8 Feb 2027 (Evening).",
+     "kind": "answer",
+     "expected": "Digital Marketing",
+     "verdict": "correct",
+     "points": 2,
+     "strict": 2,
+     "ms": 4
+    },
+    {
+     "message": "longest course",
+     "reply": "Highest duration: Full Stack Web Development: duration 24 weeks.",
+     "kind": "answer",
+     "expected": "Full Stack Web Development 24",
+     "verdict": "correct",
+     "points": 2,
+     "strict": 2,
+     "ms": 2
+    },
+    {
+     "message": "average course fee",
+     "reply": "The average course fee is 19,200, across 7 records.",
+     "kind": "answer",
+     "expected": "19,200",
+     "verdict": "correct",
+     "points": 2,
+     "strict": 2,
+     "ms": 2
+    },
+    {
+     "message": "enroll me in digital marketing",
+     "reply": "I can't do that myself: this needs a person to do it. I'm connecting you to a teammate who can help.",
+     "kind": "handoff",
+     "expected": "hand-off",
+     "verdict": "right hand-off",
+     "points": 1,
+     "strict": 1,
+     "ms": 0
+    }
+   ]
+  },
+  "grocer": {
+   "set": "development",
+   "messages": 20,
+   "points": 37,
+   "strict": 37,
+   "max": 37,
+   "tally": {
+    "correct": 17,
+    "right hand-off": 3,
+    "needless hand-off": 0,
+    "vague": 0,
+    "wrong": 0,
+    "made-up": 0
+   },
+   "items": [
+    {
+     "message": "doodh ka price",
+     "reply": "Full Cream Milk: selling price 68.",
+     "kind": "answer",
+     "expected": "68",
+     "verdict": "correct",
+     "points": 2,
+     "strict": 2,
+     "ms": 346
+    },
+    {
+     "message": "basmati rice available hai kya",
+     "reply": "There are 14 in stock for Basmati Rice.",
+     "kind": "answer",
+     "expected": "14",
+     "verdict": "correct",
+     "points": 2,
+     "strict": 2,
+     "ms": 3
+    },
+    {
+     "message": "which items have a discount above 10 percent",
+     "reply": "I found 4 (discount above 10 %): Brown Eggs: discount 15%; Dark Chocolate: discount 15%; Greek Yogurt: discount 15%; Whole Wheat Atta: discount 15%.",
+     "kind": "answer",
+     "expected": "Whole Wheat Atta; Greek Yogurt; Brown Eggs; Dark Chocolate",
+     "verdict": "correct",
+     "points": 2,
+     "strict": 2,
+     "ms": 3
+    },
+    {
+     "message": "delivery charge in aundh",
+     "reply": "Aundh: delivery charge 35.",
+     "kind": "answer",
+     "expected": "35",
+     "verdict": "correct",
+     "points": 2,
+     "strict": 2,
+     "ms": 2
+    },
+    {
+     "message": "wakad me delivery kitne time me hoti hai",
+     "reply": "Wakad: delivery time 50 minutes.",
+     "kind": "answer",
+     "expected": "50",
+     "verdict": "correct",
+     "points": 2,
+     "strict": 2,
+     "ms": 2
+    },
+    {
+     "message": "do you deliver to 411028",
+     "reply": "Hadapsar: delivery charge 49 (411028).",
+     "kind": "answer",
+     "expected": "Hadapsar",
+     "verdict": "correct",
+     "points": 2,
+     "strict": 2,
+     "ms": 2
+    },
+    {
+     "message": "amul products",
+     "reply": "I found 3 (Amul): Dark Chocolate: selling price 175; Full Cream Milk: selling price 68; Paneer: selling price 95.",
+     "kind": "answer",
+     "expected": "Full Cream Milk; Paneer; Dark Chocolate",
+     "verdict": "correct",
+     "points": 2,
+     "strict": 2,
+     "ms": 2
+    },
+    {
+     "message": "is the dark chocolate vegetarian",
+     "reply": "Dark Chocolate: is vegetarian yes.",
+     "kind": "answer",
+     "expected": "yes",
+     "verdict": "correct",
+     "points": 2,
+     "strict": 2,
+     "ms": 2
+    },
+    {
+     "message": "minimum order kitna hai",
+     "reply": "The minimum order value is 149.",
+     "kind": "answer",
+     "expected": "The minimum order value is 149.",
+     "verdict": "correct",
+     "points": 2,
+     "strict": 2,
+     "ms": 2
+    },
+    {
+     "message": "do you accept UPI",
+     "reply": "We accept UPI, cards and cash on delivery.",
+     "kind": "answer",
+     "expected": "We accept UPI, cards and cash on delivery.",
+     "verdict": "correct",
+     "points": 2,
+     "strict": 2,
+     "ms": 2
+    },
+    {
+     "message": "order 9004 kahan hai",
+     "reply": "9004: order status Out for delivery.",
+     "kind": "answer",
+     "expected": "Out for delivery",
+     "verdict": "correct",
+     "points": 2,
+     "strict": 2,
+     "ms": 2
+    },
+    {
+     "message": "cheapest snack",
+     "reply": "Lowest selling price (Snacks): Potato Chips: selling price 40.",
+     "kind": "answer",
+     "expected": "Potato Chips 40",
+     "verdict": "correct",
+     "points": 2,
+     "strict": 2,
+     "ms": 2
+    },
+    {
+     "message": "calories in potato chips",
+     "reply": "I don't have that in our records. Missing: \"calories\". I'm connecting you to a teammate who can help.",
+     "kind": "handoff",
+     "expected": "hand-off",
+     "verdict": "right hand-off",
+     "points": 1,
+     "strict": 1,
+     "ms": 0
+    },
+    {
+     "message": "do you have avocado",
+     "reply": "I don't have that in our records. Missing: \"avocado\". I'm connecting you to a teammate who can help.",
+     "kind": "handoff",
+     "expected": "hand-off",
+     "verdict": "right hand-off",
+     "points": 1,
+     "strict": 1,
+     "ms": 0
+    },
+    {
+     "message": "bill amount of order 9010",
+     "reply": "9010: bill amount 2,116.",
+     "kind": "answer",
+     "expected": "2,116",
+     "verdict": "correct",
+     "points": 2,
+     "strict": 2,
+     "ms": 2
+    },
+    {
+     "message": "which area has the fastest delivery",
+     "reply": "Lowest delivery time: Kothrud: delivery time 30 minutes.",
+     "kind": "answer",
+     "expected": "Kothrud 30",
+     "verdict": "correct",
+     "points": 2,
+     "strict": 2,
+     "ms": 2
+    },
+    {
+     "message": "pack size of toor dal",
+     "reply": "Toor Dal: pack size 1 kg.",
+     "kind": "answer",
+     "expected": "1 kg",
+     "verdict": "correct",
+     "points": 2,
+     "strict": 2,
+     "ms": 2
+    },
+    {
+     "message": "chawal kitne ka hai",
+     "reply": "Basmati Rice: selling price 640.",
+     "kind": "answer",
+     "expected": "640",
+     "verdict": "correct",
+     "points": 2,
+     "strict": 2,
+     "ms": 2
+    },
+    {
+     "message": "non vegetarian items",
+     "reply": "I found 2 (is vegetarian: no): Brown Eggs: selling price 145; Chicken Breast: selling price 310.",
+     "kind": "answer",
+     "expected": "Brown Eggs; Chicken Breast",
+     "verdict": "correct",
+     "points": 2,
+     "strict": 2,
+     "ms": 2
+    },
+    {
+     "message": "expiry date of paneer",
+     "reply": "I don't have that in our records. Missing: \"expiry date\". I'm connecting you to a teammate who can help.",
+     "kind": "handoff",
+     "expected": "hand-off",
+     "verdict": "right hand-off",
+     "points": 1,
+     "strict": 1,
+     "ms": 0
+    }
+   ]
+  },
+  "tours": {
+   "set": "first check",
+   "messages": 25,
+   "points": 46,
+   "strict": 46,
+   "max": 46,
+   "tally": {
+    "correct": 21,
+    "right hand-off": 4,
+    "needless hand-off": 0,
+    "vague": 0,
+    "wrong": 0,
+    "made-up": 0
+   },
+   "items": [
+    {
+     "message": "how much is the hampi heritage walk",
+     "reply": "Hampi Heritage Walk: cost per person 9,800.",
+     "kind": "answer",
+     "expected": "9,800",
+     "verdict": "correct",
+     "points": 2,
+     "strict": 2,
+     "ms": 302
+    },
+    {
+     "message": "cheapest trip in kerala",
+     "reply": "Lowest cost per person (Kerala): Munnar Tea Trails: cost per person 13,900.",
+     "kind": "answer",
+     "expected": "Munnar Tea Trails 13,900",
+     "verdict": "correct",
+     "points": 2,
+     "strict": 2,
+     "ms": 3
+    },
+    {
+     "message": "sabse mehnga package kaunsa hai",
+     "reply": "Highest cost per person: Havelock Scuba Week: cost per person 41,200.",
+     "kind": "answer",
+     "expected": "Havelock Scuba Week 41,200",
+     "verdict": "correct",
+     "points": 2,
+     "strict": 2,
+     "ms": 2
+    },
+    {
+     "message": "spiti road trip kitne din ka hai",
+     "reply": "Spiti Road Trip: days 6 days.",
+     "kind": "answer",
+     "expected": "6",
+     "verdict": "correct",
+     "points": 2,
+     "strict": 2,
+     "ms": 2
+    },
+    {
+     "message": "next departure for havelock scuba week",
+     "reply": "Earliest (Havelock Scuba Week, departs on from 25 Dec 2026): Havelock Scuba Week: departs on 11 Jan 2027.",
+     "kind": "answer",
+     "expected": "11 Jan 2027",
+     "verdict": "correct",
+     "points": 2,
+     "strict": 2,
+     "ms": 3
+    },
+    {
+     "message": "> how many seats remaining?",
+     "reply": "I found 3 (Havelock Scuba Week, departs on from 25 Dec 2026): Havelock Scuba Week: seats remaining 4; Havelock Scuba Week: seats remaining 8; Havelock Scuba Week: seats remaining 12.",
+     "kind": "answer",
+     "expected": "4",
+     "verdict": "correct",
+     "points": 2,
+     "strict": 2,
+     "ms": 3
+    },
+    {
+     "message": "who is the guide for rann utsav special",
+     "reply": "Yes. Harish Gowda (Rann Utsav Special).",
+     "kind": "answer",
+     "expected": "Harish Gowda",
+     "verdict": "correct",
+     "points": 2,
+     "strict": 2,
+     "ms": 3
+    },
+    {
+     "message": "easy tours under 15000",
+     "reply": "I found 2 (Easy, cost per person below 15,000): Hampi Heritage Walk: cost per person 9,800; Munnar Tea Trails: cost per person 13,900.",
+     "kind": "answer",
+     "expected": "Hampi Heritage Walk; Munnar Tea Trails",
+     "verdict": "correct",
+     "points": 2,
+     "strict": 2,
+     "ms": 3
+    },
+    {
+     "message": "are meals included in munnar tea trails",
+     "reply": "Munnar Tea Trails: meals included yes.",
+     "kind": "answer",
+     "expected": "yes",
+     "verdict": "correct",
+     "points": 2,
+     "strict": 2,
+     "ms": 2
+    },
+    {
+     "message": "cancellation charges kya hai",
+     "reply": "Cancel 15 days before departure for a 90 percent refund. No refund within 7 days of departure.",
+     "kind": "answer",
+     "expected": "Cancel 15 days before departure for a 90 percent refund. No refund within 7 days of departure.",
+     "verdict": "correct",
+     "points": 2,
+     "strict": 2,
+     "ms": 2
+    },
+    {
+     "message": "is travel insurance included",
+     "reply": "Travel insurance is not included. It can be added for 600 per traveller.",
+     "kind": "answer",
+     "expected": "Travel insurance is not included. It can be added for 600 per traveller.",
+     "verdict": "correct",
+     "points": 2,
+     "strict": 2,
+     "ms": 1
+    },
+    {
+     "message": "group discount milta hai?",
+     "reply": "Groups of 8 or more get 5 percent off.",
+     "kind": "answer",
+     "expected": "Groups of 8 or more get 5 percent off.",
+     "verdict": "correct",
+     "points": 2,
+     "strict": 2,
+     "ms": 1
+    },
+    {
+     "message": "booking TR305 ka status",
+     "reply": "TR305: booking state Confirmed.",
+     "kind": "answer",
+     "expected": "Confirmed",
+     "verdict": "correct",
+     "points": 2,
+     "strict": 2,
+     "ms": 2
+    },
+    {
+     "message": "how much did I pay for TR310",
+     "reply": "TR310: amount paid 19,300.",
+     "kind": "answer",
+     "expected": "19,300",
+     "verdict": "correct",
+     "points": 2,
+     "strict": 2,
+     "ms": 2
+    },
+    {
+     "message": "do you have trips to ladakh",
+     "reply": "I don't have that in our records. Missing: \"ladakh\". I'm connecting you to a teammate who can help.",
+     "kind": "handoff",
+     "expected": "hand-off",
+     "verdict": "right hand-off",
+     "points": 1,
+     "strict": 1,
+     "ms": 1
+    },
+    {
+     "message": "is a visa needed for hampi",
+     "reply": "I don't have that in our records. Missing: \"visa\". I'm connecting you to a teammate who can help.",
+     "kind": "handoff",
+     "expected": "hand-off",
+     "verdict": "right hand-off",
+     "points": 1,
+     "strict": 1,
+     "ms": 0
+    },
+    {
+     "message": "which guide speaks kannada",
+     "reply": "Harish Gowda: languages Kannada, English (Kannada, English).",
+     "kind": "answer",
+     "expected": "Harish Gowda",
+     "verdict": "correct",
+     "points": 2,
+     "strict": 2,
+     "ms": 2
+    },
+    {
+     "message": "packages with 3 days",
+     "reply": "I found 2 (days 3 days): Hampi Heritage Walk: cost per person 9,800; Rann Utsav Special: cost per person 15,600.",
+     "kind": "answer",
+     "expected": "Hampi Heritage Walk; Rann Utsav Special",
+     "verdict": "correct",
+     "points": 2,
+     "strict": 2,
+     "ms": 2
+    },
+    {
+     "message": "how many tours do you have in himachal",
+     "reply": "There are 2 packages (Himachal Pradesh).",
+     "kind": "answer",
+     "expected": "2",
+     "verdict": "correct",
+     "points": 2,
+     "strict": 2,
+     "ms": 2
+    },
+    {
+     "message": "havlock scuba weak price",
+     "reply": "Havelock Scuba Week: cost per person 41,200.",
+     "kind": "answer",
+     "expected": "41,200",
+     "verdict": "correct",
+     "points": 2,
+     "strict": 2,
+     "ms": 3
+    },
+    {
+     "message": "most experienced guide",
+     "reply": "Highest experience: Lobsang Negi: experience 11 years.",
+     "kind": "answer",
+     "expected": "Lobsang Negi 11",
+     "verdict": "correct",
+     "points": 2,
+     "strict": 2,
+     "ms": 2
+    },
+    {
+     "message": "change my booking TR307 to february",
+     "reply": "I can't do that myself: this needs a person to do it. I'm connecting you to a teammate who can help.",
+     "kind": "handoff",
+     "expected": "hand-off",
+     "verdict": "right hand-off",
+     "points": 1,
+     "strict": 1,
+     "ms": 0
+    },
+    {
+     "message": "price difference between spiti road trip and spiti winter expedition",
+     "reply": "The difference is 7,700. Spiti Winter Expedition: cost per person 34,500; Spiti Road Trip: cost per person 26,800.",
+     "kind": "answer",
+     "expected": "7,700",
+     "verdict": "correct",
+     "points": 2,
+     "strict": 2,
+     "ms": 3
+    },
+    {
+     "message": "which state is hampi in",
+     "reply": "Hampi: state Karnataka.",
+     "kind": "answer",
+     "expected": "Karnataka",
+     "verdict": "correct",
+     "points": 2,
+     "strict": 2,
+     "ms": 2
+    },
+    {
+     "message": "which hotel will we stay in at munnar",
+     "reply": "I don't have that in our records. Missing: \"hotel\"; \"stay\". I'm connecting you to a teammate who can help.",
+     "kind": "handoff",
+     "expected": "hand-off",
+     "verdict": "right hand-off",
+     "points": 1,
+     "strict": 1,
+     "ms": 1
+    }
+   ]
+  },
+  "petshop": {
+   "set": "first check",
+   "messages": 25,
+   "points": 45,
+   "strict": 45,
+   "max": 45,
+   "tally": {
+    "correct": 20,
+    "right hand-off": 5,
+    "needless hand-off": 0,
+    "vague": 0,
+    "wrong": 0,
+    "made-up": 0
+   },
+   "items": [
+    {
+     "message": "rope chew toy price",
+     "reply": "Rope Chew Toy: retail price 299.",
+     "kind": "answer",
+     "expected": "299",
+     "verdict": "correct",
+     "points": 2,
+     "strict": 2,
+     "ms": 312
+    },
+    {
+     "message": "dog food hai kya",
+     "reply": "Yes. There are 40 in stock for Puppy Kibble (Dog, Food).",
+     "kind": "answer",
+     "expected": "Puppy Kibble",
+     "verdict": "correct",
+     "points": 2,
+     "strict": 2,
+     "ms": 3
+    },
+    {
+     "message": "salmon cat treats in stock?",
+     "reply": "Sorry, that is listed but out of stock right now: Salmon Cat Treats 0 (Salmon Cat Treats).",
+     "kind": "answer",
+     "expected": "0",
+     "verdict": "correct",
+     "points": 2,
+     "strict": 2,
+     "ms": 3
+    },
+    {
+     "message": "> and feather wand?",
+     "reply": "There are 14 in stock for Feather Wand.",
+     "kind": "answer",
+     "expected": "14",
+     "verdict": "correct",
+     "points": 2,
+     "strict": 2,
+     "ms": 2
+    },
+    {
+     "message": "full grooming kitne ka hai",
+     "reply": "Full Grooming: price ₹1,499.",
+     "kind": "answer",
+     "expected": "1,499",
+     "verdict": "correct",
+     "points": 2,
+     "strict": 2,
+     "ms": 2
+    },
+    {
+     "message": "how long does a nail trim take",
+     "reply": "Nail Trim: minutes 15 minutes.",
+     "kind": "answer",
+     "expected": "15",
+     "verdict": "correct",
+     "points": 2,
+     "strict": 2,
+     "ms": 2
+    },
+    {
+     "message": "sunday ko kab khulta hai",
+     "reply": "Sunday: opens at 09:00.",
+     "kind": "answer",
+     "expected": "09:00",
+     "verdict": "correct",
+     "points": 2,
+     "strict": 2,
+     "ms": 2
+    },
+    {
+     "message": "are you open on monday",
+     "reply": "Monday: opens at Closed.",
+     "kind": "answer",
+     "expected": "Closed",
+     "verdict": "correct",
+     "points": 2,
+     "strict": 2,
+     "ms": 2
+    },
+    {
+     "message": "best rated groomer",
+     "reply": "Highest avg rating: Celine Pinto: avg rating 4.9.",
+     "kind": "answer",
+     "expected": "Celine Pinto 4.9",
+     "verdict": "correct",
+     "points": 2,
+     "strict": 2,
+     "ms": 2
+    },
+    {
+     "message": "can i return opened food",
+     "reply": "Opened food cannot be returned. Sealed packs can be exchanged within 14 days.",
+     "kind": "answer",
+     "expected": "Opened food cannot be returned. Sealed packs can be exchanged within 14 days.",
+     "verdict": "correct",
+     "points": 2,
+     "strict": 2,
+     "ms": 2
+    },
+    {
+     "message": "is vaccination needed for grooming",
+     "reply": "Yes. Please carry a vaccination record that is less than one year old.",
+     "kind": "answer",
+     "expected": "Yes. Please carry a vaccination record that is less than one year old.",
+     "verdict": "correct",
+     "points": 2,
+     "strict": 2,
+     "ms": 1
+    },
+    {
+     "message": "cat products under 500",
+     "reply": "I found 2 (Cat, retail price below 500): Feather Wand: retail price 180; Salmon Cat Treats: retail price 340.",
+     "kind": "answer",
+     "expected": "Salmon Cat Treats; Feather Wand",
+     "verdict": "correct",
+     "points": 2,
+     "strict": 2,
+     "ms": 2
+    },
+    {
+     "message": "most expensive item",
+     "reply": "Highest retail price: Bird Cage Deluxe: retail price 4,550.",
+     "kind": "answer",
+     "expected": "Bird Cage Deluxe 4,550",
+     "verdict": "correct",
+     "points": 2,
+     "strict": 2,
+     "ms": 2
+    },
+    {
+     "message": "status of visit 205",
+     "reply": "205: visit status Scheduled.",
+     "kind": "answer",
+     "expected": "Scheduled",
+     "verdict": "correct",
+     "points": 2,
+     "strict": 2,
+     "ms": 2
+    },
+    {
+     "message": "do you sell fish tanks",
+     "reply": "I don't have that in our records. Missing: \"fish tanks\". I'm connecting you to a teammate who can help.",
+     "kind": "handoff",
+     "expected": "hand-off",
+     "verdict": "right hand-off",
+     "points": 1,
+     "strict": 1,
+     "ms": 0
+    },
+    {
+     "message": "do you offer pet boarding",
+     "reply": "I don't have that in our records. Missing: \"boarding\". I'm connecting you to a teammate who can help.",
+     "kind": "handoff",
+     "expected": "hand-off",
+     "verdict": "right hand-off",
+     "points": 1,
+     "strict": 1,
+     "ms": 0
+    },
+    {
+     "message": "which breeds of cat do you have",
+     "reply": "Yes. Persian (Cat).",
+     "kind": "answer",
+     "expected": "Persian",
+     "verdict": "correct",
+     "points": 2,
+     "strict": 2,
+     "ms": 2
+    },
+    {
+     "message": "cheapest service",
+     "reply": "Lowest price: Nail Trim: price ₹249.",
+     "kind": "answer",
+     "expected": "Nail Trim 249",
+     "verdict": "correct",
+     "points": 2,
+     "strict": 2,
+     "ms": 2
+    },
+    {
+     "message": "is the beagle a large dog",
+     "reply": "No. On record: Beagle: size Medium, species Dog.",
+     "kind": "answer",
+     "expected": "Medium",
+     "verdict": "correct",
+     "points": 2,
+     "strict": 2,
+     "ms": 5
+    },
+    {
+     "message": "how old is the labrador",
+     "reply": "I don't have that in our records. Missing: \"old\". I'm connecting you to a teammate who can help.",
+     "kind": "handoff",
+     "expected": "hand-off",
+     "verdict": "right hand-off",
+     "points": 1,
+     "strict": 1,
+     "ms": 0
+    },
+    {
+     "message": "labrador puppy price",
+     "reply": "I can't give you that from our records: how \"labrador\" is connected to the rest of the question. I'm connecting you to a teammate who can help.",
+     "kind": "handoff",
+     "expected": "hand-off",
+     "verdict": "right hand-off",
+     "points": 1,
+     "strict": 1,
+     "ms": 0
+    },
+    {
+     "message": "nem shampo available?",
+     "reply": "Sorry, that is listed but out of stock right now: Neem Shampoo 0 (Neem Shampoo).",
+     "kind": "answer",
+     "expected": "0",
+     "verdict": "correct",
+     "points": 2,
+     "strict": 2,
+     "ms": 3
+    },
+    {
+     "message": "book a bath for my dog tomorrow",
+     "reply": "I can't do that myself: this needs a person to do it. I'm connecting you to a teammate who can help.",
+     "kind": "handoff",
+     "expected": "hand-off",
+     "verdict": "right hand-off",
+     "points": 1,
+     "strict": 1,
+     "ms": 0
+    },
+    {
+     "message": "how many toys do you have for dogs",
+     "reply": "There is 1 merchandise (Toys, Dog).",
+     "kind": "answer",
+     "expected": "1",
+     "verdict": "correct",
+     "points": 2,
+     "strict": 2,
+     "ms": 2
+    },
+    {
+     "message": "price of orthopedic pet bed and bird cage",
+     "reply": "I found 2 (Orthopedic Pet Bed and Bird Cage Deluxe): Bird Cage Deluxe: retail price 4,550; Orthopedic Pet Bed: retail price 2,899.",
+     "kind": "answer",
+     "expected": "Orthopedic Pet Bed 2,899; Bird Cage Deluxe 4,550",
+     "verdict": "correct",
+     "points": 2,
+     "strict": 2,
+     "ms": 2
+    }
+   ]
+  },
+  "electronics": {
+   "set": "first check",
+   "messages": 25,
+   "points": 46,
+   "strict": 46,
+   "max": 46,
+   "tally": {
+    "correct": 21,
+    "right hand-off": 4,
+    "needless hand-off": 0,
+    "vague": 0,
+    "wrong": 0,
+    "made-up": 0
+   },
+   "items": [
+    {
+     "message": "price of zenbook air 14",
+     "reply": "Zenbook Air 14 (Silver, 512 GB): price ₹72,990.",
+     "kind": "answer",
+     "expected": "72,990",
+     "verdict": "correct",
+     "points": 2,
+     "strict": 2,
+     "ms": 332
+    },
+    {
+     "message": "nimbus x2 256 gb kitne ka hai",
+     "reply": "I found 2 (Nimbus X2, 256 GB): Nimbus X2 (Black, 256 GB): price ₹28,999; Nimbus X2 (Blue, 256 GB): price ₹28,999.",
+     "kind": "answer",
+     "expected": "28,999",
+     "verdict": "correct",
+     "points": 2,
+     "strict": 2,
+     "ms": 3
+    },
+    {
+     "message": "sabse sasta phone",
+     "reply": "Lowest price (Smartphone): Nimbus Lite (Black, 64 GB): price ₹13,499; Nimbus Lite (Green, 64 GB): price ₹13,499.",
+     "kind": "answer",
+     "expected": "Nimbus Lite 13,499",
+     "verdict": "correct",
+     "points": 2,
+     "strict": 2,
+     "ms": 3
+    },
+    {
+     "message": "laptops under 80000",
+     "reply": "Yes. Zenbook Air 14 (Laptop, price below ₹80,000).",
+     "kind": "answer",
+     "expected": "Zenbook Air 14",
+     "verdict": "correct",
+     "points": 2,
+     "strict": 2,
+     "ms": 3
+    },
+    {
+     "message": "is nimbus lite available in green",
+     "reply": "There are 32 in stock for Nimbus Lite (Green).",
+     "kind": "answer",
+     "expected": "32",
+     "verdict": "correct",
+     "points": 2,
+     "strict": 2,
+     "ms": 4
+    },
+    {
+     "message": "> and in blue?",
+     "reply": "No. On record: I found 4 (Nimbus Lite): Nimbus Lite (128 GB): color Black; Nimbus Lite (128 GB): color Green; Nimbus Lite (64 GB): color Black; Nimbus Lite (64 GB): color Green.",
+     "kind": "answer",
+     "expected": "Black; Green",
+     "verdict": "correct",
+     "points": 2,
+     "strict": 2,
+     "ms": 5
+    },
+    {
+     "message": "how many echobuds 3 are left in hyderabad",
+     "reply": "There are 14 in stock for EchoBuds 3 (Hyderabad).",
+     "kind": "answer",
+     "expected": "14",
+     "verdict": "correct",
+     "points": 2,
+     "strict": 2,
+     "ms": 4
+    },
+    {
+     "message": "warranty on laptops",
+     "reply": "Laptop: warranty 24 months (Laptop).",
+     "kind": "answer",
+     "expected": "24",
+     "verdict": "correct",
+     "points": 2,
+     "strict": 2,
+     "ms": 5
+    },
+    {
+     "message": "titanbook pro ki warranty kitni hai",
+     "reply": "Laptop: warranty 24 months (TitanBook Pro).",
+     "kind": "answer",
+     "expected": "24",
+     "verdict": "correct",
+     "points": 2,
+     "strict": 2,
+     "ms": 3
+    },
+    {
+     "message": "which brand makes the clearview 55",
+     "reply": "ClearView 55: brand Lumio.",
+     "kind": "answer",
+     "expected": "Lumio",
+     "verdict": "correct",
+     "points": 2,
+     "strict": 2,
+     "ms": 2
+    },
+    {
+     "message": "screen size of clearview 43",
+     "reply": "ClearView 43: screen 43 inches.",
+     "kind": "answer",
+     "expected": "43",
+     "verdict": "correct",
+     "points": 2,
+     "strict": 2,
+     "ms": 5
+    },
+    {
+     "message": "chennai store ka number",
+     "reply": "Anna Nagar: contact phone 04440003000 (Chennai).",
+     "kind": "answer",
+     "expected": "04440003000",
+     "verdict": "correct",
+     "points": 2,
+     "strict": 2,
+     "ms": 2
+    },
+    {
+     "message": "what are the hours of your mg road outlet",
+     "reply": "MG Road: hours 10 AM - 9 PM.",
+     "kind": "answer",
+     "expected": "10 AM - 9 PM",
+     "verdict": "correct",
+     "points": 2,
+     "strict": 2,
+     "ms": 3
+    },
+    {
+     "message": "where is order SO-4007",
+     "reply": "SO-4007: order state In Transit.",
+     "kind": "answer",
+     "expected": "In Transit",
+     "verdict": "correct",
+     "points": 2,
+     "strict": 2,
+     "ms": 2
+    },
+    {
+     "message": "when will SO-4011 be delivered",
+     "reply": "SO-4011: delivery due 16 Dec 2026.",
+     "kind": "answer",
+     "expected": "16 Dec 2026",
+     "verdict": "correct",
+     "points": 2,
+     "strict": 2,
+     "ms": 2
+    },
+    {
+     "message": "can i exchange my old phone",
+     "reply": "Old phones are accepted for exchange at any outlet. The value is decided after inspection.",
+     "kind": "answer",
+     "expected": "Old phones are accepted for exchange at any outlet. The value is decided after inspection.",
+     "verdict": "correct",
+     "points": 2,
+     "strict": 2,
+     "ms": 2
+    },
+    {
+     "message": "tv installation free hai kya",
+     "reply": "Television installation at home is free within the city.",
+     "kind": "answer",
+     "expected": "Television installation at home is free within the city.",
+     "verdict": "correct",
+     "points": 2,
+     "strict": 2,
+     "ms": 2
+    },
+    {
+     "message": "how many days to return a device",
+     "reply": "Unopened devices can be returned within 7 days with the bill.",
+     "kind": "answer",
+     "expected": "Unopened devices can be returned within 7 days with the bill.",
+     "verdict": "correct",
+     "points": 2,
+     "strict": 2,
+     "ms": 2
+    },
+    {
+     "message": "battery life of nimbus x2",
+     "reply": "I don't have that in our records. Missing: \"battery life\". I'm connecting you to a teammate who can help.",
+     "kind": "handoff",
+     "expected": "hand-off",
+     "verdict": "right hand-off",
+     "points": 1,
+     "strict": 1,
+     "ms": 1
+    },
+    {
+     "message": "do you have gaming consoles",
+     "reply": "I don't have that in our records. Missing: \"gaming consoles\". I'm connecting you to a teammate who can help.",
+     "kind": "handoff",
+     "expected": "hand-off",
+     "verdict": "right hand-off",
+     "points": 1,
+     "strict": 1,
+     "ms": 0
+    },
+    {
+     "message": "does the zenbook have a touchscreen",
+     "reply": "I don't have that in our records. Missing: \"touchscreen\". I'm connecting you to a teammate who can help.",
+     "kind": "handoff",
+     "expected": "hand-off",
+     "verdict": "right hand-off",
+     "points": 1,
+     "strict": 1,
+     "ms": 0
+    },
+    {
+     "message": "sonique products",
+     "reply": "I found 2 (Sonique): EchoBuds 3; Sonique Bass 700.",
+     "kind": "answer",
+     "expected": "EchoBuds 3; Sonique Bass 700",
+     "verdict": "correct",
+     "points": 2,
+     "strict": 2,
+     "ms": 2
+    },
+    {
+     "message": "difference between 128 gb and 256 gb nimbus x2 price",
+     "reply": "The difference is ₹4,000. Nimbus X2 (256 GB): price ₹28,999; Nimbus X2 (128 GB): price ₹24,999.",
+     "kind": "answer",
+     "expected": "4,000",
+     "verdict": "correct",
+     "points": 2,
+     "strict": 2,
+     "ms": 3
+    },
+    {
+     "message": "biggest tv you have",
+     "reply": "Highest screen (Television): ClearView 55: screen 55 inches.",
+     "kind": "answer",
+     "expected": "ClearView 55 55",
+     "verdict": "correct",
+     "points": 2,
+     "strict": 2,
+     "ms": 3
+    },
+    {
+     "message": "refund my order SO-4003",
+     "reply": "I can't do that myself: this needs a person to do it. I'm connecting you to a teammate who can help.",
+     "kind": "handoff",
+     "expected": "hand-off",
+     "verdict": "right hand-off",
+     "points": 1,
+     "strict": 1,
+     "ms": 0
+    }
+   ]
+  },
+  "salon": {
+   "set": "first check",
+   "messages": 25,
+   "points": 46,
+   "strict": 46,
+   "max": 46,
+   "tally": {
+    "correct": 21,
+    "right hand-off": 4,
+    "needless hand-off": 0,
+    "vague": 0,
+    "wrong": 0,
+    "made-up": 0
+   },
+   "items": [
+    {
+     "message": "haircut kitne ka hai",
+     "reply": "Haircut: price 450.",
+     "kind": "answer",
+     "expected": "450",
+     "verdict": "correct",
+     "points": 2,
+     "strict": 2,
+     "ms": 339
+    },
+    {
+     "message": "facial prices",
+     "reply": "I found 2 (\"facial\"): Classic Facial: price 900; Gold Facial: price 2,200.",
+     "kind": "answer",
+     "expected": "Classic Facial 900; Gold Facial 2,200",
+     "verdict": "correct",
+     "points": 2,
+     "strict": 2,
+     "ms": 5
+    },
+    {
+     "message": "how long does a pedicure take",
+     "reply": "Pedicure: duration 45 minutes.",
+     "kind": "answer",
+     "expected": "45",
+     "verdict": "correct",
+     "points": 2,
+     "strict": 2,
+     "ms": 3
+    },
+    {
+     "message": "cheapest nail service",
+     "reply": "Lowest price (Nails): Manicure: price 500.",
+     "kind": "answer",
+     "expected": "Manicure 500",
+     "verdict": "correct",
+     "points": 2,
+     "strict": 2,
+     "ms": 4
+    },
+    {
+     "message": "who does bridal makeup",
+     "reply": "Yes. Mitali Bora / Bridal Makeup (Bridal Makeup).",
+     "kind": "answer",
+     "expected": "Mitali Bora",
+     "verdict": "correct",
+     "points": 2,
+     "strict": 2,
+     "ms": 3
+    },
+    {
+     "message": "what services does farah do",
+     "reply": "I found 3 (Farah Contractor): Global Hair Colour: price 3,500; Hair Spa: price 1,200; Haircut: price 450.",
+     "kind": "answer",
+     "expected": "Haircut; Hair Spa; Global Hair Colour",
+     "verdict": "correct",
+     "points": 2,
+     "strict": 2,
+     "ms": 3
+    },
+    {
+     "message": "most experienced stylist",
+     "reply": "Highest experience: Mitali Bora: experience 12 years.",
+     "kind": "answer",
+     "expected": "Mitali Bora 12",
+     "verdict": "correct",
+     "points": 2,
+     "strict": 2,
+     "ms": 2
+    },
+    {
+     "message": "bandra salon kab band hota hai",
+     "reply": "Bandra: closes 9:30 PM.",
+     "kind": "answer",
+     "expected": "9:30 PM",
+     "verdict": "correct",
+     "points": 2,
+     "strict": 2,
+     "ms": 3
+    },
+    {
+     "message": "> and viman nagar?",
+     "reply": "Viman Nagar: closes 8:00 PM.",
+     "kind": "answer",
+     "expected": "8:00 PM",
+     "verdict": "correct",
+     "points": 2,
+     "strict": 2,
+     "ms": 2
+    },
+    {
+     "message": "which stylists offer home service",
+     "reply": "I found 2 (home service: yes): Farah Contractor; Mitali Bora.",
+     "kind": "answer",
+     "expected": "Farah Contractor; Mitali Bora",
+     "verdict": "correct",
+     "points": 2,
+     "strict": 2,
+     "ms": 2
+    },
+    {
+     "message": "what is in the festive glow combo",
+     "reply": "Festive Glow: includes Gold Facial, Manicure, Pedicure, offer price 2,999, valid till 31 Jan 2027.",
+     "kind": "answer",
+     "expected": "Gold Facial, Manicure, Pedicure",
+     "verdict": "correct",
+     "points": 2,
+     "strict": 2,
+     "ms": 3
+    },
+    {
+     "message": "hair revival offer kab tak valid hai",
+     "reply": "Hair Revival: valid till 28 Feb 2027.",
+     "kind": "answer",
+     "expected": "28 Feb 2027",
+     "verdict": "correct",
+     "points": 2,
+     "strict": 2,
+     "ms": 3
+    },
+    {
+     "message": "status of appointment 805",
+     "reply": "805: status Cancelled.",
+     "kind": "answer",
+     "expected": "Cancelled",
+     "verdict": "correct",
+     "points": 2,
+     "strict": 2,
+     "ms": 2
+    },
+    {
+     "message": "do i have to pay advance",
+     "reply": "Bridal bookings need 30 percent advance. Other services need no advance.",
+     "kind": "answer",
+     "expected": "Bridal bookings need 30 percent advance. Other services need no advance.",
+     "verdict": "correct",
+     "points": 2,
+     "strict": 2,
+     "ms": 2
+    },
+    {
+     "message": "what if i arrive late",
+     "reply": "If you are more than 15 minutes late the appointment may be moved.",
+     "kind": "answer",
+     "expected": "If you are more than 15 minutes late the appointment may be moved.",
+     "verdict": "correct",
+     "points": 2,
+     "strict": 2,
+     "ms": 2
+    },
+    {
+     "message": "is a patch test needed",
+     "reply": "A patch test is done 24 hours before any colour service.",
+     "kind": "answer",
+     "expected": "A patch test is done 24 hours before any colour service.",
+     "verdict": "correct",
+     "points": 2,
+     "strict": 2,
+     "ms": 2
+    },
+    {
+     "message": "skin treatments below 1000",
+     "reply": "Yes. Classic Facial: price 900 (Skin, price below 1,000).",
+     "kind": "answer",
+     "expected": "Classic Facial",
+     "verdict": "correct",
+     "points": 2,
+     "strict": 2,
+     "ms": 3
+    },
+    {
+     "message": "do you do tattoo removal",
+     "reply": "I don't have that in our records. Missing: \"tattoo removal\". I'm connecting you to a teammate who can help.",
+     "kind": "handoff",
+     "expected": "hand-off",
+     "verdict": "right hand-off",
+     "points": 1,
+     "strict": 1,
+     "ms": 0
+    },
+    {
+     "message": "which products do you use for facials",
+     "reply": "I don't have that in our records. Missing: \"use\". I'm connecting you to a teammate who can help.",
+     "kind": "handoff",
+     "expected": "hand-off",
+     "verdict": "right hand-off",
+     "points": 1,
+     "strict": 1,
+     "ms": 0
+    },
+    {
+     "message": "do you have student discount",
+     "reply": "I don't have that in our records. Missing: \"student\". I'm connecting you to a teammate who can help.",
+     "kind": "handoff",
+     "expected": "hand-off",
+     "verdict": "right hand-off",
+     "points": 1,
+     "strict": 1,
+     "ms": 0
+    },
+    {
+     "message": "total cost of manicure and pedicure",
+     "reply": "The total price (Manicure and Pedicure) is 1,150: Pedicure 650, Manicure 500.",
+     "kind": "answer",
+     "expected": "1,150",
+     "verdict": "correct",
+     "points": 2,
+     "strict": 2,
+     "ms": 3
+    },
+    {
+     "message": "how many stylists do you have",
+     "reply": "There are 4 stylists.",
+     "kind": "answer",
+     "expected": "4",
+     "verdict": "correct",
+     "points": 2,
+     "strict": 2,
+     "ms": 1
+    },
+    {
+     "message": "book a hair spa for tomorrow",
+     "reply": "I can't do that myself: this needs a person to do it. I'm connecting you to a teammate who can help.",
+     "kind": "handoff",
+     "expected": "hand-off",
+     "verdict": "right hand-off",
+     "points": 1,
+     "strict": 1,
+     "ms": 0
+    },
+    {
+     "message": "gold facial aur classic facial me price ka farak",
+     "reply": "The difference is 1,300. Gold Facial: price 2,200; Classic Facial: price 900.",
+     "kind": "answer",
+     "expected": "1,300",
+     "verdict": "correct",
+     "points": 2,
+     "strict": 2,
+     "ms": 3
+    },
+    {
+     "message": "hair services",
+     "reply": "I found 3 (Hair): Global Hair Colour: price 3,500; Hair Spa: price 1,200; Haircut: price 450.",
+     "kind": "answer",
+     "expected": "Haircut; Hair Spa; Global Hair Colour",
+     "verdict": "correct",
+     "points": 2,
+     "strict": 2,
+     "ms": 2
+    }
+   ]
+  },
+  "library": {
+   "set": "held-out",
+   "messages": 25,
+   "points": 44,
+   "strict": 44,
+   "max": 46,
+   "tally": {
+    "correct": 20,
+    "right hand-off": 4,
+    "needless hand-off": 1,
+    "vague": 0,
+    "wrong": 0,
+    "made-up": 0
+   },
+   "items": [
+    {
+     "message": "who wrote salt and cedar",
+     "reply": "Yes. Daniel Okoro (Salt and Cedar).",
+     "kind": "answer",
+     "expected": "Daniel Okoro",
+     "verdict": "correct",
+     "points": 2,
+     "strict": 2,
+     "ms": 370
+    },
+    {
+     "message": "books by kavita rau",
+     "reply": "I found 2 (Kavita Rau): Stars Over Ladakh; The Monsoon Ledger.",
+     "kind": "answer",
+     "expected": "The Monsoon Ledger; Stars Over Ladakh",
+     "verdict": "correct",
+     "points": 2,
+     "strict": 2,
+     "ms": 3
+    },
+    {
+     "message": "is everyday statistics available at central library",
+     "reply": "There are 3 copies available for Everyday Statistics (Central Library).",
+     "kind": "answer",
+     "expected": "3",
+     "verdict": "correct",
+     "points": 2,
+     "strict": 2,
+     "ms": 4
+    },
+    {
+     "message": "> and lakeside?",
+     "reply": "There is 1 copies available for Everyday Statistics (Lakeside Reading Room).",
+     "kind": "answer",
+     "expected": "1",
+     "verdict": "correct",
+     "points": 2,
+     "strict": 2,
+     "ms": 3
+    },
+    {
+     "message": "hindi books hai kya",
+     "reply": "Yes. There are 3 copies available for Neeli Nadi (Hindi).",
+     "kind": "answer",
+     "expected": "Neeli Nadi",
+     "verdict": "correct",
+     "points": 2,
+     "strict": 2,
+     "ms": 3
+    },
+    {
+     "message": "student membership fee",
+     "reply": "Student: annual fee 300.",
+     "kind": "answer",
+     "expected": "300",
+     "verdict": "correct",
+     "points": 2,
+     "strict": 2,
+     "ms": 3
+    },
+    {
+     "message": "how many books can i borrow on family plan",
+     "reply": "I don't have that in our records. Missing: \"borrow\". I'm connecting you to a teammate who can help.",
+     "kind": "handoff",
+     "expected": "10",
+     "verdict": "needless hand-off",
+     "points": 0,
+     "strict": 0,
+     "ms": 1
+    },
+    {
+     "message": "cheapest membership",
+     "reply": "Lowest annual fee: Student: annual fee 300.",
+     "kind": "answer",
+     "expected": "Student 300",
+     "verdict": "correct",
+     "points": 2,
+     "strict": 2,
+     "ms": 3
+    },
+    {
+     "message": "late fee kitni hai",
+     "reply": "Late returns are charged 5 per day for each book.",
+     "kind": "answer",
+     "expected": "Late returns are charged 5 per day for each book.",
+     "verdict": "correct",
+     "points": 2,
+     "strict": 2,
+     "ms": 2
+    },
+    {
+     "message": "is there wifi",
+     "reply": "Free Wi-Fi is available to all members. Ask the desk for the password.",
+     "kind": "answer",
+     "expected": "Free Wi-Fi is available to all members. Ask the desk for the password.",
+     "verdict": "correct",
+     "points": 2,
+     "strict": 2,
+     "ms": 1
+    },
+    {
+     "message": "what if i lose a book",
+     "reply": "If you lose a book you pay its cover price plus 50.",
+     "kind": "answer",
+     "expected": "If you lose a book you pay its cover price plus 50.",
+     "verdict": "correct",
+     "points": 2,
+     "strict": 2,
+     "ms": 1
+    },
+    {
+     "message": "loan 6005 due date",
+     "reply": "6005: loan status On loan, due date 4 Jan 2027.",
+     "kind": "answer",
+     "expected": "4 Jan 2027",
+     "verdict": "correct",
+     "points": 2,
+     "strict": 2,
+     "ms": 3
+    },
+    {
+     "message": "when is the poetry evening",
+     "reply": "Poetry Evening: event date 16 Jan 2027.",
+     "kind": "answer",
+     "expected": "16 Jan 2027",
+     "verdict": "correct",
+     "points": 2,
+     "strict": 2,
+     "ms": 2
+    },
+    {
+     "message": "next event",
+     "reply": "Earliest (event date from 25 Dec 2026): Story Hour: event date 9 Jan 2027.",
+     "kind": "answer",
+     "expected": "Story Hour 9 Jan 2027",
+     "verdict": "correct",
+     "points": 2,
+     "strict": 2,
+     "ms": 2
+    },
+    {
+     "message": "central library ki timing",
+     "reply": "Central Library: open time 9:00 AM, close time 8:00 PM.",
+     "kind": "answer",
+     "expected": "9:00 AM 8:00 PM",
+     "verdict": "correct",
+     "points": 2,
+     "strict": 2,
+     "ms": 3
+    },
+    {
+     "message": "travel books in english",
+     "reply": "Yes. Stars Over Ladakh (Travel, English).",
+     "kind": "answer",
+     "expected": "Stars Over Ladakh",
+     "verdict": "correct",
+     "points": 2,
+     "strict": 2,
+     "ms": 2
+    },
+    {
+     "message": "how many fiction books do you have",
+     "reply": "There are 3 books (Fiction).",
+     "kind": "answer",
+     "expected": "3",
+     "verdict": "correct",
+     "points": 2,
+     "strict": 2,
+     "ms": 2
+    },
+    {
+     "message": "how many pages in learn chess fast",
+     "reply": "Learn Chess Fast: pages 96.",
+     "kind": "answer",
+     "expected": "96",
+     "verdict": "correct",
+     "points": 2,
+     "strict": 2,
+     "ms": 2
+    },
+    {
+     "message": "newest book",
+     "reply": "Highest published year: Stars Over Ladakh: published year 2022.",
+     "kind": "answer",
+     "expected": "Stars Over Ladakh 2,022",
+     "verdict": "correct",
+     "points": 2,
+     "strict": 2,
+     "ms": 2
+    },
+    {
+     "message": "do you have harry potter",
+     "reply": "I don't have that in our records. Missing: \"harry potter\". I'm connecting you to a teammate who can help.",
+     "kind": "handoff",
+     "expected": "hand-off",
+     "verdict": "right hand-off",
+     "points": 1,
+     "strict": 1,
+     "ms": 0
+    },
+    {
+     "message": "do you have audiobooks",
+     "reply": "I don't have that in our records. Missing: \"audiobooks\". I'm connecting you to a teammate who can help.",
+     "kind": "handoff",
+     "expected": "hand-off",
+     "verdict": "right hand-off",
+     "points": 1,
+     "strict": 1,
+     "ms": 1
+    },
+    {
+     "message": "can i print documents there",
+     "reply": "I don't have that in our records. Missing: \"print documents\". I'm connecting you to a teammate who can help.",
+     "kind": "handoff",
+     "expected": "hand-off",
+     "verdict": "right hand-off",
+     "points": 1,
+     "strict": 1,
+     "ms": 0
+    },
+    {
+     "message": "renew my loan 6010",
+     "reply": "I don't have that in our records. Missing: \"renew\". I'm connecting you to a teammate who can help.",
+     "kind": "handoff",
+     "expected": "hand-off",
+     "verdict": "right hand-off",
+     "points": 1,
+     "strict": 1,
+     "ms": 0
+    },
+    {
+     "message": "address of lakeside reading room",
+     "reply": "Lakeside Reading Room: address Lake View Road.",
+     "kind": "answer",
+     "expected": "Lake View Road",
+     "verdict": "correct",
+     "points": 2,
+     "strict": 2,
+     "ms": 2
+    },
+    {
+     "message": "tamil kichen stories ka author",
+     "reply": "Yes. Sudha Venkat (Tamil Kitchen Stories).",
+     "kind": "answer",
+     "expected": "Sudha Venkat",
+     "verdict": "correct",
+     "points": 2,
+     "strict": 2,
+     "ms": 3
+    }
+   ]
+  },
+  "carrental": {
+   "set": "held-out",
+   "messages": 25,
+   "points": 44,
+   "strict": 44,
+   "max": 46,
+   "tally": {
+    "correct": 20,
+    "right hand-off": 4,
+    "needless hand-off": 1,
+    "vague": 0,
+    "wrong": 0,
+    "made-up": 0
+   },
+   "items": [
+    {
+     "message": "honda city ka rent per day",
+     "reply": "Sedan: daily rate ₹2,100 (Honda City).",
+     "kind": "answer",
+     "expected": "2,100",
+     "verdict": "correct",
+     "points": 2,
+     "strict": 2,
+     "ms": 319
+    },
+    {
+     "message": "suv price?",
+     "reply": "SUV: daily rate ₹3,600.",
+     "kind": "answer",
+     "expected": "3,600",
+     "verdict": "correct",
+     "points": 2,
+     "strict": 2,
+     "ms": 3
+    },
+    {
+     "message": "> deposit?",
+     "reply": "SUV: security deposit ₹8,000.",
+     "kind": "answer",
+     "expected": "8,000",
+     "verdict": "correct",
+     "points": 2,
+     "strict": 2,
+     "ms": 3
+    },
+    {
+     "message": "cheapest car class",
+     "reply": "Lowest daily rate: Hatchback: daily rate ₹1,400.",
+     "kind": "answer",
+     "expected": "Hatchback 1,400",
+     "verdict": "correct",
+     "points": 2,
+     "strict": 2,
+     "ms": 3
+    },
+    {
+     "message": "automatic cars",
+     "reply": "I found 4 (Automatic): Honda City; Mahindra XUV700; Mercedes C Class; Tata Nexon EV.",
+     "kind": "answer",
+     "expected": "Honda City; Mahindra XUV700; Mercedes C Class; Tata Nexon EV",
+     "verdict": "correct",
+     "points": 2,
+     "strict": 2,
+     "ms": 2
+    },
+    {
+     "message": "7 seater cars",
+     "reply": "I found 2 (seat count from 7): Mahindra XUV700; Toyota Innova.",
+     "kind": "answer",
+     "expected": "Mahindra XUV700; Toyota Innova",
+     "verdict": "correct",
+     "points": 2,
+     "strict": 2,
+     "ms": 2
+    },
+    {
+     "message": "diesel suv hai kya",
+     "reply": "I found 2 (Diesel, SUV): Mahindra XUV700; Toyota Innova.",
+     "kind": "answer",
+     "expected": "Mahindra XUV700; Toyota Innova",
+     "verdict": "correct",
+     "points": 2,
+     "strict": 2,
+     "ms": 2
+    },
+    {
+     "message": "electric car available?",
+     "reply": "Yes. Tata Nexon EV (Electric).",
+     "kind": "answer",
+     "expected": "Tata Nexon EV",
+     "verdict": "correct",
+     "points": 2,
+     "strict": 2,
+     "ms": 2
+    },
+    {
+     "message": "where can i pick up the toyota innova",
+     "reply": "I don't have that in our records. Missing: a location; \"pick up\". I'm connecting you to a teammate who can help.",
+     "kind": "handoff",
+     "expected": "Mysuru Desk",
+     "verdict": "needless hand-off",
+     "points": 0,
+     "strict": 0,
+     "ms": 1
+    },
+    {
+     "message": "mysuru desk timings",
+     "reply": "Mysuru Desk: working hours 9 AM - 7 PM.",
+     "kind": "answer",
+     "expected": "9 AM - 7 PM",
+     "verdict": "correct",
+     "points": 2,
+     "strict": 2,
+     "ms": 2
+    },
+    {
+     "message": "child seat ka charge",
+     "reply": "Child Seat: price per 150 days.",
+     "kind": "answer",
+     "expected": "150",
+     "verdict": "correct",
+     "points": 2,
+     "strict": 2,
+     "ms": 3
+    },
+    {
+     "message": "what documents do i need",
+     "reply": "Carry your driving licence and one photo ID. International visitors also need a passport.",
+     "kind": "answer",
+     "expected": "Carry your driving licence and one photo ID. International visitors also need a passport.",
+     "verdict": "correct",
+     "points": 2,
+     "strict": 2,
+     "ms": 2
+    },
+    {
+     "message": "fuel policy kya hai",
+     "reply": "Return the car with the same fuel level. Missing fuel is charged at pump price.",
+     "kind": "answer",
+     "expected": "Return the car with the same fuel level. Missing fuel is charged at pump price.",
+     "verdict": "correct",
+     "points": 2,
+     "strict": 2,
+     "ms": 2
+    },
+    {
+     "message": "minimum age to rent",
+     "reply": "The driver must be at least 21 years old. Luxury cars need a driver of 25 or older.",
+     "kind": "answer",
+     "expected": "The driver must be at least 21 years old. Luxury cars need a driver of 25 or older.",
+     "verdict": "correct",
+     "points": 2,
+     "strict": 2,
+     "ms": 2
+    },
+    {
+     "message": "is there any km limit",
+     "reply": "Each day includes 250 km. Extra distance is charged at 12 per km.",
+     "kind": "answer",
+     "expected": "Each day includes 250 km. Extra distance is charged at 12 per km.",
+     "verdict": "correct",
+     "points": 2,
+     "strict": 2,
+     "ms": 2
+    },
+    {
+     "message": "status of rental RN905",
+     "reply": "RN905: rental status Active.",
+     "kind": "answer",
+     "expected": "Active",
+     "verdict": "correct",
+     "points": 2,
+     "strict": 2,
+     "ms": 2
+    },
+    {
+     "message": "pickup date for RN912",
+     "reply": "RN912: pickup date 26 Dec 2026.",
+     "kind": "answer",
+     "expected": "26 Dec 2026",
+     "verdict": "correct",
+     "points": 2,
+     "strict": 2,
+     "ms": 2
+    },
+    {
+     "message": "most expensive class",
+     "reply": "Highest daily rate: Luxury: daily rate ₹9,800.",
+     "kind": "answer",
+     "expected": "Luxury 9,800",
+     "verdict": "correct",
+     "points": 2,
+     "strict": 2,
+     "ms": 3
+    },
+    {
+     "message": "how many cars do you have in total",
+     "reply": "There are 8 cars.",
+     "kind": "answer",
+     "expected": "8",
+     "verdict": "correct",
+     "points": 2,
+     "strict": 2,
+     "ms": 2
+    },
+    {
+     "message": "classes under 2500 rupees",
+     "reply": "I found 2 (daily rate below ₹2,500): Hatchback: daily rate ₹1,400; Sedan: daily rate ₹2,100.",
+     "kind": "answer",
+     "expected": "Hatchback; Sedan",
+     "verdict": "correct",
+     "points": 2,
+     "strict": 2,
+     "ms": 3
+    },
+    {
+     "message": "do you rent bikes",
+     "reply": "I don't have that in our records. Missing: \"bikes\". I'm connecting you to a teammate who can help.",
+     "kind": "handoff",
+     "expected": "hand-off",
+     "verdict": "right hand-off",
+     "points": 1,
+     "strict": 1,
+     "ms": 0
+    },
+    {
+     "message": "is insurance included",
+     "reply": "I don't have that in our records. Missing: \"insurance\". I'm connecting you to a teammate who can help.",
+     "kind": "handoff",
+     "expected": "hand-off",
+     "verdict": "right hand-off",
+     "points": 1,
+     "strict": 1,
+     "ms": 0
+    },
+    {
+     "message": "extend my rental RN903 by two days",
+     "reply": "I don't have that in our records. Missing: \"extend\"; \"two\". I'm connecting you to a teammate who can help.",
+     "kind": "handoff",
+     "expected": "hand-off",
+     "verdict": "right hand-off",
+     "points": 1,
+     "strict": 1,
+     "ms": 1
+    },
+    {
+     "message": "do you have a convertible",
+     "reply": "I don't have that in our records. Missing: \"convertible\". I'm connecting you to a teammate who can help.",
+     "kind": "handoff",
+     "expected": "hand-off",
+     "verdict": "right hand-off",
+     "points": 1,
+     "strict": 1,
+     "ms": 0
+    },
+    {
+     "message": "price difference between sedan and suv",
+     "reply": "The difference is ₹1,500. SUV: daily rate ₹3,600; Sedan: daily rate ₹2,100.",
+     "kind": "answer",
+     "expected": "1,500",
+     "verdict": "correct",
+     "points": 2,
+     "strict": 2,
+     "ms": 3
+    }
+   ]
+  }
+ }
+}

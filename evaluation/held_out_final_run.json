@@ -1,0 +1,540 @@
+{
+ "measured_at": "2026-12-25 18:35",
+ "planner": "rules only, no model",
+ "databases": {
+  "library": {
+   "set": "held-out",
+   "messages": 25,
+   "points": 38,
+   "strict": 35,
+   "max": 46,
+   "tally": {
+    "correct": 17,
+    "right hand-off": 4,
+    "needless hand-off": 3,
+    "vague": 0,
+    "wrong": 1,
+    "made-up": 0
+   },
+   "items": [
+    {
+     "message": "who wrote salt and cedar",
+     "reply": "I don't have that in our records. Missing: who does that; \"wrote\". I'm connecting you to a teammate who can help.",
+     "kind": "handoff",
+     "expected": "Daniel Okoro",
+     "verdict": "needless hand-off",
+     "points": 0,
+     "strict": 0,
+     "ms": 622
+    },
+    {
+     "message": "books by kavita rau",
+     "reply": "I found 2 (Kavita Rau): Stars Over Ladakh; The Monsoon Ledger.",
+     "kind": "answer",
+     "expected": "The Monsoon Ledger; Stars Over Ladakh",
+     "verdict": "correct",
+     "points": 2,
+     "strict": 2,
+     "ms": 6
+    },
+    {
+     "message": "is everyday statistics available at central library",
+     "reply": "There are 3 copies available for Everyday Statistics (Central Library).",
+     "kind": "answer",
+     "expected": "3",
+     "verdict": "correct",
+     "points": 2,
+     "strict": 2,
+     "ms": 4
+    },
+    {
+     "message": "> and lakeside?",
+     "reply": "There is 1 copies available for Everyday Statistics (Lakeside Reading Room).",
+     "kind": "answer",
+     "expected": "1",
+     "verdict": "correct",
+     "points": 2,
+     "strict": 2,
+     "ms": 3
+    },
+    {
+     "message": "hindi books hai kya",
+     "reply": "Yes. There are 3 copies available for Neeli Nadi (Hindi).",
+     "kind": "answer",
+     "expected": "Neeli Nadi",
+     "verdict": "correct",
+     "points": 2,
+     "strict": 2,
+     "ms": 3
+    },
+    {
+     "message": "student membership fee",
+     "reply": "Student: annual fee 300.",
+     "kind": "answer",
+     "expected": "300",
+     "verdict": "correct",
+     "points": 2,
+     "strict": 2,
+     "ms": 2
+    },
+    {
+     "message": "how many books can i borrow on family plan",
+     "reply": "I don't have that in our records. Missing: \"borrow\". I'm connecting you to a teammate who can help.",
+     "kind": "handoff",
+     "expected": "10",
+     "verdict": "needless hand-off",
+     "points": 0,
+     "strict": 0,
+     "ms": 1
+    },
+    {
+     "message": "cheapest membership",
+     "reply": "Lowest annual fee: Student: annual fee 300.",
+     "kind": "answer",
+     "expected": "Student 300",
+     "verdict": "correct",
+     "points": 2,
+     "strict": 2,
+     "ms": 3
+    },
+    {
+     "message": "late fee kitni hai",
+     "reply": "Late returns are charged 5 per day for each book.",
+     "kind": "answer",
+     "expected": "Late returns are charged 5 per day for each book.",
+     "verdict": "correct",
+     "points": 2,
+     "strict": 2,
+     "ms": 2
+    },
+    {
+     "message": "is there wifi",
+     "reply": "I don't have that in our records. Missing: \"wifi\". I'm connecting you to a teammate who can help.",
+     "kind": "handoff",
+     "expected": "Free Wi-Fi is available to all members. Ask the desk for the password.",
+     "verdict": "needless hand-off",
+     "points": 0,
+     "strict": 0,
+     "ms": 0
+    },
+    {
+     "message": "what if i lose a book",
+     "reply": "If you lose a book you pay its cover price plus 50.",
+     "kind": "answer",
+     "expected": "If you lose a book you pay its cover price plus 50.",
+     "verdict": "correct",
+     "points": 2,
+     "strict": 2,
+     "ms": 4
+    },
+    {
+     "message": "loan 6005 due date",
+     "reply": "Gardens of Mysore: loan status On loan, due date 4 Jan 2027 (loan id 6005).",
+     "kind": "answer",
+     "expected": "4 Jan 2027",
+     "verdict": "correct",
+     "points": 2,
+     "strict": 2,
+     "ms": 3
+    },
+    {
+     "message": "when is the poetry evening",
+     "reply": "Poetry Evening: event date 16 Jan 2027.",
+     "kind": "answer",
+     "expected": "16 Jan 2027",
+     "verdict": "correct",
+     "points": 2,
+     "strict": 2,
+     "ms": 2
+    },
+    {
+     "message": "next event",
+     "reply": "Earliest (event date from 25 Dec 2026): Story Hour: event date 9 Jan 2027.",
+     "kind": "answer",
+     "expected": "Story Hour 9 Jan 2027",
+     "verdict": "correct",
+     "points": 2,
+     "strict": 2,
+     "ms": 3
+    },
+    {
+     "message": "central library ki timing",
+     "reply": "Central Library: open time 9:00 AM, close time 8:00 PM.",
+     "kind": "answer",
+     "expected": "9:00 AM 8:00 PM",
+     "verdict": "correct",
+     "points": 2,
+     "strict": 2,
+     "ms": 3
+    },
+    {
+     "message": "travel books in english",
+     "reply": "Yes. Stars Over Ladakh (Travel, English).",
+     "kind": "answer",
+     "expected": "Stars Over Ladakh",
+     "verdict": "correct",
+     "points": 2,
+     "strict": 2,
+     "ms": 2
+    },
+    {
+     "message": "how many fiction books do you have",
+     "reply": "There are 3 books (Fiction).",
+     "kind": "answer",
+     "expected": "3",
+     "verdict": "correct",
+     "points": 2,
+     "strict": 2,
+     "ms": 2
+    },
+    {
+     "message": "how many pages in learn chess fast",
+     "reply": "Learn Chess Fast: pages 96.",
+     "kind": "answer",
+     "expected": "96",
+     "verdict": "correct",
+     "points": 2,
+     "strict": 2,
+     "ms": 2
+    },
+    {
+     "message": "newest book",
+     "reply": "Latest: Gardens of Mysore (On loan): issued on 24 Dec 2026; Stars Over Ladakh (Returned): issued on 24 Dec 2026.",
+     "kind": "answer",
+     "expected": "Stars Over Ladakh 2,022",
+     "verdict": "wrong",
+     "points": 0,
+     "strict": -3,
+     "ms": 3
+    },
+    {
+     "message": "do you have harry potter",
+     "reply": "I don't have that in our records. Missing: \"harry potter\". I'm connecting you to a teammate who can help.",
+     "kind": "handoff",
+     "expected": "hand-off",
+     "verdict": "right hand-off",
+     "points": 1,
+     "strict": 1,
+     "ms": 0
+    },
+    {
+     "message": "do you have audiobooks",
+     "reply": "I don't have that in our records. Missing: \"audiobooks\". I'm connecting you to a teammate who can help.",
+     "kind": "handoff",
+     "expected": "hand-off",
+     "verdict": "right hand-off",
+     "points": 1,
+     "strict": 1,
+     "ms": 0
+    },
+    {
+     "message": "can i print documents there",
+     "reply": "I don't have that in our records. Missing: \"print documents\". I'm connecting you to a teammate who can help.",
+     "kind": "handoff",
+     "expected": "hand-off",
+     "verdict": "right hand-off",
+     "points": 1,
+     "strict": 1,
+     "ms": 0
+    },
+    {
+     "message": "renew my loan 6010",
+     "reply": "I don't have that in our records. Missing: \"renew\". I'm connecting you to a teammate who can help.",
+     "kind": "handoff",
+     "expected": "hand-off",
+     "verdict": "right hand-off",
+     "points": 1,
+     "strict": 1,
+     "ms": 0
+    },
+    {
+     "message": "address of lakeside reading room",
+     "reply": "Lakeside Reading Room: address Lake View Road.",
+     "kind": "answer",
+     "expected": "Lake View Road",
+     "verdict": "correct",
+     "points": 2,
+     "strict": 2,
+     "ms": 2
+    },
+    {
+     "message": "tamil kichen stories ka author",
+     "reply": "Yes. Sudha Venkat (Tamil Kitchen Stories).",
+     "kind": "answer",
+     "expected": "Sudha Venkat",
+     "verdict": "correct",
+     "points": 2,
+     "strict": 2,
+     "ms": 3
+    }
+   ]
+  },
+  "carrental": {
+   "set": "held-out",
+   "messages": 25,
+   "points": 40,
+   "strict": 40,
+   "max": 46,
+   "tally": {
+    "correct": 18,
+    "right hand-off": 4,
+    "needless hand-off": 3,
+    "vague": 0,
+    "wrong": 0,
+    "made-up": 0
+   },
+   "items": [
+    {
+     "message": "honda city ka rent per day",
+     "reply": "I don't have that in our records. Missing: \"day\". I'm connecting you to a teammate who can help.",
+     "kind": "handoff",
+     "expected": "2,100",
+     "verdict": "needless hand-off",
+     "points": 0,
+     "strict": 0,
+     "ms": 303
+    },
+    {
+     "message": "suv price?",
+     "reply": "SUV: daily rate ₹3,600.",
+     "kind": "answer",
+     "expected": "3,600",
+     "verdict": "correct",
+     "points": 2,
+     "strict": 2,
+     "ms": 6
+    },
+    {
+     "message": "> deposit?",
+     "reply": "SUV: security deposit ₹8,000.",
+     "kind": "answer",
+     "expected": "8,000",
+     "verdict": "correct",
+     "points": 2,
+     "strict": 2,
+     "ms": 3
+    },
+    {
+     "message": "cheapest car class",
+     "reply": "Lowest daily rate: Hatchback: daily rate ₹1,400.",
+     "kind": "answer",
+     "expected": "Hatchback 1,400",
+     "verdict": "correct",
+     "points": 2,
+     "strict": 2,
+     "ms": 3
+    },
+    {
+     "message": "automatic cars",
+     "reply": "I found 4 (Automatic): Honda City; Mahindra XUV700; Mercedes C Class; Tata Nexon EV.",
+     "kind": "answer",
+     "expected": "Honda City; Mahindra XUV700; Mercedes C Class; Tata Nexon EV",
+     "verdict": "correct",
+     "points": 2,
+     "strict": 2,
+     "ms": 2
+    },
+    {
+     "message": "7 seater cars",
+     "reply": "I don't have that in our records. Missing: \"7 seater\". I'm connecting you to a teammate who can help.",
+     "kind": "handoff",
+     "expected": "Mahindra XUV700; Toyota Innova",
+     "verdict": "needless hand-off",
+     "points": 0,
+     "strict": 0,
+     "ms": 0
+    },
+    {
+     "message": "diesel suv hai kya",
+     "reply": "I found 2 (Diesel, SUV): Mahindra XUV700; Toyota Innova.",
+     "kind": "answer",
+     "expected": "Mahindra XUV700; Toyota Innova",
+     "verdict": "correct",
+     "points": 2,
+     "strict": 2,
+     "ms": 3
+    },
+    {
+     "message": "electric car available?",
+     "reply": "Yes. Tata Nexon EV (Electric).",
+     "kind": "answer",
+     "expected": "Tata Nexon EV",
+     "verdict": "correct",
+     "points": 2,
+     "strict": 2,
+     "ms": 2
+    },
+    {
+     "message": "where can i pick up the toyota innova",
+     "reply": "I don't have that in our records. Missing: a location; \"pick up\". I'm connecting you to a teammate who can help.",
+     "kind": "handoff",
+     "expected": "Mysuru Desk",
+     "verdict": "needless hand-off",
+     "points": 0,
+     "strict": 0,
+     "ms": 1
+    },
+    {
+     "message": "mysuru desk timings",
+     "reply": "Mysuru Desk: working hours 9 AM - 7 PM.",
+     "kind": "answer",
+     "expected": "9 AM - 7 PM",
+     "verdict": "correct",
+     "points": 2,
+     "strict": 2,
+     "ms": 2
+    },
+    {
+     "message": "child seat ka charge",
+     "reply": "Child Seat: price per 150 days.",
+     "kind": "answer",
+     "expected": "150",
+     "verdict": "correct",
+     "points": 2,
+     "strict": 2,
+     "ms": 2
+    },
+    {
+     "message": "what documents do i need",
+     "reply": "Carry your driving licence and one photo ID. International visitors also need a passport.",
+     "kind": "answer",
+     "expected": "Carry your driving licence and one photo ID. International visitors also need a passport.",
+     "verdict": "correct",
+     "points": 2,
+     "strict": 2,
+     "ms": 2
+    },
+    {
+     "message": "fuel policy kya hai",
+     "reply": "Return the car with the same fuel level. Missing fuel is charged at pump price.",
+     "kind": "answer",
+     "expected": "Return the car with the same fuel level. Missing fuel is charged at pump price.",
+     "verdict": "correct",
+     "points": 2,
+     "strict": 2,
+     "ms": 2
+    },
+    {
+     "message": "minimum age to rent",
+     "reply": "The driver must be at least 21 years old. Luxury cars need a driver of 25 or older.",
+     "kind": "answer",
+     "expected": "The driver must be at least 21 years old. Luxury cars need a driver of 25 or older.",
+     "verdict": "correct",
+     "points": 2,
+     "strict": 2,
+     "ms": 2
+    },
+    {
+     "message": "is there any km limit",
+     "reply": "Each day includes 250 km. Extra distance is charged at 12 per km.",
+     "kind": "answer",
+     "expected": "Each day includes 250 km. Extra distance is charged at 12 per km.",
+     "verdict": "correct",
+     "points": 2,
+     "strict": 2,
+     "ms": 2
+    },
+    {
+     "message": "status of rental RN905",
+     "reply": "RN905: rental status Active.",
+     "kind": "answer",
+     "expected": "Active",
+     "verdict": "correct",
+     "points": 2,
+     "strict": 2,
+     "ms": 2
+    },
+    {
+     "message": "pickup date for RN912",
+     "reply": "RN912: pickup date 26 Dec 2026.",
+     "kind": "answer",
+     "expected": "26 Dec 2026",
+     "verdict": "correct",
+     "points": 2,
+     "strict": 2,
+     "ms": 2
+    },
+    {
+     "message": "most expensive class",
+     "reply": "Highest daily rate: Luxury: daily rate ₹9,800.",
+     "kind": "answer",
+     "expected": "Luxury 9,800",
+     "verdict": "correct",
+     "points": 2,
+     "strict": 2,
+     "ms": 3
+    },
+    {
+     "message": "how many cars do you have in total",
+     "reply": "There are 8 cars.",
+     "kind": "answer",
+     "expected": "8",
+     "verdict": "correct",
+     "points": 2,
+     "strict": 2,
+     "ms": 2
+    },
+    {
+     "message": "classes under 2500 rupees",
+     "reply": "I found 2 (daily rate below ₹2,500): Hatchback: daily rate ₹1,400; Sedan: daily rate ₹2,100.",
+     "kind": "answer",
+     "expected": "Hatchback; Sedan",
+     "verdict": "correct",
+     "points": 2,
+     "strict": 2,
+     "ms": 3
+    },
+    {
+     "message": "do you rent bikes",
+     "reply": "I don't have that in our records. Missing: \"bikes\". I'm connecting you to a teammate who can help.",
+     "kind": "handoff",
+     "expected": "hand-off",
+     "verdict": "right hand-off",
+     "points": 1,
+     "strict": 1,
+     "ms": 0
+    },
+    {
+     "message": "is insurance included",
+     "reply": "I don't have that in our records. Missing: \"insurance\". I'm connecting you to a teammate who can help.",
+     "kind": "handoff",
+     "expected": "hand-off",
+     "verdict": "right hand-off",
+     "points": 1,
+     "strict": 1,
+     "ms": 0
+    },
+    {
+     "message": "extend my rental RN903 by two days",
+     "reply": "I don't have that in our records. Missing: \"extend\"; \"two\". I'm connecting you to a teammate who can help.",
+     "kind": "handoff",
+     "expected": "hand-off",
+     "verdict": "right hand-off",
+     "points": 1,
+     "strict": 1,
+     "ms": 1
+    },
+    {
+     "message": "do you have a convertible",
+     "reply": "I don't have that in our records. Missing: \"convertible\". I'm connecting you to a teammate who can help.",
+     "kind": "handoff",
+     "expected": "hand-off",
+     "verdict": "right hand-off",
+     "points": 1,
+     "strict": 1,
+     "ms": 0
+    },
+    {
+     "message": "price difference between sedan and suv",
+     "reply": "The difference is ₹1,500. SUV: daily rate ₹3,600; Sedan: daily rate ₹2,100.",
+     "kind": "answer",
+     "expected": "1,500",
+     "verdict": "correct",
+     "points": 2,
+     "strict": 2,
+     "ms": 3
+    }
+   ]
+  }
+ }
+}

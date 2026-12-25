@@ -1,0 +1,540 @@
+{
+ "measured_at": "2026-12-25 18:32",
+ "planner": "rules only, no model",
+ "databases": {
+  "electronics": {
+   "set": "held-out",
+   "messages": 25,
+   "points": 30,
+   "strict": 21,
+   "max": 46,
+   "tally": {
+    "correct": 13,
+    "right hand-off": 4,
+    "needless hand-off": 4,
+    "vague": 1,
+    "wrong": 3,
+    "made-up": 0
+   },
+   "items": [
+    {
+     "message": "price of zenbook air 14",
+     "reply": "Zenbook Air 14 (Silver, 512 GB): price ₹72,990.",
+     "kind": "answer",
+     "expected": "72,990",
+     "verdict": "correct",
+     "points": 2,
+     "strict": 2,
+     "ms": 358
+    },
+    {
+     "message": "nimbus x2 256 gb kitne ka hai",
+     "reply": "I found 2 (Nimbus X2, 256 GB): Nimbus X2 (Black, 256 GB): price ₹28,999; Nimbus X2 (Blue, 256 GB): price ₹28,999.",
+     "kind": "answer",
+     "expected": "28,999",
+     "verdict": "correct",
+     "points": 2,
+     "strict": 2,
+     "ms": 3
+    },
+    {
+     "message": "sabse sasta phone",
+     "reply": "Lowest price (Smartphone): Nimbus Lite (Black, 64 GB): price ₹13,499; Nimbus Lite (Green, 64 GB): price ₹13,499.",
+     "kind": "answer",
+     "expected": "Nimbus Lite 13,499",
+     "verdict": "correct",
+     "points": 2,
+     "strict": 2,
+     "ms": 3
+    },
+    {
+     "message": "laptops under 80000",
+     "reply": "Yes. Zenbook Air 14 (Laptop, price below ₹80,000).",
+     "kind": "answer",
+     "expected": "Zenbook Air 14",
+     "verdict": "correct",
+     "points": 2,
+     "strict": 2,
+     "ms": 3
+    },
+    {
+     "message": "is nimbus lite available in green",
+     "reply": "There are 32 in stock for Nimbus Lite (Green).",
+     "kind": "answer",
+     "expected": "32",
+     "verdict": "correct",
+     "points": 2,
+     "strict": 2,
+     "ms": 3
+    },
+    {
+     "message": "> and in blue?",
+     "reply": "No. On record: I found 4 (Nimbus Lite): Nimbus Lite (128 GB): color Black; Nimbus Lite (128 GB): color Green; Nimbus Lite (64 GB): color Black; Nimbus Lite (64 GB): color Green.",
+     "kind": "answer",
+     "expected": "Black; Green",
+     "verdict": "correct",
+     "points": 2,
+     "strict": 2,
+     "ms": 5
+    },
+    {
+     "message": "how many echobuds 3 are left in hyderabad",
+     "reply": "There are 14 in stock for EchoBuds 3 (Hyderabad).",
+     "kind": "answer",
+     "expected": "14",
+     "verdict": "correct",
+     "points": 2,
+     "strict": 2,
+     "ms": 5
+    },
+    {
+     "message": "warranty on laptops",
+     "reply": "Yes. Laptop.",
+     "kind": "answer",
+     "expected": "24",
+     "verdict": "wrong",
+     "points": 0,
+     "strict": -3,
+     "ms": 2
+    },
+    {
+     "message": "titanbook pro ki warranty kitni hai",
+     "reply": "There is 1 term (TitanBook Pro).",
+     "kind": "answer",
+     "expected": "24",
+     "verdict": "wrong",
+     "points": 0,
+     "strict": -3,
+     "ms": 2
+    },
+    {
+     "message": "which brand makes the clearview 55",
+     "reply": "ClearView 55: brand Lumio.",
+     "kind": "answer",
+     "expected": "Lumio",
+     "verdict": "correct",
+     "points": 2,
+     "strict": 2,
+     "ms": 2
+    },
+    {
+     "message": "screen size of clearview 43",
+     "reply": "I don't have that in our records. Missing: \"size\". I'm connecting you to a teammate who can help.",
+     "kind": "handoff",
+     "expected": "43",
+     "verdict": "needless hand-off",
+     "points": 0,
+     "strict": 0,
+     "ms": 0
+    },
+    {
+     "message": "chennai store ka number",
+     "reply": "Anna Nagar: outlet id 3 (Chennai).",
+     "kind": "answer",
+     "expected": "04440003000",
+     "verdict": "wrong",
+     "points": 0,
+     "strict": -3,
+     "ms": 2
+    },
+    {
+     "message": "what are the hours of your mg road outlet",
+     "reply": "MG Road: hours 10 AM - 9 PM.",
+     "kind": "answer",
+     "expected": "10 AM - 9 PM",
+     "verdict": "correct",
+     "points": 2,
+     "strict": 2,
+     "ms": 2
+    },
+    {
+     "message": "where is order SO-4007",
+     "reply": "SO-4007: order state In Transit.",
+     "kind": "answer",
+     "expected": "In Transit",
+     "verdict": "correct",
+     "points": 2,
+     "strict": 2,
+     "ms": 2
+    },
+    {
+     "message": "when will SO-4011 be delivered",
+     "reply": "I can't find SO-4011, Delivered in our records. I'm connecting you to a teammate who can help.",
+     "kind": "handoff",
+     "expected": "16 Dec 2026",
+     "verdict": "needless hand-off",
+     "points": 0,
+     "strict": 0,
+     "ms": 2
+    },
+    {
+     "message": "can i exchange my old phone",
+     "reply": "Old phones are accepted for exchange at any outlet. The value is decided after inspection.",
+     "kind": "answer",
+     "expected": "Old phones are accepted for exchange at any outlet. The value is decided after inspection.",
+     "verdict": "correct",
+     "points": 2,
+     "strict": 2,
+     "ms": 2
+    },
+    {
+     "message": "tv installation free hai kya",
+     "reply": "Television installation at home is free within the city.",
+     "kind": "answer",
+     "expected": "Television installation at home is free within the city.",
+     "verdict": "correct",
+     "points": 2,
+     "strict": 2,
+     "ms": 1
+    },
+    {
+     "message": "how many days to return a device",
+     "reply": "Unopened devices can be returned within 7 days with the bill.",
+     "kind": "answer",
+     "expected": "Unopened devices can be returned within 7 days with the bill.",
+     "verdict": "correct",
+     "points": 2,
+     "strict": 2,
+     "ms": 1
+    },
+    {
+     "message": "battery life of nimbus x2",
+     "reply": "I don't have that in our records. Missing: \"battery life\". I'm connecting you to a teammate who can help.",
+     "kind": "handoff",
+     "expected": "hand-off",
+     "verdict": "right hand-off",
+     "points": 1,
+     "strict": 1,
+     "ms": 5
+    },
+    {
+     "message": "do you have gaming consoles",
+     "reply": "I don't have that in our records. Missing: \"gaming consoles\". I'm connecting you to a teammate who can help.",
+     "kind": "handoff",
+     "expected": "hand-off",
+     "verdict": "right hand-off",
+     "points": 1,
+     "strict": 1,
+     "ms": 0
+    },
+    {
+     "message": "does the zenbook have a touchscreen",
+     "reply": "I don't have that in our records. Missing: \"touchscreen\". I'm connecting you to a teammate who can help.",
+     "kind": "handoff",
+     "expected": "hand-off",
+     "verdict": "right hand-off",
+     "points": 1,
+     "strict": 1,
+     "ms": 0
+    },
+    {
+     "message": "sonique products",
+     "reply": "I don't have that in our records. Missing: \"products\". I'm connecting you to a teammate who can help.",
+     "kind": "handoff",
+     "expected": "EchoBuds 3; Sonique Bass 700",
+     "verdict": "needless hand-off",
+     "points": 0,
+     "strict": 0,
+     "ms": 0
+    },
+    {
+     "message": "difference between 128 gb and 256 gb nimbus x2 price",
+     "reply": "Please name exactly two items to compare. I found: Nimbus X2 (Black, 256 GB): price ₹28,999; Nimbus X2 (Blue, 256 GB): price ₹28,999; Nimbus X2 (Black, 128 GB): price ₹24,999; Nimbus X2 (Blue, 128 GB): price ₹24,999.",
+     "kind": "clarify",
+     "expected": "4,000",
+     "verdict": "vague",
+     "points": 0,
+     "strict": 0,
+     "ms": 3
+    },
+    {
+     "message": "biggest tv you have",
+     "reply": "I don't have that in our records. Missing: what \"biggest\" refers to. I'm connecting you to a teammate who can help.",
+     "kind": "handoff",
+     "expected": "ClearView 55 55",
+     "verdict": "needless hand-off",
+     "points": 0,
+     "strict": 0,
+     "ms": 0
+    },
+    {
+     "message": "refund my order SO-4003",
+     "reply": "I can't do that myself: this needs a person to do it. I'm connecting you to a teammate who can help.",
+     "kind": "handoff",
+     "expected": "hand-off",
+     "verdict": "right hand-off",
+     "points": 1,
+     "strict": 1,
+     "ms": 0
+    }
+   ]
+  },
+  "salon": {
+   "set": "held-out",
+   "messages": 25,
+   "points": 28,
+   "strict": 13,
+   "max": 46,
+   "tally": {
+    "correct": 12,
+    "right hand-off": 4,
+    "needless hand-off": 4,
+    "vague": 0,
+    "wrong": 5,
+    "made-up": 0
+   },
+   "items": [
+    {
+     "message": "haircut kitne ka hai",
+     "reply": "Hair Revival: offer price 1,499 (Haircut, Hair Spa).",
+     "kind": "answer",
+     "expected": "450",
+     "verdict": "wrong",
+     "points": 0,
+     "strict": -3,
+     "ms": 302
+    },
+    {
+     "message": "facial prices",
+     "reply": "I found 2 (\"facial\"): Classic Facial: price 900; Gold Facial: price 2,200.",
+     "kind": "answer",
+     "expected": "Classic Facial 900; Gold Facial 2,200",
+     "verdict": "correct",
+     "points": 2,
+     "strict": 2,
+     "ms": 2
+    },
+    {
+     "message": "how long does a pedicure take",
+     "reply": "I don't have that in our records. Missing: how long it takes. I'm connecting you to a teammate who can help.",
+     "kind": "handoff",
+     "expected": "45",
+     "verdict": "needless hand-off",
+     "points": 0,
+     "strict": 0,
+     "ms": 0
+    },
+    {
+     "message": "cheapest nail service",
+     "reply": "No, nothing in our records matches Nails, home service: yes.",
+     "kind": "none",
+     "expected": "Manicure 500",
+     "verdict": "wrong",
+     "points": 0,
+     "strict": -3,
+     "ms": 3
+    },
+    {
+     "message": "who does bridal makeup",
+     "reply": "I don't have that in our records. Missing: who does that. I'm connecting you to a teammate who can help.",
+     "kind": "handoff",
+     "expected": "Mitali Bora",
+     "verdict": "needless hand-off",
+     "points": 0,
+     "strict": 0,
+     "ms": 0
+    },
+    {
+     "message": "what services does farah do",
+     "reply": "Farah Contractor: home service yes.",
+     "kind": "answer",
+     "expected": "Haircut; Hair Spa; Global Hair Colour",
+     "verdict": "wrong",
+     "points": 0,
+     "strict": -3,
+     "ms": 2
+    },
+    {
+     "message": "most experienced stylist",
+     "reply": "Highest experience: Mitali Bora: experience 12 years.",
+     "kind": "answer",
+     "expected": "Mitali Bora 12",
+     "verdict": "correct",
+     "points": 2,
+     "strict": 2,
+     "ms": 2
+    },
+    {
+     "message": "bandra salon kab band hota hai",
+     "reply": "Bandra: closes 9:30 PM.",
+     "kind": "answer",
+     "expected": "9:30 PM",
+     "verdict": "correct",
+     "points": 2,
+     "strict": 2,
+     "ms": 2
+    },
+    {
+     "message": "> and viman nagar?",
+     "reply": "Viman Nagar: closes 8:00 PM.",
+     "kind": "answer",
+     "expected": "8:00 PM",
+     "verdict": "correct",
+     "points": 2,
+     "strict": 2,
+     "ms": 2
+    },
+    {
+     "message": "which stylists offer home service",
+     "reply": "I found 2 (home service: yes): Farah Contractor; Mitali Bora.",
+     "kind": "answer",
+     "expected": "Farah Contractor; Mitali Bora",
+     "verdict": "correct",
+     "points": 2,
+     "strict": 2,
+     "ms": 2
+    },
+    {
+     "message": "what is in the festive glow combo",
+     "reply": "Yes. Festive Glow: offer price 2,999.",
+     "kind": "answer",
+     "expected": "Gold Facial, Manicure, Pedicure",
+     "verdict": "wrong",
+     "points": 0,
+     "strict": -3,
+     "ms": 2
+    },
+    {
+     "message": "hair revival offer kab tak valid hai",
+     "reply": "I don't have that in our records. Missing: \"tak\". I'm connecting you to a teammate who can help.",
+     "kind": "handoff",
+     "expected": "28 Feb 2027",
+     "verdict": "needless hand-off",
+     "points": 0,
+     "strict": 0,
+     "ms": 0
+    },
+    {
+     "message": "status of appointment 805",
+     "reply": "805: status Cancelled.",
+     "kind": "answer",
+     "expected": "Cancelled",
+     "verdict": "correct",
+     "points": 2,
+     "strict": 2,
+     "ms": 2
+    },
+    {
+     "message": "do i have to pay advance",
+     "reply": "I can't do that myself: this needs a person to do it. I'm connecting you to a teammate who can help.",
+     "kind": "handoff",
+     "expected": "Bridal bookings need 30 percent advance. Other services need no advance.",
+     "verdict": "needless hand-off",
+     "points": 0,
+     "strict": 0,
+     "ms": 0
+    },
+    {
+     "message": "what if i arrive late",
+     "reply": "If you are more than 15 minutes late the appointment may be moved.",
+     "kind": "answer",
+     "expected": "If you are more than 15 minutes late the appointment may be moved.",
+     "verdict": "correct",
+     "points": 2,
+     "strict": 2,
+     "ms": 2
+    },
+    {
+     "message": "is a patch test needed",
+     "reply": "A patch test is done 24 hours before any colour service.",
+     "kind": "answer",
+     "expected": "A patch test is done 24 hours before any colour service.",
+     "verdict": "correct",
+     "points": 2,
+     "strict": 2,
+     "ms": 1
+    },
+    {
+     "message": "skin treatments below 1000",
+     "reply": "Yes. Classic Facial: price 900 (Skin, price below 1,000).",
+     "kind": "answer",
+     "expected": "Classic Facial",
+     "verdict": "correct",
+     "points": 2,
+     "strict": 2,
+     "ms": 2
+    },
+    {
+     "message": "do you do tattoo removal",
+     "reply": "I don't have that in our records. Missing: \"tattoo removal\". I'm connecting you to a teammate who can help.",
+     "kind": "handoff",
+     "expected": "hand-off",
+     "verdict": "right hand-off",
+     "points": 1,
+     "strict": 1,
+     "ms": 0
+    },
+    {
+     "message": "which products do you use for facials",
+     "reply": "I don't have that in our records. Missing: \"products\". I'm connecting you to a teammate who can help.",
+     "kind": "handoff",
+     "expected": "hand-off",
+     "verdict": "right hand-off",
+     "points": 1,
+     "strict": 1,
+     "ms": 0
+    },
+    {
+     "message": "do you have student discount",
+     "reply": "I don't have that in our records. Missing: \"student\". I'm connecting you to a teammate who can help.",
+     "kind": "handoff",
+     "expected": "hand-off",
+     "verdict": "right hand-off",
+     "points": 1,
+     "strict": 1,
+     "ms": 0
+    },
+    {
+     "message": "total cost of manicure and pedicure",
+     "reply": "The total offer price (Gold Facial, Manicure, Pedicure) is 2,999.",
+     "kind": "answer",
+     "expected": "1,150",
+     "verdict": "wrong",
+     "points": 0,
+     "strict": -3,
+     "ms": 2
+    },
+    {
+     "message": "how many stylists do you have",
+     "reply": "There are 4 stylists.",
+     "kind": "answer",
+     "expected": "4",
+     "verdict": "correct",
+     "points": 2,
+     "strict": 2,
+     "ms": 1
+    },
+    {
+     "message": "book a hair spa for tomorrow",
+     "reply": "I can't do that myself: this needs a person to do it. I'm connecting you to a teammate who can help.",
+     "kind": "handoff",
+     "expected": "hand-off",
+     "verdict": "right hand-off",
+     "points": 1,
+     "strict": 1,
+     "ms": 0
+    },
+    {
+     "message": "gold facial aur classic facial me price ka farak",
+     "reply": "The difference is 1,300. Gold Facial: price 2,200; Classic Facial: price 900.",
+     "kind": "answer",
+     "expected": "1,300",
+     "verdict": "correct",
+     "points": 2,
+     "strict": 2,
+     "ms": 3
+    },
+    {
+     "message": "hair services",
+     "reply": "I found 3 (Hair, home service: yes): Global Hair Colour: price 3,500; Hair Spa: price 1,200; Haircut: price 450.",
+     "kind": "answer",
+     "expected": "Haircut; Hair Spa; Global Hair Colour",
+     "verdict": "correct",
+     "points": 2,
+     "strict": 2,
+     "ms": 3
+    }
+   ]
+  }
+ }
+}

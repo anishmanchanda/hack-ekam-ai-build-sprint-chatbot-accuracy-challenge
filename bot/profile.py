@@ -1,0 +1,362 @@
+"""Learns an unknown database: tables, column meaning, stored values and how tables join."""
+import datetime as dt
+import re
+import time
+from collections import deque
+from dataclasses import dataclass, field
+
+from wordfreq import zipf_frequency
+
+from . import db
+from .lexicon import CONCEPTS, SYN, WORD_CONCEPTS, stem, stems
+
+ABBREV = {"qty": "quantity", "dept": "department", "doc": "doctor", "appt": "appointment", "amt": "amount", "desc": "description", "addr": "address",
+          "cust": "customer", "prod": "product", "num": "number", "no": "number", "pkg": "package", "cat": "category", "colour": "color", "dob": "birth",
+          "mins": "minute", "hrs": "hour", "yrs": "year", "exp": "experience", "wt": "weight", "disc": "discount", "emp": "employee", "ord": "order",
+          "inv": "inventory", "loc": "location", "pt": "patient", "mob": "mobile", "tel": "phone", "ph": "phone", "avail": "available"}
+UNITS = {"inr": "₹", "rs": "₹", "usd": "$", "rupee": "₹", "minute": "minutes", "min": "minutes", "hour": "hours", "day": "days", "week": "weeks",
+         "month": "months", "year": "years", "kg": "kg", "cm": "cm", "km": "km", "percent": "%", "pct": "%", "gram": "g", "inch": "inches", "litre": "litres"}
+PEOPLE = {"customer", "client", "guest", "patient", "member", "student", "user", "subscriber", "buyer", "passenger", "tenant"}
+STAFF = {"doctor", "trainer", "coach", "instructor", "teacher", "guide", "staff", "employee", "tutor", "groomer", "physician", "stylist", "barber", "therapist", "driver", "agent", "chef", "mechanic", "photographer", "vet", "technician",
+         "consultant", "advisor", "designer", "nurse", "artist", "expert", "specialist", "counsellor", "faculty", "author"}
+ATTRIBUTES = {"warranty", "guarantee", "price", "rate", "tariff", "fee", "stock", "inventory", "discount", "rating"}
+LABELS = ["name", "title", "label", "heading", "topic", "question", "clause", "subject"]
+SAMPLE = 20_000
+
+
+def id_tokens(name: str) -> list[str]:
+    parts = re.findall(r"[A-Z]+(?![a-z])|[A-Z]?[a-z]+|\d+", name)
+    out = []
+    for p in parts:
+        p = p.lower()
+        if p in ABBREV:
+            out.append(ABBREV[p])
+            continue
+        if len(p) > 6 and zipf_frequency(p, "en") < 2.5:  # 'productname' -> product, name
+            cuts = [(min(zipf_frequency(p[:i], "en"), zipf_frequency(p[i:], "en")), i) for i in range(3, len(p) - 2)]
+            score, i = max(cuts)
+            if score > 3.8:
+                out += [stem(p[:i]), stem(p[i:])]
+                continue
+        out.append(stem(p))
+    return out
+
+
+@dataclass
+class Column:
+    table: str
+    name: str
+    pgtype: str
+    kind: str  # number, text, date, time, bool, other
+    storage: str = "native"  # native, text_number, text_time, or the to_date format of a text column
+    tokens: list = field(default_factory=list)
+    values: list = field(default_factory=list)  # distinct stored values, text columns only
+    distinct: int = 0
+    nulls: int = 0
+    rows: int = 0
+    low: object = None
+    high: object = None
+    unique: bool = False
+    pk: bool = False
+    is_id: bool = False
+    long_text: bool = False
+    private: bool = False
+    unit: str = ""
+    about: str = ""  # idea borrowed from the table name
+    by_label: dict = field(default_factory=dict)  # long descriptions, by the item's name
+
+    @property
+    def key(self):
+        return f"{self.table}.{self.name}"
+
+    @property
+    def concepts(self):
+        return {c for t in self.tokens for c in WORD_CONCEPTS.get(t, [])}
+
+    @property
+    def title(self):
+        parts = [ABBREV.get(p.lower(), p.lower()) for p in re.findall(r"[A-Z]+(?![a-z])|[A-Z]?[a-z]+|\d+", self.name)]
+        has_unit = self.unit not in ("", "₹", "$") and len(parts) > 1
+        kept = [p for p in parts if p not in ("inr", "rs", "usd") and not (has_unit and stem(p) in UNITS)]
+        if self.about and not kept or self.about and parts and stem(parts[0]) in UNITS:
+            return self.about
+        return " ".join(kept or parts).replace("mrp", "MRP")
+
+
+@dataclass
+class Table:
+    schema: str
+    name: str
+    tokens: list
+    rows: int = 0
+    columns: dict = field(default_factory=dict)
+    label: str | None = None
+    person: bool = False
+    text_pair: tuple | None = None  # (topic column, body column) of a policy or FAQ table
+    pairs: list = field(default_factory=list)
+
+    @property
+    def noun(self):
+        return self.tokens[-1] if self.tokens else self.name
+
+
+@dataclass
+class Edge:
+    child: str
+    child_cols: list
+    parent: str
+    parent_cols: list
+    declared: bool
+    cast: bool = False
+
+
+class Schema:
+    def __init__(self, tables, edges):
+        self.tables, self.edges = tables, edges
+        self.near = {t: [] for t in tables}
+        for e in edges:
+            self.near[e.child].append((e.parent, e, True))  # True: each row has at most one match
+            self.near[e.parent].append((e.child, e, False))
+        self._paths = {}
+
+    def col(self, key):
+        t, _, c = key.rpartition(".")
+        return self.tables[t].columns[c] if t in self.tables and c in self.tables[t].columns else None
+
+    def columns(self):
+        return [c for t in self.tables.values() for c in t.columns.values()]
+
+    def path(self, a, b):
+        """Cheapest join path. Steps towards a parent cost less, and passing through a table of people costs more."""
+        if a not in self._paths:
+            best = {a: (0, [])}
+            todo = deque([a])
+            while todo:
+                t = todo.popleft()
+                for n, e, up in self.near[t]:
+                    cost = best[t][0] + (1 if up else 1.4) + (3 if self.tables[t].person and t != a else 0)
+                    if n not in best or cost < best[n][0]:
+                        best[n] = (cost, best[t][1] + [(t, n, e, up)])
+                        todo.append(n)
+            self._paths[a] = best
+        return self._paths[a].get(b)
+
+    def distance(self, a, b):
+        p = self.path(a, b)
+        return p[0] if p else 99
+
+    def parents(self, t):
+        """Tables reachable by many-to-one steps only: joining them never repeats a row of t."""
+        out, todo = [], [t]
+        while todo:
+            for n, _, up in self.near[todo.pop(0)]:
+                if up and n != t and n not in out:
+                    out.append(n)
+                    todo.append(n)
+        return out
+
+    def summary(self):
+        return {"tables": [{"name": t.name, "rows": t.rows, "label": t.label, "policy_text": bool(t.text_pair), "columns": [
+            {"name": c.name, "type": c.pgtype, "meaning": c.kind + (" stored as text" if c.storage != "native" else ""), "unit": c.unit,
+             "private": c.private, "samples": [] if c.private or t.person else [str(v)[:40] for v in c.values[:4]]} for c in t.columns.values()]}
+            for t in self.tables.values()],
+            "joins": [{"from": f"{e.child}.{'+'.join(e.child_cols)}", "to": f"{e.parent}.{'+'.join(e.parent_cols)}",
+                       "how": "declared key" if e.declared else "worked out from matching values"} for e in self.edges]}
+
+
+CATALOG = """SELECT n.nspname, c.relname, a.attname, format_type(a.atttypid, a.atttypmod), c.relkind
+FROM pg_class c JOIN pg_namespace n ON n.oid = c.relnamespace JOIN pg_attribute a ON a.attrelid = c.oid
+WHERE c.relkind IN ('r','p','v','m','f') AND NOT c.relispartition AND a.attnum > 0 AND NOT a.attisdropped
+AND n.nspname NOT IN ('pg_catalog','information_schema') AND n.nspname NOT LIKE 'pg\\_%%' ORDER BY n.nspname, c.relname, a.attnum"""
+KEYS = """SELECT con.contype, n.nspname, c.relname, (SELECT array_agg(a.attname::text ORDER BY k.i) FROM unnest(con.conkey) WITH ORDINALITY k(n, i)
+  JOIN pg_attribute a ON a.attrelid = con.conrelid AND a.attnum = k.n), fn.nspname, f.relname,
+ (SELECT array_agg(a.attname::text ORDER BY k.i) FROM unnest(con.confkey) WITH ORDINALITY k(n, i) JOIN pg_attribute a ON a.attrelid = con.confrelid AND a.attnum = k.n)
+FROM pg_constraint con JOIN pg_class c ON c.oid = con.conrelid JOIN pg_namespace n ON n.oid = c.relnamespace
+LEFT JOIN pg_class f ON f.oid = con.confrelid LEFT JOIN pg_namespace fn ON fn.oid = f.relnamespace
+WHERE con.contype IN ('p','u','f') AND n.nspname NOT IN ('pg_catalog','information_schema')"""
+
+
+def q(name):
+    return '"' + name.replace('"', '""') + '"'
+
+
+def learn(dsn: str) -> Schema:
+    conn = db.connect(dsn)
+    try:
+        cat, keys = conn.execute(CATALOG).fetchall(), conn.execute(KEYS).fetchall()
+        names = {r[1] for r in cat}
+        dup = {n for n in names if len({r[0] for r in cat if r[1] == n}) > 1}
+        tid = lambda s, t: f"{s}.{t}" if t in dup else t
+        tables, data, raw = {}, {}, {}
+        for sch, tab, col, typ, _ in cat:
+            t = tables.setdefault(tid(sch, tab), Table(sch, tab, id_tokens(tab)))
+            base = typ.split("(")[0]
+            kind = ("number" if re.match(r"(small|big)?int|numeric|real|double|money", base) else "bool" if base == "boolean" else
+                    "date" if base.startswith(("date", "timestamp")) else "time" if base.startswith("time") else
+                    "text" if base.startswith(("character", "text", "citext", "USER-DEFINED")) or base == "uuid" else "other")
+            t.columns[col] = Column(tid(sch, tab), col, typ, kind, tokens=id_tokens(col))
+        for name, t in tables.items():
+            cur = conn.execute(f"SELECT * FROM {q(t.schema)}.{q(t.name)} LIMIT {SAMPLE}")
+            order, rows = [d.name for d in cur.description], cur.fetchall()
+            t.rows = len(rows) if len(rows) < SAMPLE else conn.execute(f"SELECT count(*) FROM {q(t.schema)}.{q(t.name)}").fetchone()[0]
+            raw[name] = (order, rows)
+            for i, cname in enumerate(order):
+                c, vals = t.columns[cname], [r[i] for r in rows]
+                if t.rows > len(rows) and c.kind == "text":
+                    vals = [r[0] for r in conn.execute(f"SELECT DISTINCT {q(cname)} FROM {q(t.schema)}.{q(t.name)} LIMIT 50000").fetchall()]
+                study(c, vals, t.rows)
+                data[c.key] = {str(v) for v in vals if v is not None}
+        edges = []
+        for typ, s, tab, cols, fs, ftab, fcols in keys:
+            if tid(s, tab) not in tables:
+                continue
+            t = tables[tid(s, tab)]
+            if typ in ("p", "u") and len(cols) == 1:
+                t.columns[cols[0]].unique = True
+                t.columns[cols[0]].pk |= typ == "p"
+            if typ == "f" and tid(fs, ftab) in tables:
+                edges.append(Edge(tid(s, tab), cols, tid(fs, ftab), fcols, True))
+    except db.psycopg.Error as e:
+        raise db.DatabaseUnavailable(f"could not read the schema ({type(e).__name__})") from None
+    finally:
+        conn.close()
+    for t in tables.values():
+        describe(t)
+        order, rows = raw[t.name if t.name in raw else f"{t.schema}.{t.name}"]
+        if t.text_pair:
+            a, b = (order.index(x) for x in t.text_pair)
+            t.pairs = [(str(r[a]), str(r[b])) for r in rows if r[a] is not None and r[b] is not None]
+        elif t.label:
+            for c in t.columns.values():
+                if c.long_text:
+                    a, b = order.index(t.label), order.index(c.name)
+                    c.by_label = {str(r[a]): str(r[b]) for r in rows if r[b] is not None}
+    edges += infer_joins(tables, edges, data)
+    return Schema(tables, edges)
+
+
+def study(c: Column, vals: list, rows: int):
+    seen = [v for v in vals if v is not None and str(v).strip() != ""]
+    c.rows, c.nulls = rows, len(vals) - len(seen)
+    uniq = dict.fromkeys(seen)
+    c.distinct = len(uniq)
+    c.unique = len(seen) == len(vals) and len(uniq) == len(vals) > 0
+    if c.kind == "text":
+        texts = [str(v) for v in uniq]
+        if texts:
+            nums = [db.text_number(v) for v in texts]
+            if all(n is not None for n in nums) and not re.search(r"phone|mobile|pin|zip|code|^no$", c.name, re.I) and not any(re.match(r"0\d", v.strip()) for v in texts):
+                suffix = {re.sub(r"[^a-z]", "", re.sub(r"^(rs|inr)", "", v.lower())) for v in texts}
+                if len(suffix) == 1:  # '5 kg' next to '200 g' is a pack size, not one number
+                    c.kind, c.storage, c.low, c.high = "number", "text_number", min(nums), max(nums)
+                    if any("₹" in v or v.lower().startswith("rs") for v in texts):
+                        c.unit = "₹"
+            for fmt, pg in db.DATE_FORMATS:
+                try:
+                    days = [dt.datetime.strptime(v.strip(), fmt).date() for v in texts]
+                    c.kind, c.storage, c.low, c.high = "date", pg, min(days), max(days)
+                    break
+                except ValueError:
+                    pass
+        if c.kind == "text":
+            c.values = texts
+            c.long_text = bool(texts) and sum(map(len, texts)) / len(texts) > 45
+    elif seen and c.kind in ("number", "date", "time"):
+        try:
+            c.low, c.high = min(uniq), max(uniq)
+        except TypeError:
+            pass
+
+
+def describe(t: Table):
+    noun = set(t.tokens)
+    t.person = bool(noun & PEOPLE) and not (noun & {"order", "booking", "review", "plan"})
+    cols = list(t.columns.values())
+    for c in cols:
+        c.is_id = c.pk or bool(set(c.tokens) & {"id", "sku", "uuid", "code", "ref", "reference"}) or (c.tokens[-1:] == ["number"] and c.unique) or c.name.lower().endswith("_no")
+        c.is_id = c.is_id and not set(c.tokens) & {"pin", "zip"}
+        c.private = bool(set(c.tokens) & {"email", "mail", "phone", "mobile", "password", "dob", "birth", "aadhaar", "pan", "ssn", "token", "secret", "hash"}) and (t.person or bool(set(c.tokens) & {"password", "secret", "token", "hash"}))
+        if t.person and set(c.tokens) & {"address", "street"}:
+            c.private = True
+        for tok in c.tokens:
+            if not c.unit and tok in UNITS and c.kind == "number":
+                c.unit = "" if c.low is not None and tok == "year" and c.low > 1000 else UNITS[tok]
+    # Without a declared key, the first unique id column is the table's own key.
+    if not any(c.pk for c in cols):
+        own = next((c for c in cols if c.is_id and c.unique), None)
+        if own:
+            own.pk = True
+    texts = [c for c in cols if c.kind == "text" and not c.long_text and not c.is_id and not c.private]
+    ranked = sorted(texts, key=lambda c: (-(4 * bool(set(c.tokens) & set(LABELS)) + 3 * bool(set(c.tokens) & (noun | set().union(*[SYN.get(n, set()) for n in noun])))
+                                            + 2 * c.unique), cols.index(c)))
+    if ranked and (ranked[0].unique or set(ranked[0].tokens) & set(LABELS) or set(ranked[0].tokens) <= noun):
+        t.label = ranked[0].name
+    # 'warranty_terms.months' is about warranty: a lone measure borrows the idea from its table's name.
+    lone = [c for c in cols if c.kind in ("number", "date") and not c.is_id]
+    if len(lone) == 1:
+        idea = [x for x in t.tokens if x in ATTRIBUTES and x not in lone[0].tokens]
+        lone[0].tokens += idea
+        lone[0].about = idea[0] if idea else ""
+    # A policy or FAQ table: short topic, longer body, and nothing to sell or measure.
+    body = max((c for c in cols if c.kind == "text"), key=lambda c: sum(map(len, c.values)) / max(1, len(c.values)), default=None)
+    topic = next((c for c in cols if c.kind == "text" and c is not body and c.unique and not c.is_id), None)
+    measures = [c for c in cols if c.kind in ("number", "date", "bool") and not c.is_id]
+    if body and topic and body.long_text and not measures and not any(c.is_id and c.kind != "text" and not c.unique for c in cols):
+        t.text_pair = (topic.name, body.name)
+
+
+def related(tokens: list, table: Table) -> bool:
+    """Does a column name such as 'cust_id' point at this table?"""
+    core = [x for x in tokens if x not in ("id", "code", "number", "ref", "key", "sku", "name")]
+    return any(x == n or n in SYN.get(x, ()) or (len(x) >= 3 and (n.startswith(x) or x.startswith(n))) for x in core for n in table.tokens)
+
+
+def infer_joins(tables, declared, data):
+    done = {(e.child, c) for e in declared for c in e.child_cols}
+    out = []
+    for c in (c for t in tables.values() for c in t.columns.values()):
+        if (c.table, c.name) in done or c.pk or c.kind not in ("number", "text") or c.long_text or not data[c.key] or tables[c.table].text_pair:
+            continue
+        found = []
+        for t in tables.values():
+            if t.name == tables[c.table].name or t.text_pair:
+                continue
+            for p in t.columns.values():
+                if not p.unique or p.kind not in ("number", "text") or p.long_text or not data[p.key] or p.storage != c.storage:
+                    continue
+                overlap = len(data[c.key] & data[p.key]) / len(data[c.key])
+                if overlap < 0.95:
+                    continue
+                same = c.name.lower() == p.name.lower() and c.name.lower() != "id"
+                points = related(c.tokens, t) and (p.is_id or p.name == t.label or set(c.tokens) <= set(p.tokens) | set(t.tokens))
+                key_like = c.is_id and p.is_id and c.kind == "text" and c.distinct >= 3
+                if c.kind == "number" and not (p.is_id and (c.is_id or same)):
+                    continue
+                if not (same or points or key_like) or (same and c.unique and tables[c.table].rows > t.rows):
+                    continue
+                found.append((3 * same + 2 * points + p.pk + overlap + (1 if p.is_id else 0), t.name, p, bool(c.unique)))
+        if found:
+            found.sort(key=lambda x: -x[0])
+            _, _, p, _ = found[0]
+            if any(e.child == p.table and e.parent == c.table and e.child_cols == [p.name] for e in out):
+                continue  # one-to-one pair already joined
+            out.append(Edge(c.table, [c.name], p.table, [p.name], False, cast=(c.kind != p.kind or c.pgtype != p.pgtype)))
+    return out
+
+
+_cache: dict[str, tuple[float, Schema]] = {}
+TTL = 600
+
+
+def get(dsn: str, fresh=False) -> Schema:
+    k = db.key(dsn)
+    hit = _cache.get(k)
+    if hit and not fresh and time.time() - hit[0] < TTL:
+        return hit[1]
+    s = learn(dsn)
+    _cache[k] = (time.time(), s)
+    return s
+
+
+def forget(dsn: str):
+    _cache.pop(db.key(dsn), None)

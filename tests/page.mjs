@@ -1,0 +1,35 @@
+// Clicks through the demo page in a simulated browser (jsdom) against a running server: node tests/page.mjs http://localhost:PORT
+import { JSDOM, VirtualConsole } from "jsdom";
+const base = process.argv[2], errors = [];
+const vc = new VirtualConsole();
+vc.on("jsdomError", (e) => errors.push(String(e)));
+const dom = await JSDOM.fromURL(base + "/", { runScripts: "dangerously", virtualConsole: vc, beforeParse(w) { w.fetch = (u, o) => fetch(new URL(u, base), o); } });
+const d = dom.window.document, $ = (i) => d.getElementById(i);
+const until = async (what, f) => { for (let i = 0; i < 200; i++) { if (f()) return; await new Promise((r) => setTimeout(r, 50)); } throw Error("timed out: " + what + "\n" + $("log").textContent + errors); };
+const say = async (text) => { const n = d.querySelectorAll("button.bot").length; $("m").value = text; $("f").dispatchEvent(new dom.window.Event("submit", { cancelable: true })); await until(text, () => d.querySelectorAll("button.bot").length > n); return [...d.querySelectorAll("button.bot")].at(-1); };
+const must = (ok, what) => { if (!ok) throw Error("failed: " + what + "\n" + $("log").textContent); console.log("ok", what); };
+
+await until("tables", () => d.querySelectorAll("#tables details").length > 5);
+must(d.querySelectorAll("#joins .join").length === 8, "tables and joins are shown");
+let b = await say("price of milan recliner");
+must([...b.querySelectorAll("mark")].some((m) => m.textContent.includes("58,500")), "the price is highlighted as a cell");
+must($("why").textContent.includes("SELECT") && $("why").textContent.includes("products.price"), "the working is shown");
+$("cut").click();
+await until("cut", () => $("cutnote").textContent.includes("products.price") && !$("cut").disabled);
+b = await say("price of milan recliner");
+must(b.classList.contains("handoff") && !b.querySelector("mark"), "without the price column the same question hands off");
+$("cut").click();
+await until("back", () => !$("cut").disabled && $("cutnote").textContent.includes("Back"));
+b = await say("price of milan recliner");
+must(b.textContent.includes("58,500"), "the price is back");
+$("db").value = "gym"; $("db").dispatchEvent(new dom.window.Event("change"));
+await until("gym", () => $("tables").textContent.includes("trainers"));
+d.querySelector("#try button").click();
+await until("example", () => d.querySelector("button.bot"));
+must(d.querySelector("button.bot").textContent.includes("Priya Nanda"), "an example question works on another database");
+$("t2").click();
+await until("scores", () => $("results").textContent.includes("never seen"));
+must($("results").querySelectorAll("table").length >= 4, "the score tables load");
+must(errors.length === 0, "no script errors");
+dom.window.close();
+process.exit(0);

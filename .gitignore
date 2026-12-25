@@ -1,0 +1,10 @@
+.venv/
+node_modules/
+.cache/
+.data/
+__pycache__/
+.pytest_cache/
+.env
+.hackpilot/
+.claude/
+*.xlsx

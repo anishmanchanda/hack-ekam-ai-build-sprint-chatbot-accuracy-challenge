@@ -1,0 +1,150 @@
+"""One message in, one checked reply out."""
+import logging
+import threading
+import time
+from collections import OrderedDict
+from dataclasses import dataclass, field
+
+from . import db, planner_llm, profile, reply
+from .compile import CannotCompile, Compiler
+from .plan import Filter, Plan
+from .planner_rules import Reader, merge
+
+log = logging.getLogger("bot")
+HANDOFF = "I'm connecting you to a teammate who can help."
+
+
+@dataclass
+class Answer:
+    kind: str  # answer, none, handoff, clarify, smalltalk
+    text: str
+    parts: list = field(default_factory=list)
+    plan: Plan | None = None
+    sql: str = ""
+    params: list = field(default_factory=list)
+    columns: list = field(default_factory=list)
+    rows: list = field(default_factory=list)
+    ms: int = 0
+
+    @property
+    def handoff(self):
+        return self.kind == "handoff"
+
+    @property
+    def facts(self):
+        return [p["cell"] for p in self.parts if "cell" in p]
+
+
+class Memory:
+    """Last plan per conversation, kept in this process only. The key includes the database, so chats never mix."""
+
+    def __init__(self, size=5000):
+        self.d, self.size, self.lock = OrderedDict(), size, threading.Lock()
+
+    def get(self, k):
+        with self.lock:
+            return self.d.get(k)
+
+    def put(self, k, v):
+        with self.lock:
+            self.d[k] = v
+            self.d.move_to_end(k)
+            while len(self.d) > self.size:
+                self.d.popitem(last=False)
+
+
+memory = Memory()
+
+
+def answer(dsn: str, message: str, conversation: str | None = None) -> Answer:
+    t0 = time.perf_counter()
+    key = (db.key(dsn), conversation)
+    try:
+        out = _answer(dsn, message[:1000], key if conversation else None)
+    except db.DatabaseUnavailable as e:
+        log.warning("database: %s", e)
+        out = Answer("handoff", f"I can't reach our records right now. {HANDOFF}")
+    except Exception as e:  # never guess: any fault becomes a hand-off
+        log.error("fault: %s", type(e).__name__)
+        out = Answer("handoff", f"I can't answer that reliably. {HANDOFF}")
+    out.ms = round((time.perf_counter() - t0) * 1000)
+    return out
+
+
+def _answer(dsn, message, key) -> Answer:
+    schema = profile.get(dsn)
+    state = memory.get(key) if key else None
+    prev, item = state if state else (None, None)
+    plan = Reader(schema, message, prev).read()
+    if prev:
+        plan = merge(schema, prev, plan, message, item) or plan
+    if planner_llm.enabled() and (plan.missing or plan.op == "clarify"):
+        better = planner_llm.plan(schema, message, prev)
+        if better:
+            plan = better
+    result = execute(dsn, schema, plan, message)
+    if key and result.kind in ("answer", "none") and plan.op != "text":
+        memory.put(key, (plan, single_item(schema, result)))
+    return result
+
+
+def execute(dsn, schema, plan: Plan, message) -> Answer:
+    if plan.op == "smalltalk":
+        return Answer("smalltalk", "Hello! Ask me about anything in our records and I'll look it up.", plan=plan)
+    if plan.op == "handoff":
+        return Answer("handoff", f"I can't do that myself: {plan.reason}. {HANDOFF}", plan=plan)
+    if plan.missing:
+        return Answer("handoff", f"I don't have that in our records. Missing: {'; '.join(dict.fromkeys(plan.missing))}. {HANDOFF}", plan=plan)
+    if plan.op == "clarify":
+        return Answer("clarify", f"Please share your {plan.reason} number so I can look it up." if plan.reason else "Could you tell me which item or place you mean?", plan=plan)
+    try:
+        query = Compiler(schema, plan).compile()
+    except CannotCompile as e:
+        plan.missing.append(str(e))
+        return Answer("handoff", f"I can't give you that from our records: {e}. {HANDOFF}", plan=plan)
+    names, rows = db.run(dsn, query.sql, query.params)
+    kind, parts = reply.build(schema, plan, query, rows)
+    if kind == reply.NONE or (kind == "handoff" and not rows):
+        fact = instead(schema, plan)
+        if fact:
+            q2 = Compiler(schema, fact).compile()
+            _, rows2 = db.run(dsn, q2.sql, q2.params)
+            if rows2:
+                query, rows, plan = q2, rows2, fact
+                kind, parts = reply.build(schema, fact, q2, rows2)
+                parts = [reply.say("No. On record: ")] + parts
+    text = reply.verify(parts, rows, plan, message)
+    if kind == "handoff":
+        text += " " + HANDOFF
+    return Answer(kind, text, parts, plan, query.sql, query.params, [o.column.key if o.column else o.role for o in query.outs], [[db.show(v) for v in r] for r in rows[:50]])
+
+
+def instead(schema, plan: Plan) -> Plan | None:
+    """'Is the Beagle a large dog?' finds no row. Say what the record holds for that item rather than a bare no."""
+    label = [f for f in plan.filters if f.op == "in" and len(f.values) == 1 and schema.tables[f.column.rpartition(".")[0]].label == f.column.rpartition(".")[2]]
+    numbered = [f for f in plan.filters if f.op in ("in", "eq") and len(f.values) == 1 and schema.col(f.column).is_id]
+    label = numbered or label
+    rest = [f for f in plan.filters if f.op in ("in", "is") and f not in label]
+    if len(label) != 1 or not rest or len(label) + len(rest) != len(plan.filters) or plan.op not in ("list", "lookup", "sum"):
+        return None
+    home = label[0].column.rpartition(".")[0]
+    if not numbered and any(f.column.rpartition(".")[0] in schema._transaction for f in rest):
+        return None  # other people's orders are not an answer
+    near = [f.column for f in rest if f.column.rpartition(".")[0] == home or home in schema.parents(f.column.rpartition(".")[0]) or f.column.rpartition(".")[0] in schema.parents(home)]
+    tables = {k.rpartition(".")[0] for k in near}
+    if len(near) != len(rest) or len(tables - {home}) > 1:
+        return None
+    return Plan(op="lookup", entity=home, asks=near, filters=label, links=plan.links, note=plan.note)
+
+
+def single_item(schema, result: Answer) -> Filter | None:
+    """If the reply was about exactly one named thing, 'it' in the next message means that thing."""
+    names = {}
+    for p in result.parts:
+        t, _, c = p.get("source", "").rpartition(".")
+        if t in schema.tables and schema.tables[t].label == c:
+            names.setdefault(p["source"], set()).add(p["cell"])
+    if names and all(len(v) == 1 for v in names.values()):
+        k = next(iter(names))
+        return Filter(column=k, op="in", values=list(names[k]), said=next(iter(names[k])))
+    return None

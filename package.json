@@ -1,0 +1,1 @@
+{"name":"no-cell-no-claim-demo-db","private":true,"type":"module","description":"Local demo PostgreSQL (PGlite) used by the demo and the tests","dependencies":{"@electric-sql/pglite":"^0.3.0"},"devDependencies":{"jsdom":"^26.1.0"}}
