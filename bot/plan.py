@@ -28,9 +28,12 @@ class Plan(BaseModel):
     order_by: str | None = None
     descending: bool = False
     limit: int = 1
+    position: int = Field(1, description="2 for 'second cheapest'")
+    times: int = Field(1, description="how many of the item, for 'price of 3 ...'")
     group_by: str | None = Field(None, description="table to group by, for questions like 'which store has the most stock'")
     text_row: list[str] | None = Field(None, description="[table, topic] of a policy row to quote")
     missing: list[str] = Field(default_factory=list)
+    unsupported: bool = Field(False, description="asks about a service no table, column or policy speaks of, so no planner may answer it")
     reason: str = ""
     links: list[Link] = Field(default_factory=list)
     note: str = ""

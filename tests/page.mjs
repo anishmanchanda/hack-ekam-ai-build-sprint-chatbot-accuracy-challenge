@@ -28,7 +28,7 @@ d.querySelector("#try button").click();
 await until("example", () => d.querySelector("button.bot"));
 must(d.querySelector("button.bot").textContent.includes("Priya Nanda"), "an example question works on another database");
 $("t2").click();
-await until("scores", () => $("results").textContent.includes("never seen"));
+await until("scores", () => $("results").textContent.includes("newest pair"));
 must($("results").querySelectorAll("table").length >= 4, "the score tables load");
 must(errors.length === 0, "no script errors");
 dom.window.close();

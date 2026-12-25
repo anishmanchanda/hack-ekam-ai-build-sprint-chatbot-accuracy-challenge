@@ -7,7 +7,7 @@ from wordfreq import zipf_frequency
 
 IRREGULAR = {"children": "child", "men": "man", "women": "woman", "people": "person", "feet": "foot", "teeth": "tooth",
              "knives": "knife", "shelves": "shelf", "series": "series", "ios": "ios", "is": "is", "has": "has", "was": "was",
-             "this": "this", "does": "does", "kids": "kid", "movies": "movie", "cookies": "cookie", "pants": "pants", "days": "day"}
+             "this": "this", "does": "does", "kids": "kid", "movies": "movie", "cookies": "cookie", "pants": "pants", "days": "day", "buses": "bus", "gases": "gas"}
 
 
 @lru_cache(200_000)
@@ -55,7 +55,7 @@ CONCEPTS = {
     "status": "status state track tracking progress",
     "date": "date on when kab day din weekday",
     "start": "start starting begin beginning shuru commence depart departure leave",
-    "end": "end ending finish over khatam",
+    "end": "end ending finish over khatam arrival arrive reach",
     "opening": "open opening khulta khulti khulega opens khula",
     "closing": "close closing band closes",
     "time": "time timing hour schedule samay baje when kab",
@@ -65,7 +65,7 @@ CONCEPTS = {
     "city": "city town shehar place",
     "language": "language bhasha speak",
     "capacity": "capacity guest seat seater people person occupancy accommodate",
-    "level": "level difficulty", "mode": "mode format",
+    "floor area": "sqft sqm acreage", "level": "level difficulty", "mode": "mode format",
     "experience": "experience experienced anubhav",
     "age": "age umar old", "expiry": "expiry expire validity valid",
     "delivery": "delivery deliver delivered shipping ship dispatch arrive arrival reach expected eta",
@@ -85,7 +85,7 @@ NOUN_GROUPS = [set(g.split()) for g in (
     "class session workshop", "plan membership subscription package", "tour trip package", "order purchase", "booking reservation appointment appt",
     "category department dept", "part spare component", "vehicle car gaadi gadi", "course program programme", "batch intake", "amenity facility",
     "policy rule term", "author writer wrote written", "service treatment", "staff employee", "menu dish food", "medicine drug dawai", "test diagnostic",
-    "destination place", "guide escort", "departure", "area zone locality", "room", "breed", "faq question")]
+    "destination place", "guide escort", "departure", "area zone locality", "property home house ghar flat apartment listing makaan makan residence", "bus coach", "film movie picture", "room", "breed", "faq question")]
 # Everyday words that mean the same stored value.
 SYNONYMS = [set(g.split()) for g in (
     "sofa couch settee", "wardrobe almirah almari cupboard", "chair kursi", "bed palang", "table mez", "television tv", "bike motorcycle",
@@ -93,11 +93,11 @@ SYNONYMS = [set(g.split()) for g in (
     "pink gulabi", "grey gray", "milk doodh dudh", "rice chawal", "egg anda ande", "chicken murga", "flour atta", "mobile phone smartphone",
     "headphone earphone", "kid child pediatric paediatric bachcha bachche bacha", "skin dermatology dermatologist", "heart cardiology cardiologist dil",
     "bone orthopedic orthopaedic ortho haddi", "tooth dental dentist dentistry daant dant", "eye ophthalmology ophthalmologist aankh",
-    "veg vegetarian", "nonveg nonvegetarian", "ac airconditioned", "monday mon somvar", "tuesday tue mangalvar", "wednesday wed budhvar",
+    "veg vegetarian", "nonveg nonvegetarian", "ac airconditioned", "yearly annual annually saalana", "monday mon somvar", "tuesday tue mangalvar", "wednesday wed budhvar",
     "thursday thu guruvar", "friday fri shukravar", "saturday sat shanivar", "sunday sun ravivar", "return returned refund exchange wapas",
-    "delivery deliver shipping shipped", "cancel cancellation cancelled", "delivered", "installment emi", "small chhota chota", "large bada badi big",
+    "delivery deliver shipping ship", "cancel cancellation cancelled", "delivered", "installment emi", "small chhota chota", "large bada badi big",
     "medium", "xl", "pool swimming", "bus", "dog kutta", "cat billi", "book kitab", "shoe joota joote", "shirt", "gym fitness", "payment pay paid",
-    "freeze pause", "smoking smoke", "pet animal", "insurance bima", "parking park", "certificate certification", "assembly assemble fitting installation")]
+    "freeze pause", "smoking smoke", "outside own bring", "bangalore bengaluru", "bombay mumbai", "madras chennai", "calcutta kolkata", "mysore mysuru", "gurgaon gurugram", "cochin kochi", "poona pune", "ticket fare", "apartment flat", "pet animal", "insurance bima", "parking park", "certificate certification", "assembly assemble fitting installation")]
 SYN: dict[str, set[str]] = {}
 for _g in SYNONYMS + NOUN_GROUPS:
     for _w in _g:
@@ -119,17 +119,23 @@ hai hain h ho hoga hogi tha thi ka ki ke ko se me mein mai main par pe kya kyu k
 to toh na nahi wala wali wale mujhe muje mera meri mere aap aapke aapka aapki apke apka apki tum hum humko chahiye chaiye chahie milega milegi milta milti
 milenge batao bataye bataiye btao bata bolo do dijiye dedo dena de karo kare karna kar raha rahe rahi sakte sakta sakti karte karta karti placed tak kaise kaisa kab kahan kaha made sit sits baithte kare kren karein liye wo woh ye yeh yah vo abhi jo
 sell carry provide keep buy purchase buying interested one ones thing something anything option options quick question exactly
-actually really possible come comes work works go goes going under over per only total number name named names called call customer company business
+actually really possible come comes work works go goes going under over per only total number naam name lagta lagti lagte lagega dikhao dikhaiye dikha often named names called call customer company business
 belong include including included give take takes taking run runs running hold different various currently list put ask asking mean detail details about more
 info information regarding related record records database listed whether not no yes haan han ha nhi nice great need needs needed require required requires zaroori jaruri hota hoti hote meet vs versus""".split())
 # Filler words that change the meaning when nothing else explains them, so they may not be skipped.
 MEANINGFUL = set("not without except other than no nahi nhi more over under best new old only every each only included include cheaper".split())
+# Things a business may or may not do. Each needs a table, column or policy that speaks of it; a price or a stock count is not an answer.
+SERVICES = {"delivery": "deliver delivery delivering delivered ship shipping dispatch courier", "renting": "rent rental renting hire hiring lease kiraye kiraya",
+            "repairs": "repair repairing servicing fix", "installation": "install installation assemble assembly fitting", "exchange": "exchange", "home visits": "doorstep"}
+SERVICE_OF = {stem(w): k for k, ws in SERVICES.items() for w in ws.split()}
+# In front of a word these change what it means: 'Half Yearly' is not yearly and 'Non Veg' is not veg.
+QUALIFIERS = {"half", "quarter", "semi", "bi", "non", "no", "not", "without", "part", "anti", "alternate"}
 SMALLTALK = re.compile(r"^(hi+|hello+|hey+|namaste|namaskar|good (morning|evening|afternoon|night)|thanks?( you)?( so much| a lot)?|thank u|thx|dhanyavaad|shukriya|ok(ay)?|great|cool|bye|perfect|how are you|kaise ho|hi there|hello there|nice)( (ji|sir|madam|bhai|there|team|everyone))*$")
 PERSON = re.compile(r"\b(talk|speak|connect|baat|transfer|chat|call me|call back|callback)\b.*\b(human|agent|person|someone|manager|executive|representative|owner|support|insaan|kisi|karao|karwao|karvao|back|me)\b|\b(human agent|real person|customer care|call me( back)?|callback)\b")
 _NOT_A_REQUEST = r"(?!\s*(policy|policies|charge|charges|status|rule|rules|period|window|number|id|fee|fees|no\b|details|date|amount|total|value))"
 ACTION = re.compile(
     r"\b(please|pls|plz|want to|wanna|need to|like to|help me|can you|could you|have to|me|mujhe|and|to)\s+(cancel|refund|return|exchange|replace|reschedule|book|reserve|change|update|modify|delete|remove|place|pay|register|enroll|enrol|unsubscribe|upgrade|order)\b" + _NOT_A_REQUEST +
-    r"|^(cancel|refund|return|exchange|replace|reschedule|book|reserve|change|update|modify|delete|remove|place|register|enroll|enrol|unsubscribe|upgrade)\s+(my|me|this|it|the|a|an|one|order|booking|appointment|meri|mera|\d+)\b"
+    r"|^(cancel|refund|return|exchange|replace|reschedule|book|reserve|change|update|modify|delete|remove|place|register|enroll|enrol|unsubscribe|upgrade|schedule|arrange)\s+(my|me|this|it|the|a|an|one|order|booking|appointment|visit|meri|mera|[a-z]{0,5}\s?\d+)\b"
     r"|\b(cancel|refund|return|book|replace|exchange|order|reschedule)\s+(kar|karo|karna|karni|krna|karwana|karao|kardo|krdo|please)\b"
     r"|\b(complaint|complain|shikayat|damaged|broken|defective|not working|wrong item|stolen|lawyer|legal|kharab)\b")
 PERMISSION = re.compile(r"\b(do i (?:have|need) to|should i|can i|can we|could i|may i|kya main|kya hum|do you|is it possible|if i|how (do|can|to)|what if|when can|how (long|many) .*to|kaise)\b")

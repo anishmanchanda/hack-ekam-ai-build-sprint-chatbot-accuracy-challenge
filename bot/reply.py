@@ -28,6 +28,8 @@ def cell(value, out: Out):
         elif c.unit and out.role != "count":
             text += f" {c.unit[:-1] if value == 1 and c.unit.endswith('s') else c.unit}"
     where = c.key if c is not None else "rows"
+    if out.role == "times":
+        where = f"{out.title} x {where}"
     if out.role in ("total", "sum", "avg", "count", "difference", "rows"):
         where = {"total": "sum", "sum": "sum", "avg": "average", "count": "count", "difference": "difference", "rows": "count"}[out.role] + f" of {where}"
     return {"text": text, "cell": show(value), "source": where}
@@ -89,6 +91,9 @@ def row_parts(row, outs, with_titles=True):
         out += [say(" (")] + join(details) + [say(")")]
     if asks:
         out += [say(": ")] + join([[say(f"{o.column.title} "), x] if with_titles else [x] for o, x in asks])
+    for v, o in zip(row, outs):
+        if o.role == "times" and v is not None:
+            out += [say(f", so {o.title} cost "), cell(v, o)]
     return out
 
 
@@ -167,7 +172,9 @@ def build(schema: Schema, plan: Plan, query: Query, rows: list, today=None) -> t
     n = rows[0][-1] if plan.op != "rank" else len(rows)
     if plan.op == "rank":
         o = schema.col(plan.order_by)
-        lead = [say(f"{'Highest' if plan.descending else 'Lowest'} {o.title}{tail}: ")] if o.kind == "number" else [say(f"{'Latest' if plan.descending else 'Earliest'}{tail}: ")]
+        first = "Highest" if plan.descending else "Lowest"
+        first = {2: "Second ", 3: "Third "}[plan.position] + first.lower() if plan.position > 1 else first
+        lead = [say(f"{first} {o.title}{tail}: ")] if o.kind == "number" else [say(f"{'Latest' if plan.descending else 'Earliest'}{tail}: ")]
         return "answer", lead + join([row_parts(r, outs) for r in rows[:12]], "; ") + [say(".")]
     if len(rows) == 1:
         lead = [say("Yes. ")] if plan.op == "list" and plan.filters else []

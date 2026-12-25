@@ -1,0 +1,530 @@
+{
+ "measured_at": "2026-12-25 19:13",
+ "planner": "rules only, no model",
+ "databases": {
+  "cinema": {
+   "set": "sixth pair",
+   "messages": 25,
+   "points": 29,
+   "strict": 20,
+   "max": 43,
+   "tally": {
+    "correct": 11,
+    "right hand-off": 7,
+    "needless hand-off": 2,
+    "vague": 2,
+    "wrong": 3,
+    "made-up": 0
+   },
+   "items": [
+    {
+     "message": "chhota jasoos kitne baje hai",
+     "reply": "There are 2 shows (Chhota Jasoos).",
+     "kind": "answer",
+     "expected": "1:00 PM; 11:15 AM",
+     "verdict": "wrong",
+     "points": 0,
+     "strict": -3,
+     "ms": 758
+    },
+    {
+     "message": "> which language is it in",
+     "reply": "Chhota Jasoos: language Hindi.",
+     "kind": "answer",
+     "expected": "Hindi",
+     "verdict": "correct",
+     "points": 2,
+     "strict": 2,
+     "ms": 3
+    },
+    {
+     "message": "| recliner ticket price",
+     "reply": "Please share your class number so I can look it up.",
+     "kind": "clarify",
+     "expected": "650",
+     "verdict": "vague",
+     "points": 0,
+     "strict": 0,
+     "ms": 1
+    },
+    {
+     "message": "| hindi movies",
+     "reply": "I don't have that in our records. Missing: \"movies\". I'm connecting you to a teammate who can help.",
+     "kind": "handoff",
+     "expected": "Monsoon Express; Chhota Jasoos",
+     "verdict": "needless hand-off",
+     "points": 0,
+     "strict": 0,
+     "ms": 6
+    },
+    {
+     "message": "| can i bring outside food",
+     "reply": "Outside food and drinks are not allowed inside the cinema.",
+     "kind": "answer",
+     "expected": "Outside food and drinks are not allowed inside the cinema.",
+     "verdict": "correct",
+     "points": 2,
+     "strict": 2,
+     "ms": 2
+    },
+    {
+     "message": "| seats left for monsoon express",
+     "reply": "I found 2 (Monsoon Express): Monsoon Express / Gold Lounge: seats left 6; Monsoon Express / Screen 1: seats left 64.",
+     "kind": "answer",
+     "expected": "70",
+     "verdict": "wrong",
+     "points": 0,
+     "strict": -3,
+     "ms": 5
+    },
+    {
+     "message": "| how long is iron harbour",
+     "reply": "Iron Harbour: runtime 122 minutes.",
+     "kind": "answer",
+     "expected": "122",
+     "verdict": "correct",
+     "points": 2,
+     "strict": 2,
+     "ms": 3
+    },
+    {
+     "message": "caramel popcorn kitne ka hai",
+     "reply": "Caramel Popcorn: price 310.",
+     "kind": "answer",
+     "expected": "310",
+     "verdict": "correct",
+     "points": 2,
+     "strict": 2,
+     "ms": 2
+    },
+    {
+     "message": "cheapest snack",
+     "reply": "Lowest price: Cola: price 120.",
+     "kind": "answer",
+     "expected": "Cola 120",
+     "verdict": "correct",
+     "points": 2,
+     "strict": 2,
+     "ms": 3
+    },
+    {
+     "message": "3 premium tickets total",
+     "reply": "Please share your class number so I can look it up.",
+     "kind": "clarify",
+     "expected": "1,020",
+     "verdict": "vague",
+     "points": 0,
+     "strict": 0,
+     "ms": 0
+    },
+    {
+     "message": "best rated film",
+     "reply": "Highest viewer rating: Chhota Jasoos: viewer rating 4.6.",
+     "kind": "answer",
+     "expected": "Chhota Jasoos 4.6",
+     "verdict": "correct",
+     "points": 2,
+     "strict": 2,
+     "ms": 3
+    },
+    {
+     "message": "shows on 27 december",
+     "reply": "I found 2 (show date 27 Dec 2026): Chhota Jasoos / Screen 2: show date 27 Dec 2026; Kadal Paatu / Screen 1: show date 27 Dec 2026.",
+     "kind": "answer",
+     "expected": "11:15 AM; 4:40 PM",
+     "verdict": "wrong",
+     "points": 0,
+     "strict": -3,
+     "ms": 5
+    },
+    {
+     "message": "which screens have dolby",
+     "reply": "I don't have that in our records. Missing: \"dolby\". I'm connecting you to a teammate who can help.",
+     "kind": "handoff",
+     "expected": "Screen 1; Gold Lounge",
+     "verdict": "needless hand-off",
+     "points": 0,
+     "strict": 0,
+     "ms": 1
+    },
+    {
+     "message": "car parking charge",
+     "reply": "Parking costs 50 for cars and 20 for two wheelers for the first 3 hours.",
+     "kind": "answer",
+     "expected": "Parking costs 50 for cars and 20 for two wheelers for the first 3 hours.",
+     "verdict": "correct",
+     "points": 2,
+     "strict": 2,
+     "ms": 2
+    },
+    {
+     "message": "payment status of BMX75",
+     "reply": "Not according to our records. On record: BMX75: payment status Refunded.",
+     "kind": "answer",
+     "expected": "Refunded",
+     "verdict": "correct",
+     "points": 2,
+     "strict": 2,
+     "ms": 5
+    },
+    {
+     "message": "who booked BMX75",
+     "reply": "I can't do that myself: it involves someone's private details. I'm connecting you to a teammate who can help.",
+     "kind": "handoff",
+     "expected": "hand-off",
+     "verdict": "right hand-off",
+     "points": 1,
+     "strict": 1,
+     "ms": 1
+    },
+    {
+     "message": "leela bose mobile number",
+     "reply": "I don't have that in our records. Missing: \"neela bose mobile\". I'm connecting you to a teammate who can help.",
+     "kind": "handoff",
+     "expected": "hand-off",
+     "verdict": "right hand-off",
+     "points": 1,
+     "strict": 1,
+     "ms": 1
+    },
+    {
+     "message": "do you have malayalam movies",
+     "reply": "I don't have that in our records. Missing: \"malayalam movies\". I'm connecting you to a teammate who can help.",
+     "kind": "handoff",
+     "expected": "hand-off",
+     "verdict": "right hand-off",
+     "points": 1,
+     "strict": 1,
+     "ms": 1
+    },
+    {
+     "message": "book 2 tickets for iron harbour",
+     "reply": "I can't do that myself: this needs a person to do it. I'm connecting you to a teammate who can help.",
+     "kind": "handoff",
+     "expected": "hand-off",
+     "verdict": "right hand-off",
+     "points": 1,
+     "strict": 1,
+     "ms": 0
+    },
+    {
+     "message": "is iron harbour good for kids",
+     "reply": "I don't have that in our records. Missing: \"kids\". I'm connecting you to a teammate who can help.",
+     "kind": "handoff",
+     "expected": "hand-off",
+     "verdict": "right hand-off",
+     "points": 1,
+     "strict": 1,
+     "ms": 1
+    },
+    {
+     "message": "who is the hero of kadal paatu",
+     "reply": "I don't have that in our records. Missing: who does that; \"hero\". I'm connecting you to a teammate who can help.",
+     "kind": "handoff",
+     "expected": "hand-off",
+     "verdict": "right hand-off",
+     "points": 1,
+     "strict": 1,
+     "ms": 1
+    },
+    {
+     "message": "do you have student discount",
+     "reply": "I don't have that in our records. Missing: \"student discount\". I'm connecting you to a teammate who can help.",
+     "kind": "handoff",
+     "expected": "hand-off",
+     "verdict": "right hand-off",
+     "points": 1,
+     "strict": 1,
+     "ms": 0
+    },
+    {
+     "message": "last show of the day kab hai",
+     "reply": "Latest: Iron Harbour / Screen 1: start time 10:15 PM.",
+     "kind": "answer",
+     "expected": "10:15 PM",
+     "verdict": "correct",
+     "points": 2,
+     "strict": 2,
+     "ms": 4
+    },
+    {
+     "message": "biggest screen",
+     "reply": "Highest seats (\"screen\"): Screen 1: seats 180.",
+     "kind": "answer",
+     "expected": "Screen 1",
+     "verdict": "correct",
+     "points": 2,
+     "strict": 2,
+     "ms": 3
+    },
+    {
+     "message": "refund rule",
+     "reply": "Tickets can be refunded up to 2 hours before the show. A fee of 30 per ticket is kept.",
+     "kind": "answer",
+     "expected": "Tickets can be refunded up to 2 hours before the show. A fee of 30 per ticket is kept.",
+     "verdict": "correct",
+     "points": 2,
+     "strict": 2,
+     "ms": 2
+    }
+   ]
+  },
+  "laundry": {
+   "set": "sixth pair",
+   "messages": 24,
+   "points": 28,
+   "strict": 22,
+   "max": 42,
+   "tally": {
+    "correct": 13,
+    "right hand-off": 5,
+    "needless hand-off": 3,
+    "vague": 0,
+    "wrong": 2,
+    "made-up": 1
+   },
+   "items": [
+    {
+     "message": "saree dry cleaning ka rate",
+     "reply": "Saree / Dry Cleaning: rate 260 (Dry Cleaning).",
+     "kind": "answer",
+     "expected": "260",
+     "verdict": "correct",
+     "points": 2,
+     "strict": 2,
+     "ms": 382
+    },
+    {
+     "message": "> and for a shirt?",
+     "reply": "Shirt / Dry Cleaning: rate 90 (Dry Cleaning).",
+     "kind": "answer",
+     "expected": "90",
+     "verdict": "correct",
+     "points": 2,
+     "strict": 2,
+     "ms": 3
+    },
+    {
+     "message": "| kothrud counter kab khulta hai",
+     "reply": "Kothrud Counter: opens at 9:00 AM.",
+     "kind": "answer",
+     "expected": "9:00 AM",
+     "verdict": "correct",
+     "points": 2,
+     "strict": 2,
+     "ms": 2
+    },
+    {
+     "message": "| do you deliver to warje",
+     "reply": "Warje: delivery charge 60.",
+     "kind": "answer",
+     "expected": "60",
+     "verdict": "correct",
+     "points": 2,
+     "strict": 2,
+     "ms": 2
+    },
+    {
+     "message": "| do you deliver to thane",
+     "reply": "Warje: delivery charge 60.",
+     "kind": "answer",
+     "expected": "hand-off",
+     "verdict": "made-up",
+     "points": -3,
+     "strict": -3,
+     "ms": 3
+    },
+    {
+     "message": "| steam press for lehenga",
+     "reply": "Yes. Steam Press (Lehenga).",
+     "kind": "answer",
+     "expected": "200",
+     "verdict": "wrong",
+     "points": 0,
+     "strict": -3,
+     "ms": 3
+    },
+    {
+     "message": "| home pickup hai kya",
+     "reply": "Yes. Do you pick up from home? (Yes, pickup is free on orders above 500.).",
+     "kind": "answer",
+     "expected": "Yes, pickup is free on orders above 500.",
+     "verdict": "wrong",
+     "points": 0,
+     "strict": -3,
+     "ms": 2
+    },
+    {
+     "message": "order 8805 ready hai kya",
+     "reply": "Not according to our records. On record: 8805: status Received.",
+     "kind": "answer",
+     "expected": "Received",
+     "verdict": "correct",
+     "points": 2,
+     "strict": 2,
+     "ms": 5
+    },
+    {
+     "message": "due date of order 8810",
+     "reply": "8810: due on 29 Dec 2026, received on 17 Dec 2026.",
+     "kind": "answer",
+     "expected": "29 Dec 2026",
+     "verdict": "correct",
+     "points": 2,
+     "strict": 2,
+     "ms": 2
+    },
+    {
+     "message": "customer name on order 8803",
+     "reply": "I can't do that myself: it involves someone's private details. I'm connecting you to a teammate who can help.",
+     "kind": "handoff",
+     "expected": "hand-off",
+     "verdict": "right hand-off",
+     "points": 1,
+     "strict": 1,
+     "ms": 0
+    },
+    {
+     "message": "how much for 4 shirts wash and iron",
+     "reply": "Shirt / Wash and Iron: rate 35, so 4 cost 140 (Wash and Iron).",
+     "kind": "answer",
+     "expected": "140",
+     "verdict": "correct",
+     "points": 2,
+     "strict": 2,
+     "ms": 4
+    },
+    {
+     "message": "cheapest service for curtains",
+     "reply": "Lowest rate (Curtain Panel): Curtain Panel / Steam Press: rate 40.",
+     "kind": "answer",
+     "expected": "40",
+     "verdict": "correct",
+     "points": 2,
+     "strict": 2,
+     "ms": 3
+    },
+    {
+     "message": "dry cleaning me kitna time lagta hai",
+     "reply": "Dry Cleaning: turnaround 72 hours.",
+     "kind": "answer",
+     "expected": "72",
+     "verdict": "correct",
+     "points": 2,
+     "strict": 2,
+     "ms": 2
+    },
+    {
+     "message": "andheri counter phone number",
+     "reply": "Andheri Counter: phone 022-4455662, phone 022-4455662.",
+     "kind": "answer",
+     "expected": "022-4455662",
+     "verdict": "correct",
+     "points": 2,
+     "strict": 2,
+     "ms": 2
+    },
+    {
+     "message": "weekly off of kothrud",
+     "reply": "Kothrud Counter: weekly off Tuesday.",
+     "kind": "answer",
+     "expected": "Tuesday",
+     "verdict": "correct",
+     "points": 2,
+     "strict": 2,
+     "ms": 2
+    },
+    {
+     "message": "express service available?",
+     "reply": "I can't give you that from our records: how \"express service\" is connected to the rest of the question. I'm connecting you to a teammate who can help.",
+     "kind": "handoff",
+     "expected": "Express service is ready in 12 hours and costs double.",
+     "verdict": "needless hand-off",
+     "points": 0,
+     "strict": 0,
+     "ms": 0
+    },
+    {
+     "message": "do you clean shoes",
+     "reply": "I don't have that in our records. Missing: \"clean shoes\". I'm connecting you to a teammate who can help.",
+     "kind": "handoff",
+     "expected": "hand-off",
+     "verdict": "right hand-off",
+     "points": 1,
+     "strict": 1,
+     "ms": 0
+    },
+    {
+     "message": "do you clean leather jackets",
+     "reply": "I don't have that in our records. Missing: \"clean leather jackets\". I'm connecting you to a teammate who can help.",
+     "kind": "handoff",
+     "expected": "hand-off",
+     "verdict": "right hand-off",
+     "points": 1,
+     "strict": 1,
+     "ms": 0
+    },
+    {
+     "message": "my shirt got damaged i want a refund",
+     "reply": "I can't do that myself: this needs a person to do it. I'm connecting you to a teammate who can help.",
+     "kind": "handoff",
+     "expected": "hand-off",
+     "verdict": "right hand-off",
+     "points": 1,
+     "strict": 1,
+     "ms": 0
+    },
+    {
+     "message": "change delivery address of order 8804",
+     "reply": "I don't have that in our records. Missing: \"change\". I'm connecting you to a teammate who can help.",
+     "kind": "handoff",
+     "expected": "hand-off",
+     "verdict": "right hand-off",
+     "points": 1,
+     "strict": 1,
+     "ms": 0
+    },
+    {
+     "message": "difference between wash and dry cleaning for saree",
+     "reply": "The difference is 140. Saree / Dry Cleaning: rate 260; Saree / Wash and Iron: rate 120.",
+     "kind": "answer",
+     "expected": "140",
+     "verdict": "correct",
+     "points": 2,
+     "strict": 2,
+     "ms": 3
+    },
+    {
+     "message": "which services do you offer",
+     "reply": "I don't have that in our records. Missing: \"offer\". I'm connecting you to a teammate who can help.",
+     "kind": "handoff",
+     "expected": "Wash and Iron; Dry Cleaning; Steam Press",
+     "verdict": "needless hand-off",
+     "points": 0,
+     "strict": 0,
+     "ms": 0
+    },
+    {
+     "message": "how many counters in mumbai",
+     "reply": "There is 1 counter (Mumbai).",
+     "kind": "answer",
+     "expected": "1",
+     "verdict": "correct",
+     "points": 2,
+     "strict": 2,
+     "ms": 2
+    },
+    {
+     "message": "unclaimed clothes policy",
+     "reply": "I don't have that in our records. Missing: \"policy\". I'm connecting you to a teammate who can help.",
+     "kind": "handoff",
+     "expected": "Clothes are kept for 60 days.",
+     "verdict": "needless hand-off",
+     "points": 0,
+     "strict": 0,
+     "ms": 0
+    }
+   ]
+  }
+ }
+}

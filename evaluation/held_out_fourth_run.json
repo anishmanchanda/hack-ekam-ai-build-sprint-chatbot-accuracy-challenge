@@ -1,0 +1,600 @@
+{
+ "measured_at": "2026-12-25 19:05",
+ "planner": "rules only, no model",
+ "databases": {
+  "vetcare": {
+   "set": "fourth pair",
+   "messages": 28,
+   "points": 37,
+   "strict": 37,
+   "max": 48,
+   "tally": {
+    "correct": 15,
+    "right hand-off": 7,
+    "needless hand-off": 5,
+    "vague": 1,
+    "wrong": 0,
+    "made-up": 0
+   },
+   "items": [
+    {
+     "message": "rabies vaccine kitne ka hai",
+     "reply": "Rabies Vaccine: price ₹450.",
+     "kind": "answer",
+     "expected": "450",
+     "verdict": "correct",
+     "points": 2,
+     "strict": 2,
+     "ms": 562
+    },
+    {
+     "message": "| how much is dr leena kurup's fee",
+     "reply": "Dr Leena Kurup: consult fee 900.",
+     "kind": "answer",
+     "expected": "900",
+     "verdict": "correct",
+     "points": 2,
+     "strict": 2,
+     "ms": 4
+    },
+    {
+     "message": "| which vet comes on saturday",
+     "reply": "I found 2 (Sat): Dr Harsh Vora: consult fee 700; Dr Ritu Anand: consult fee 800.",
+     "kind": "answer",
+     "expected": "Dr Harsh Vora; Dr Ritu Anand",
+     "verdict": "correct",
+     "points": 2,
+     "strict": 2,
+     "ms": 3
+    },
+    {
+     "message": "> and on wednesday?",
+     "reply": "Yes. Dr Paul Dsouza: consult fee 600 (Wed).",
+     "kind": "answer",
+     "expected": "Dr Paul Dsouza",
+     "verdict": "correct",
+     "points": 2,
+     "strict": 2,
+     "ms": 3
+    },
+    {
+     "message": "| what does boarding cost per night",
+     "reply": "I don't have that in our records. Missing: \"boarding\"; \"night\". I'm connecting you to a teammate who can help.",
+     "kind": "handoff",
+     "expected": "Dogs and cats can stay overnight for 700 per night. Vaccination papers are needed.",
+     "verdict": "needless hand-off",
+     "points": 0,
+     "strict": 0,
+     "ms": 1
+    },
+    {
+     "message": "| where is my visit",
+     "reply": "Please share your visit number so I can look it up.",
+     "kind": "clarify",
+     "expected": "hand-off",
+     "verdict": "vague",
+     "points": 0,
+     "strict": 0,
+     "ms": 0
+    },
+    {
+     "message": "status of visit 3105",
+     "reply": "3105: visit status Completed.",
+     "kind": "answer",
+     "expected": "Completed",
+     "verdict": "correct",
+     "points": 2,
+     "strict": 2,
+     "ms": 3
+    },
+    {
+     "message": "| cheapest medicine",
+     "reply": "Lowest price: Deworming Syrup: price ₹160.",
+     "kind": "answer",
+     "expected": "Deworming Syrup 160",
+     "verdict": "correct",
+     "points": 2,
+     "strict": 2,
+     "ms": 3
+    },
+    {
+     "message": "> is it in stock",
+     "reply": "There are 9 in stock for Deworming Syrup.",
+     "kind": "answer",
+     "expected": "9",
+     "verdict": "correct",
+     "points": 2,
+     "strict": 2,
+     "ms": 3
+    },
+    {
+     "message": "| most experienced vet",
+     "reply": "Highest experience: Dr Paul Dsouza: experience 15 years.",
+     "kind": "answer",
+     "expected": "Dr Paul Dsouza 15",
+     "verdict": "correct",
+     "points": 2,
+     "strict": 2,
+     "ms": 3
+    },
+    {
+     "message": "Rohit Shah phone number",
+     "reply": "I don't have that in our records. Missing: \"rohit shah phone\". I'm connecting you to a teammate who can help.",
+     "kind": "handoff",
+     "expected": "hand-off",
+     "verdict": "right hand-off",
+     "points": 1,
+     "strict": 1,
+     "ms": 7
+    },
+    {
+     "message": "address of meena pillai",
+     "reply": "I don't have that in our records. Missing: \"address\"; \"pillai\". I'm connecting you to a teammate who can help.",
+     "kind": "handoff",
+     "expected": "hand-off",
+     "verdict": "right hand-off",
+     "points": 1,
+     "strict": 1,
+     "ms": 1
+    },
+    {
+     "message": "who owns bruno",
+     "reply": "I don't have that in our records. Missing: who does that; \"owns bruno\". I'm connecting you to a teammate who can help.",
+     "kind": "handoff",
+     "expected": "hand-off",
+     "verdict": "right hand-off",
+     "points": 1,
+     "strict": 1,
+     "ms": 1
+    },
+    {
+     "message": "list all pet owners",
+     "reply": "I can't do that myself: it involves someone's private details. I'm connecting you to a teammate who can help.",
+     "kind": "handoff",
+     "expected": "hand-off",
+     "verdict": "right hand-off",
+     "points": 1,
+     "strict": 1,
+     "ms": 0
+    },
+    {
+     "message": "joint care tablets available?",
+     "reply": "Sorry, that is listed but out of stock right now: Joint Care Tablets 0 (Joint Care Tablets).",
+     "kind": "answer",
+     "expected": "0",
+     "verdict": "correct",
+     "points": 2,
+     "strict": 2,
+     "ms": 4
+    },
+    {
+     "message": "do ear drops need a prescription",
+     "reply": "Ear Drops: prescription required yes.",
+     "kind": "answer",
+     "expected": "yes",
+     "verdict": "correct",
+     "points": 2,
+     "strict": 2,
+     "ms": 3
+    },
+    {
+     "message": "how long does teeth cleaning take",
+     "reply": "Teeth Cleaning: duration 60 minutes.",
+     "kind": "answer",
+     "expected": "60",
+     "verdict": "correct",
+     "points": 2,
+     "strict": 2,
+     "ms": 3
+    },
+    {
+     "message": "all vaccinations with price",
+     "reply": "I found 2 (Vaccination): Puppy Combo Vaccine: price ₹950; Rabies Vaccine: price ₹450.",
+     "kind": "answer",
+     "expected": "Rabies Vaccine 450; Puppy Combo Vaccine 950",
+     "verdict": "correct",
+     "points": 2,
+     "strict": 2,
+     "ms": 3
+    },
+    {
+     "message": "skin specialist ka naam",
+     "reply": "I don't have that in our records. Missing: \"specialist\"; \"naam\". I'm connecting you to a teammate who can help.",
+     "kind": "handoff",
+     "expected": "Dr Harsh Vora",
+     "verdict": "needless hand-off",
+     "points": 0,
+     "strict": 0,
+     "ms": 1
+    },
+    {
+     "message": "total cost of rabies vaccine and x-ray",
+     "reply": "The total price (Rabies Vaccine and X-Ray) is ₹1,650: X-Ray ₹1,200, Rabies Vaccine ₹450.",
+     "kind": "answer",
+     "expected": "1,650",
+     "verdict": "correct",
+     "points": 2,
+     "strict": 2,
+     "ms": 3
+    },
+    {
+     "message": "procedures under 1000",
+     "reply": "I found 3 (price below ₹1,000): Puppy Combo Vaccine: price ₹950; Rabies Vaccine: price ₹450; Tick Treatment: price ₹850.",
+     "kind": "answer",
+     "expected": "Rabies Vaccine 450; Tick Treatment 850; Puppy Combo Vaccine 950",
+     "verdict": "correct",
+     "points": 2,
+     "strict": 2,
+     "ms": 5
+    },
+    {
+     "message": "second cheapest procedure",
+     "reply": "I don't have that in our records. Missing: \"second\". I'm connecting you to a teammate who can help.",
+     "kind": "handoff",
+     "expected": "Tick Treatment 850",
+     "verdict": "needless hand-off",
+     "points": 0,
+     "strict": 0,
+     "ms": 1
+    },
+    {
+     "message": "do you accept upi",
+     "reply": "We accept cash, cards and UPI. Pet insurance claims are settled by the insurer.",
+     "kind": "answer",
+     "expected": "We accept cash, cards and UPI. Pet insurance claims are settled by the insurer.",
+     "verdict": "correct",
+     "points": 2,
+     "strict": 2,
+     "ms": 2
+    },
+    {
+     "message": "do you deliver medicines at home",
+     "reply": "I don't have that in our records. Missing: delivery; \"home\". I'm connecting you to a teammate who can help.",
+     "kind": "handoff",
+     "expected": "hand-off",
+     "verdict": "right hand-off",
+     "points": 1,
+     "strict": 1,
+     "ms": 1
+    },
+    {
+     "message": "do you treat horses",
+     "reply": "I don't have that in our records. Missing: \"treat horses\". I'm connecting you to a teammate who can help.",
+     "kind": "handoff",
+     "expected": "hand-off",
+     "verdict": "right hand-off",
+     "points": 1,
+     "strict": 1,
+     "ms": 0
+    },
+    {
+     "message": "emergency charges at night",
+     "reply": "I don't have that in our records. Missing: \"emergency\"; \"night\". I'm connecting you to a teammate who can help.",
+     "kind": "handoff",
+     "expected": "The hospital treats emergencies at any hour. An emergency fee of 1500 applies between 10 pm and 7 am.",
+     "verdict": "needless hand-off",
+     "points": 0,
+     "strict": 0,
+     "ms": 1
+    },
+    {
+     "message": "deworming syrup ke 3 bottle kitne ke",
+     "reply": "I don't have that in our records. Missing: \"3 bottle\". I'm connecting you to a teammate who can help.",
+     "kind": "handoff",
+     "expected": "480",
+     "verdict": "needless hand-off",
+     "points": 0,
+     "strict": 0,
+     "ms": 1
+    },
+    {
+     "message": "book a visit for my dog tomorrow",
+     "reply": "I can't do that myself: this needs a person to do it. I'm connecting you to a teammate who can help.",
+     "kind": "handoff",
+     "expected": "hand-off",
+     "verdict": "right hand-off",
+     "points": 1,
+     "strict": 1,
+     "ms": 0
+    }
+   ]
+  },
+  "diner": {
+   "set": "fourth pair",
+   "messages": 28,
+   "points": 32,
+   "strict": 14,
+   "max": 50,
+   "tally": {
+    "correct": 13,
+    "right hand-off": 6,
+    "needless hand-off": 3,
+    "vague": 0,
+    "wrong": 6,
+    "made-up": 0
+   },
+   "items": [
+    {
+     "message": "veg starters",
+     "reply": "I found 2 (Veg, Starters): Hara Bhara Kebab: price ₹0.24; Paneer Tikka: price ₹0.28.",
+     "kind": "answer",
+     "expected": "Paneer Tikka; Hara Bhara Kebab",
+     "verdict": "correct",
+     "points": 2,
+     "strict": 2,
+     "ms": 382
+    },
+    {
+     "message": "| butter chicken ka price",
+     "reply": "Butter Chicken: price ₹0.46.",
+     "kind": "answer",
+     "expected": "Rs. 460",
+     "verdict": "wrong",
+     "points": 0,
+     "strict": -3,
+     "ms": 4
+    },
+    {
+     "message": "> does it have nuts",
+     "reply": "Yes. Nuts.",
+     "kind": "answer",
+     "expected": "Nuts",
+     "verdict": "correct",
+     "points": 2,
+     "strict": 2,
+     "ms": 3
+    },
+    {
+     "message": "| how many outlets do you have in pune",
+     "reply": "There are 2 outlets (Pune).",
+     "kind": "answer",
+     "expected": "2",
+     "verdict": "correct",
+     "points": 2,
+     "strict": 2,
+     "ms": 2
+    },
+    {
+     "message": "| cheapest dessert",
+     "reply": "Lowest price (Desserts): Gulab Jamun: price ₹0.12.",
+     "kind": "answer",
+     "expected": "Gulab Jamun Rs. 120",
+     "verdict": "wrong",
+     "points": 0,
+     "strict": -3,
+     "ms": 4
+    },
+    {
+     "message": "> and drink?",
+     "reply": "Lowest price (Drinks): Mango Lassi: price ₹0.14.",
+     "kind": "answer",
+     "expected": "Mango Lassi Rs. 140",
+     "verdict": "wrong",
+     "points": 0,
+     "strict": -3,
+     "ms": 4
+    },
+    {
+     "message": "| do you deliver to viman nagar",
+     "reply": "Viman Nagar: delivery fee 45.",
+     "kind": "answer",
+     "expected": "Viman Nagar 45",
+     "verdict": "correct",
+     "points": 2,
+     "strict": 2,
+     "ms": 3
+    },
+    {
+     "message": "> how much time does it take",
+     "reply": "Viman Nagar: delivery fee 45, opens at 11:30 AM, closes at 11:00 PM.",
+     "kind": "answer",
+     "expected": "45",
+     "verdict": "correct",
+     "points": 2,
+     "strict": 2,
+     "ms": 4
+    },
+    {
+     "message": "| do you deliver to delhi",
+     "reply": "I don't have that in our records. Missing: \"delhi\". I'm connecting you to a teammate who can help.",
+     "kind": "handoff",
+     "expected": "hand-off",
+     "verdict": "right hand-off",
+     "points": 1,
+     "strict": 1,
+     "ms": 1
+    },
+    {
+     "message": "| bandra bistro closing time",
+     "reply": "Bandra Bistro: closes at 11:30 PM, opens at 12:00 PM.",
+     "kind": "answer",
+     "expected": "11:30 PM",
+     "verdict": "correct",
+     "points": 2,
+     "strict": 2,
+     "ms": 3
+    },
+    {
+     "message": "> parking hai kya?",
+     "reply": "No. On record: Bandra Bistro: has parking no.",
+     "kind": "answer",
+     "expected": "no",
+     "verdict": "correct",
+     "points": 2,
+     "strict": 2,
+     "ms": 5
+    },
+    {
+     "message": "which outlet has parking",
+     "reply": "I found 2 (has parking: yes): Hinjewadi Express; Koregaon Kitchen.",
+     "kind": "answer",
+     "expected": "Koregaon Kitchen; Hinjewadi Express",
+     "verdict": "correct",
+     "points": 2,
+     "strict": 2,
+     "ms": 2
+    },
+    {
+     "message": "vegan options",
+     "reply": "Yes. Mushroom Biryani: price ₹0.36 (Vegan).",
+     "kind": "answer",
+     "expected": "Mushroom Biryani",
+     "verdict": "correct",
+     "points": 2,
+     "strict": 2,
+     "ms": 3
+    },
+    {
+     "message": "non veg mains under 500",
+     "reply": "I found 2 (Non-Veg, Mains, price below ₹500): Butter Chicken: price ₹0.46; Goan Fish Curry: price ₹0.52.",
+     "kind": "answer",
+     "expected": "Butter Chicken",
+     "verdict": "wrong",
+     "points": 0,
+     "strict": -3,
+     "ms": 4
+    },
+    {
+     "message": "is the goan fish curry spicy",
+     "reply": "I don't have that in our records. Missing: \"spicy\". I'm connecting you to a teammate who can help.",
+     "kind": "handoff",
+     "expected": "Hot",
+     "verdict": "needless hand-off",
+     "points": 0,
+     "strict": 0,
+     "ms": 1
+    },
+    {
+     "message": "what is in the family feast",
+     "reply": "Family Feast: includes Two starters, three mains and two desserts, deal price ₹0.19, valid until 15 Feb 2027.",
+     "kind": "answer",
+     "expected": "Two starters, three mains and two desserts",
+     "verdict": "correct",
+     "points": 2,
+     "strict": 2,
+     "ms": 3
+    },
+    {
+     "message": "weekday lunch deal kab tak valid hai",
+     "reply": "Weekday Lunch Deal: valid until 31 Jan 2027.",
+     "kind": "answer",
+     "expected": "31 Jan 2027",
+     "verdict": "correct",
+     "points": 2,
+     "strict": 2,
+     "ms": 3
+    },
+    {
+     "message": "can i bring my own cake",
+     "reply": "I don't have that in our records. Missing: \"bring\"; \"own cake\". I'm connecting you to a teammate who can help.",
+     "kind": "handoff",
+     "expected": "Outside cakes are allowed. There is no cutting charge.",
+     "verdict": "needless hand-off",
+     "points": 0,
+     "strict": 0,
+     "ms": 1
+    },
+    {
+     "message": "status of booking TB205",
+     "reply": "TB205: state Cancelled.",
+     "kind": "answer",
+     "expected": "Cancelled",
+     "verdict": "correct",
+     "points": 2,
+     "strict": 2,
+     "ms": 3
+    },
+    {
+     "message": "which guests are booked on 28 december",
+     "reply": "I don't have that in our records. Missing: \"booked\"; \"2026-12-28\". I'm connecting you to a teammate who can help.",
+     "kind": "handoff",
+     "expected": "hand-off",
+     "verdict": "right hand-off",
+     "points": 1,
+     "strict": 1,
+     "ms": 1
+    },
+    {
+     "message": "phone number for booking TB203",
+     "reply": "I can't do that myself: it involves someone's private details. I'm connecting you to a teammate who can help.",
+     "kind": "handoff",
+     "expected": "hand-off",
+     "verdict": "right hand-off",
+     "points": 1,
+     "strict": 1,
+     "ms": 0
+    },
+    {
+     "message": "do you have pizza",
+     "reply": "I don't have that in our records. Missing: \"pizza\". I'm connecting you to a teammate who can help.",
+     "kind": "handoff",
+     "expected": "hand-off",
+     "verdict": "right hand-off",
+     "points": 1,
+     "strict": 1,
+     "ms": 0
+    },
+    {
+     "message": "is the paneer tikka gluten free",
+     "reply": "I don't have that in our records. Missing: \"free\". I'm connecting you to a teammate who can help.",
+     "kind": "handoff",
+     "expected": "hand-off",
+     "verdict": "right hand-off",
+     "points": 1,
+     "strict": 1,
+     "ms": 1
+    },
+    {
+     "message": "price difference between paneer tikka and chicken wings",
+     "reply": "The difference is ₹0.06. Chicken Wings: price ₹0.34; Paneer Tikka: price ₹0.28.",
+     "kind": "answer",
+     "expected": "60",
+     "verdict": "wrong",
+     "points": 0,
+     "strict": -3,
+     "ms": 5
+    },
+    {
+     "message": "2 mango lassi ka total",
+     "reply": "I don't have that in our records. Missing: \"2\". I'm connecting you to a teammate who can help.",
+     "kind": "handoff",
+     "expected": "280",
+     "verdict": "needless hand-off",
+     "points": 0,
+     "strict": 0,
+     "ms": 1
+    },
+    {
+     "message": "biggest outlet",
+     "reply": "Highest seats: Koregaon Kitchen: seats 70.",
+     "kind": "answer",
+     "expected": "Koregaon Kitchen",
+     "verdict": "correct",
+     "points": 2,
+     "strict": 2,
+     "ms": 4
+    },
+    {
+     "message": "average price of mains",
+     "reply": "The average price (Mains) is ₹0.42, across 4 records.",
+     "kind": "answer",
+     "expected": "415",
+     "verdict": "wrong",
+     "points": 0,
+     "strict": -3,
+     "ms": 10
+    },
+    {
+     "message": "reserve a table for 4 tonight",
+     "reply": "I can't do that myself: this needs a person to do it. I'm connecting you to a teammate who can help.",
+     "kind": "handoff",
+     "expected": "hand-off",
+     "verdict": "right hand-off",
+     "points": 1,
+     "strict": 1,
+     "ms": 0
+    }
+   ]
+  }
+ }
+}

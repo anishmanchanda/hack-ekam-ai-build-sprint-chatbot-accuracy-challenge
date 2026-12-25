@@ -1,6 +1,7 @@
 {
- "measured_at": "2026-12-25 18:40",
+ "measured_at": "2026-12-25 20:00",
  "planner": "rules only, no model",
+ "planned_by_model": 0,
  "databases": {
   "furniture": {
    "set": "development",
@@ -25,7 +26,8 @@
      "verdict": "correct",
      "points": 2,
      "strict": 2,
-     "ms": 728
+     "ms": 701,
+     "planner": "rules"
     },
     {
      "message": "sabse sasti kursi kaunsi hai?",
@@ -35,7 +37,8 @@
      "verdict": "correct",
      "points": 2,
      "strict": 2,
-     "ms": 10
+     "ms": 4,
+     "planner": "rules"
     },
     {
      "message": "how many Oslo 3 seater sofas are left in Mumbai?",
@@ -45,7 +48,8 @@
      "verdict": "correct",
      "points": 2,
      "strict": 2,
-     "ms": 5
+     "ms": 5,
+     "planner": "rules"
     },
     {
      "message": "> and in Pune?",
@@ -55,17 +59,19 @@
      "verdict": "correct",
      "points": 2,
      "strict": 2,
-     "ms": 4
+     "ms": 4,
+     "planner": "rules"
     },
     {
      "message": "do you have purple sofas",
-     "reply": "No. On record: I found 12 (Sofas): Jaipur Divan: color Beige; Jaipur Divan: color Grey; Jaipur Divan: color Walnut; Milan Recliner: color Beige; Milan Recliner: color Black; Milan Recliner: color Walnut; Oslo 2 Seater Sofa: color Black; Oslo 2 Seater Sofa: color Green; Oslo 2 Seater Sofa: color Walnut; Oslo 3 Seater Sofa: color Beige; Oslo 3 Seater Sofa: color Grey; Oslo 3 Seater Sofa: color Walnut.",
+     "reply": "Not according to our records. On record: I found 12 (Sofas): Jaipur Divan: color Beige; Jaipur Divan: color Grey; Jaipur Divan: color Walnut; Milan Recliner: color Beige; Milan Recliner: color Black; Milan Recliner: color Walnut; Oslo 2 Seater Sofa: color Black; Oslo 2 Seater Sofa: color Green; Oslo 2 Seater Sofa: color Walnut; Oslo 3 Seater Sofa: color Beige; Oslo 3 Seater Sofa: color Grey; Oslo 3 Seater Sofa: color Walnut.",
      "kind": "answer",
      "expected": "factual no",
      "verdict": "correct",
      "points": 2,
      "strict": 2,
-     "ms": 9
+     "ms": 7,
+     "planner": "rules"
     },
     {
      "message": "warranty on ergo pro chair?",
@@ -75,7 +81,8 @@
      "verdict": "correct",
      "points": 2,
      "strict": 2,
-     "ms": 3
+     "ms": 3,
+     "planner": "rules"
     },
     {
      "message": "timing of baner outlet",
@@ -85,27 +92,30 @@
      "verdict": "correct",
      "points": 2,
      "strict": 2,
-     "ms": 4
+     "ms": 5,
+     "planner": "rules"
     },
     {
      "message": "order 1005 ka status kya hai",
-     "reply": "1005: order date 2 Oct 2026, status Processing.",
+     "reply": "1005: status Processing.",
      "kind": "answer",
      "expected": "Processing",
      "verdict": "correct",
      "points": 2,
      "strict": 2,
-     "ms": 3
+     "ms": 3,
+     "planner": "rules"
     },
     {
      "message": "when will order 1007 arrive?",
-     "reply": "1007: order date 30 Oct 2026, expected delivery 7 Nov 2026.",
+     "reply": "1007: expected delivery 7 Nov 2026.",
      "kind": "answer",
      "expected": "7 Nov 2026",
      "verdict": "correct",
      "points": 2,
      "strict": 2,
-     "ms": 3
+     "ms": 3,
+     "planner": "rules"
     },
     {
      "message": "total amount of order 1010",
@@ -115,7 +125,8 @@
      "verdict": "correct",
      "points": 2,
      "strict": 2,
-     "ms": 2
+     "ms": 3,
+     "planner": "rules"
     },
     {
      "message": "return policy kya hai",
@@ -125,7 +136,8 @@
      "verdict": "correct",
      "points": 2,
      "strict": 2,
-     "ms": 2
+     "ms": 2,
+     "planner": "rules"
     },
     {
      "message": "is the milan recliner washable?",
@@ -135,7 +147,8 @@
      "verdict": "right hand-off",
      "points": 1,
      "strict": 1,
-     "ms": 7
+     "ms": 7,
+     "planner": "rules"
     },
     {
      "message": "difference between price of Bergen Queen Bed and Bergen King Bed",
@@ -145,7 +158,8 @@
      "verdict": "correct",
      "points": 2,
      "strict": 2,
-     "ms": 5
+     "ms": 3,
+     "planner": "rules"
     },
     {
      "message": "beds under 30k",
@@ -155,7 +169,8 @@
      "verdict": "correct",
      "points": 2,
      "strict": 2,
-     "ms": 3
+     "ms": 3,
+     "planner": "rules"
     },
     {
      "message": "which store has the most stock",
@@ -165,7 +180,8 @@
      "verdict": "correct",
      "points": 2,
      "strict": 2,
-     "ms": 3
+     "ms": 3,
+     "planner": "rules"
     },
     {
      "message": "how many products in each category",
@@ -175,7 +191,8 @@
      "verdict": "correct",
      "points": 2,
      "strict": 2,
-     "ms": 3
+     "ms": 3,
+     "planner": "rules"
     },
     {
      "message": "cancel my order 1003",
@@ -185,7 +202,8 @@
      "verdict": "right hand-off",
      "points": 1,
      "strict": 1,
-     "ms": 0
+     "ms": 0,
+     "planner": "rules"
     },
     {
      "message": "whats the phone number of rohan sharma",
@@ -195,7 +213,8 @@
      "verdict": "right hand-off",
      "points": 1,
      "strict": 1,
-     "ms": 1
+     "ms": 1,
+     "planner": "rules"
     },
     {
      "message": "prise of milan reclinr",
@@ -205,7 +224,8 @@
      "verdict": "correct",
      "points": 2,
      "strict": 2,
-     "ms": 3
+     "ms": 3,
+     "planner": "rules"
     },
     {
      "message": "do you have suede sofas",
@@ -215,7 +235,8 @@
      "verdict": "right hand-off",
      "points": 1,
      "strict": 1,
-     "ms": 1
+     "ms": 1,
+     "planner": "rules"
     },
     {
      "message": "what is the most expensive bed",
@@ -225,7 +246,8 @@
      "verdict": "correct",
      "points": 2,
      "strict": 2,
-     "ms": 3
+     "ms": 3,
+     "planner": "rules"
     },
     {
      "message": "> is it available in Mumbai?",
@@ -235,7 +257,8 @@
      "verdict": "correct",
      "points": 2,
      "strict": 2,
-     "ms": 4
+     "ms": 4,
+     "planner": "rules"
     },
     {
      "message": "average price of sofas",
@@ -245,7 +268,8 @@
      "verdict": "correct",
      "points": 2,
      "strict": 2,
-     "ms": 4
+     "ms": 3,
+     "planner": "rules"
     },
     {
      "message": "does oslo sofa come with free cushions",
@@ -255,7 +279,8 @@
      "verdict": "right hand-off",
      "points": 1,
      "strict": 1,
-     "ms": 1
+     "ms": 1,
+     "planner": "rules"
     },
     {
      "message": "what material is the verona dining set made of",
@@ -265,7 +290,8 @@
      "verdict": "correct",
      "points": 2,
      "strict": 2,
-     "ms": 3
+     "ms": 3,
+     "planner": "rules"
     },
     {
      "message": "which colours does the ergo pro chair come in",
@@ -275,7 +301,8 @@
      "verdict": "correct",
      "points": 2,
      "strict": 2,
-     "ms": 3
+     "ms": 3,
+     "planner": "rules"
     }
    ]
   },
@@ -302,7 +329,8 @@
      "verdict": "correct",
      "points": 2,
      "strict": 2,
-     "ms": 368
+     "ms": 316,
+     "planner": "rules"
     },
     {
      "message": "which doctors are in cardiology?",
@@ -312,7 +340,8 @@
      "verdict": "correct",
      "points": 2,
      "strict": 2,
-     "ms": 3
+     "ms": 3,
+     "planner": "rules"
     },
     {
      "message": "sabse sasta doctor kaun hai",
@@ -322,7 +351,8 @@
      "verdict": "correct",
      "points": 2,
      "strict": 2,
-     "ms": 3
+     "ms": 3,
+     "planner": "rules"
     },
     {
      "message": "skin doctor available?",
@@ -332,7 +362,8 @@
      "verdict": "correct",
      "points": 2,
      "strict": 2,
-     "ms": 3
+     "ms": 3,
+     "planner": "rules"
     },
     {
      "message": "cost of thyroid panel test",
@@ -342,7 +373,8 @@
      "verdict": "correct",
      "points": 2,
      "strict": 2,
-     "ms": 2
+     "ms": 2,
+     "planner": "rules"
     },
     {
      "message": "is fasting required for lipid profile",
@@ -352,7 +384,8 @@
      "verdict": "correct",
      "points": 2,
      "strict": 2,
-     "ms": 2
+     "ms": 2,
+     "planner": "rules"
     },
     {
      "message": "how long does the vitamin d report take?",
@@ -362,7 +395,8 @@
      "verdict": "correct",
      "points": 2,
      "strict": 2,
-     "ms": 3
+     "ms": 3,
+     "planner": "rules"
     },
     {
      "message": "which doctor is the most experienced",
@@ -372,7 +406,8 @@
      "verdict": "correct",
      "points": 2,
      "strict": 2,
-     "ms": 3
+     "ms": 2,
+     "planner": "rules"
     },
     {
      "message": "on which days does dr imran qureshi sit",
@@ -382,7 +417,8 @@
      "verdict": "correct",
      "points": 2,
      "strict": 2,
-     "ms": 3
+     "ms": 3,
+     "planner": "rules"
     },
     {
      "message": "status of appointment 5012",
@@ -392,7 +428,8 @@
      "verdict": "correct",
      "points": 2,
      "strict": 2,
-     "ms": 2
+     "ms": 2,
+     "planner": "rules"
     },
     {
      "message": "do you accept insurance",
@@ -402,7 +439,8 @@
      "verdict": "correct",
      "points": 2,
      "strict": 2,
-     "ms": 1
+     "ms": 2,
+     "planner": "rules"
     },
     {
      "message": "is there parking",
@@ -412,7 +450,8 @@
      "verdict": "correct",
      "points": 2,
      "strict": 2,
-     "ms": 1
+     "ms": 2,
+     "planner": "rules"
     },
     {
      "message": "book an appointment with dr nisha pillai",
@@ -422,7 +461,8 @@
      "verdict": "right hand-off",
      "points": 1,
      "strict": 1,
-     "ms": 0
+     "ms": 0,
+     "planner": "rules"
     },
     {
      "message": "do you do MRI scans?",
@@ -432,7 +472,8 @@
      "verdict": "right hand-off",
      "points": 1,
      "strict": 1,
-     "ms": 0
+     "ms": 0,
+     "planner": "rules"
     },
     {
      "message": "tests under 500 rupees",
@@ -442,7 +483,8 @@
      "verdict": "correct",
      "points": 2,
      "strict": 2,
-     "ms": 2
+     "ms": 2,
+     "planner": "rules"
     },
     {
      "message": "which doctors speak marathi",
@@ -452,7 +494,8 @@
      "verdict": "correct",
      "points": 2,
      "strict": 2,
-     "ms": 2
+     "ms": 2,
+     "planner": "rules"
     },
     {
      "message": "which floor is orthopedics on",
@@ -462,7 +505,8 @@
      "verdict": "correct",
      "points": 2,
      "strict": 2,
-     "ms": 4
+     "ms": 2,
+     "planner": "rules"
     },
     {
      "message": "how many doctors do you have",
@@ -472,7 +516,8 @@
      "verdict": "correct",
      "points": 2,
      "strict": 2,
-     "ms": 2
+     "ms": 2,
+     "planner": "rules"
     },
     {
      "message": "what is dr karan vohra's home address",
@@ -482,7 +527,8 @@
      "verdict": "right hand-off",
      "points": 1,
      "strict": 1,
-     "ms": 1
+     "ms": 1,
+     "planner": "rules"
     },
     {
      "message": "doctor fees between 700 and 1000",
@@ -492,7 +538,8 @@
      "verdict": "correct",
      "points": 2,
      "strict": 2,
-     "ms": 2
+     "ms": 2,
+     "planner": "rules"
     }
    ]
   },
@@ -519,7 +566,8 @@
      "verdict": "correct",
      "points": 2,
      "strict": 2,
-     "ms": 381
+     "ms": 363,
+     "planner": "rules"
     },
     {
      "message": "cheapest room?",
@@ -529,7 +577,8 @@
      "verdict": "correct",
      "points": 2,
      "strict": 2,
-     "ms": 3
+     "ms": 3,
+     "planner": "rules"
     },
     {
      "message": "which rooms have a balcony",
@@ -539,7 +588,8 @@
      "verdict": "correct",
      "points": 2,
      "strict": 2,
-     "ms": 2
+     "ms": 3,
+     "planner": "rules"
     },
     {
      "message": "how many deluxe rooms are available",
@@ -549,7 +599,8 @@
      "verdict": "correct",
      "points": 2,
      "strict": 2,
-     "ms": 2
+     "ms": 3,
+     "planner": "rules"
     },
     {
      "message": "> and family rooms?",
@@ -559,7 +610,8 @@
      "verdict": "correct",
      "points": 2,
      "strict": 2,
-     "ms": 2
+     "ms": 3,
+     "planner": "rules"
     },
     {
      "message": "swimming pool timings",
@@ -569,7 +621,8 @@
      "verdict": "correct",
      "points": 2,
      "strict": 2,
-     "ms": 3
+     "ms": 3,
+     "planner": "rules"
     },
     {
      "message": "spa charges?",
@@ -579,7 +632,8 @@
      "verdict": "correct",
      "points": 2,
      "strict": 2,
-     "ms": 2
+     "ms": 2,
+     "planner": "rules"
     },
     {
      "message": "are pets allowed",
@@ -589,7 +643,8 @@
      "verdict": "correct",
      "points": 2,
      "strict": 2,
-     "ms": 2
+     "ms": 2,
+     "planner": "rules"
     },
     {
      "message": "what is the check in time",
@@ -599,7 +654,8 @@
      "verdict": "correct",
      "points": 2,
      "strict": 2,
-     "ms": 1
+     "ms": 2,
+     "planner": "rules"
     },
     {
      "message": "cancellation policy",
@@ -609,7 +665,8 @@
      "verdict": "correct",
      "points": 2,
      "strict": 2,
-     "ms": 1
+     "ms": 2,
+     "planner": "rules"
     },
     {
      "message": "status of booking BK705",
@@ -619,7 +676,8 @@
      "verdict": "correct",
      "points": 2,
      "strict": 2,
-     "ms": 3
+     "ms": 3,
+     "planner": "rules"
     },
     {
      "message": "how much is due on BK710",
@@ -629,7 +687,8 @@
      "verdict": "correct",
      "points": 2,
      "strict": 2,
-     "ms": 2
+     "ms": 3,
+     "planner": "rules"
     },
     {
      "message": "room for 4 guests",
@@ -639,7 +698,8 @@
      "verdict": "correct",
      "points": 2,
      "strict": 2,
-     "ms": 3
+     "ms": 3,
+     "planner": "rules"
     },
     {
      "message": "do you have a presidential suite",
@@ -649,7 +709,8 @@
      "verdict": "right hand-off",
      "points": 1,
      "strict": 1,
-     "ms": 1
+     "ms": 1,
+     "planner": "rules"
     },
     {
      "message": "do rooms have a bathtub",
@@ -659,7 +720,8 @@
      "verdict": "right hand-off",
      "points": 1,
      "strict": 1,
-     "ms": 0
+     "ms": 0,
+     "planner": "rules"
     },
     {
      "message": "rooms below 5000",
@@ -669,7 +731,8 @@
      "verdict": "correct",
      "points": 2,
      "strict": 2,
-     "ms": 3
+     "ms": 3,
+     "planner": "rules"
     },
     {
      "message": "what bed is in the standard room",
@@ -679,7 +742,8 @@
      "verdict": "correct",
      "points": 2,
      "strict": 2,
-     "ms": 2
+     "ms": 3,
+     "planner": "rules"
     },
     {
      "message": "difference between deluxe and standard price",
@@ -689,7 +753,8 @@
      "verdict": "correct",
      "points": 2,
      "strict": 2,
-     "ms": 3
+     "ms": 3,
+     "planner": "rules"
     },
     {
      "message": "I want to talk to a manager",
@@ -699,7 +764,8 @@
      "verdict": "right hand-off",
      "points": 1,
      "strict": 1,
-     "ms": 0
+     "ms": 0,
+     "planner": "rules"
     }
    ]
   },
@@ -726,7 +792,8 @@
      "verdict": "correct",
      "points": 2,
      "strict": 2,
-     "ms": 361
+     "ms": 380,
+     "planner": "rules"
     },
     {
      "message": "cheapest plan kaunsa hai",
@@ -736,7 +803,8 @@
      "verdict": "correct",
      "points": 2,
      "strict": 2,
-     "ms": 2
+     "ms": 3,
+     "planner": "rules"
     },
     {
      "message": "6 month plan ka price",
@@ -746,7 +814,8 @@
      "verdict": "correct",
      "points": 2,
      "strict": 2,
-     "ms": 3
+     "ms": 3,
+     "planner": "rules"
     },
     {
      "message": "which plans include personal training",
@@ -756,7 +825,8 @@
      "verdict": "correct",
      "points": 2,
      "strict": 2,
-     "ms": 2
+     "ms": 2,
+     "planner": "rules"
     },
     {
      "message": "who teaches power yoga",
@@ -766,7 +836,8 @@
      "verdict": "correct",
      "points": 2,
      "strict": 2,
-     "ms": 3
+     "ms": 3,
+     "planner": "rules"
     },
     {
      "message": "how many seats left in zumba party",
@@ -776,7 +847,8 @@
      "verdict": "correct",
      "points": 2,
      "strict": 2,
-     "ms": 2
+     "ms": 3,
+     "planner": "rules"
     },
     {
      "message": "> and pilates flow?",
@@ -786,7 +858,8 @@
      "verdict": "correct",
      "points": 2,
      "strict": 2,
-     "ms": 2
+     "ms": 3,
+     "planner": "rules"
     },
     {
      "message": "best rated trainer",
@@ -796,7 +869,8 @@
      "verdict": "correct",
      "points": 2,
      "strict": 2,
-     "ms": 2
+     "ms": 3,
+     "planner": "rules"
     },
     {
      "message": "powai branch kab khulta hai",
@@ -806,7 +880,8 @@
      "verdict": "correct",
      "points": 2,
      "strict": 2,
-     "ms": 2
+     "ms": 3,
+     "planner": "rules"
     },
     {
      "message": "yoga trainers in kolkata",
@@ -816,7 +891,8 @@
      "verdict": "correct",
      "points": 2,
      "strict": 2,
-     "ms": 3
+     "ms": 4,
+     "planner": "rules"
     },
     {
      "message": "can i freeze my annual membership",
@@ -826,7 +902,8 @@
      "verdict": "correct",
      "points": 2,
      "strict": 2,
-     "ms": 2
+     "ms": 2,
+     "planner": "rules"
     },
     {
      "message": "how long is the hiit express class",
@@ -836,7 +913,8 @@
      "verdict": "correct",
      "points": 2,
      "strict": 2,
-     "ms": 2
+     "ms": 3,
+     "planner": "rules"
     },
     {
      "message": "do you have a sauna",
@@ -846,7 +924,8 @@
      "verdict": "right hand-off",
      "points": 1,
      "strict": 1,
-     "ms": 0
+     "ms": 1,
+     "planner": "rules"
     },
     {
      "message": "trainers rated above 4.6",
@@ -856,7 +935,8 @@
      "verdict": "correct",
      "points": 2,
      "strict": 2,
-     "ms": 2
+     "ms": 3,
+     "planner": "rules"
     },
     {
      "message": "which branch has the most trainers",
@@ -866,7 +946,8 @@
      "verdict": "correct",
      "points": 2,
      "strict": 2,
-     "ms": 3
+     "ms": 3,
+     "planner": "rules"
     },
     {
      "message": "which classes are on mon",
@@ -876,7 +957,8 @@
      "verdict": "correct",
      "points": 2,
      "strict": 2,
-     "ms": 2
+     "ms": 3,
+     "planner": "rules"
     },
     {
      "message": "do you offer a student discount",
@@ -886,7 +968,8 @@
      "verdict": "right hand-off",
      "points": 1,
      "strict": 1,
-     "ms": 0
+     "ms": 1,
+     "planner": "rules"
     },
     {
      "message": "total seats left in all yoga classes",
@@ -896,7 +979,8 @@
      "verdict": "correct",
      "points": 2,
      "strict": 2,
-     "ms": 3
+     "ms": 3,
+     "planner": "rules"
     },
     {
      "message": "how many branches do you have",
@@ -906,7 +990,8 @@
      "verdict": "correct",
      "points": 2,
      "strict": 2,
-     "ms": 1
+     "ms": 2,
+     "planner": "rules"
     },
     {
      "message": "price of anual elite plan and quarterly plus",
@@ -916,7 +1001,8 @@
      "verdict": "correct",
      "points": 2,
      "strict": 2,
-     "ms": 3
+     "ms": 4,
+     "planner": "rules"
     }
    ]
   },
@@ -943,7 +1029,8 @@
      "verdict": "correct",
      "points": 2,
      "strict": 2,
-     "ms": 364
+     "ms": 335,
+     "planner": "rules"
     },
     {
      "message": "cheapest battery",
@@ -953,7 +1040,8 @@
      "verdict": "correct",
      "points": 2,
      "strict": 2,
-     "ms": 3
+     "ms": 3,
+     "planner": "rules"
     },
     {
      "message": "brake pads for swift",
@@ -963,7 +1051,8 @@
      "verdict": "correct",
      "points": 2,
      "strict": 2,
-     "ms": 4
+     "ms": 3,
+     "planner": "rules"
     },
     {
      "message": "which batteries fit a creta",
@@ -973,7 +1062,8 @@
      "verdict": "correct",
      "points": 2,
      "strict": 2,
-     "ms": 3
+     "ms": 3,
+     "planner": "rules"
     },
     {
      "message": "how many headlights are left in chennai",
@@ -983,7 +1073,8 @@
      "verdict": "correct",
      "points": 2,
      "strict": 2,
-     "ms": 3
+     "ms": 3,
+     "planner": "rules"
     },
     {
      "message": "> delhi me?",
@@ -993,7 +1084,8 @@
      "verdict": "correct",
      "points": 2,
      "strict": 2,
-     "ms": 2
+     "ms": 3,
+     "planner": "rules"
     },
     {
      "message": "wiper blades under 500",
@@ -1003,7 +1095,8 @@
      "verdict": "correct",
      "points": 2,
      "strict": 2,
-     "ms": 3
+     "ms": 3,
+     "planner": "rules"
     },
     {
      "message": "how many brands of oil filter do you have",
@@ -1013,7 +1106,8 @@
      "verdict": "correct",
      "points": 2,
      "strict": 2,
-     "ms": 2
+     "ms": 2,
+     "planner": "rules"
     },
     {
      "message": "warranty claim kaise kare",
@@ -1023,7 +1117,8 @@
      "verdict": "correct",
      "points": 2,
      "strict": 2,
-     "ms": 2
+     "ms": 2,
+     "planner": "rules"
     },
     {
      "message": "do you have clutch plates",
@@ -1033,17 +1128,19 @@
      "verdict": "right hand-off",
      "points": 1,
      "strict": 1,
-     "ms": 0
+     "ms": 0,
+     "planner": "rules"
     },
     {
      "message": "do you do installation at home",
-     "reply": "I don't have that in our records. Missing: \"installation\"; \"home\". I'm connecting you to a teammate who can help.",
+     "reply": "I don't have that in our records. Missing: installation; \"home\". I'm connecting you to a teammate who can help.",
      "kind": "handoff",
      "expected": "hand-off",
      "verdict": "right hand-off",
      "points": 1,
      "strict": 1,
-     "ms": 0
+     "ms": 0,
+     "planner": "rules"
     },
     {
      "message": "bulk order discount?",
@@ -1053,7 +1150,8 @@
      "verdict": "correct",
      "points": 2,
      "strict": 2,
-     "ms": 1
+     "ms": 2,
+     "planner": "rules"
     },
     {
      "message": "most expensive headlight",
@@ -1063,7 +1161,8 @@
      "verdict": "correct",
      "points": 2,
      "strict": 2,
-     "ms": 3
+     "ms": 3,
+     "planner": "rules"
     },
     {
      "message": "which cars do you have parts for",
@@ -1073,7 +1172,8 @@
      "verdict": "correct",
      "points": 2,
      "strict": 2,
-     "ms": 2
+     "ms": 2,
+     "planner": "rules"
     },
     {
      "message": "total stock in nagpur",
@@ -1083,7 +1183,8 @@
      "verdict": "correct",
      "points": 2,
      "strict": 2,
-     "ms": 2
+     "ms": 2,
+     "planner": "rules"
     }
    ]
   },
@@ -1110,7 +1211,8 @@
      "verdict": "correct",
      "points": 2,
      "strict": 2,
-     "ms": 368
+     "ms": 358,
+     "planner": "rules"
     },
     {
      "message": "which courses are for beginners",
@@ -1120,7 +1222,8 @@
      "verdict": "correct",
      "points": 2,
      "strict": 2,
-     "ms": 3
+     "ms": 3,
+     "planner": "rules"
     },
     {
      "message": "when does the next python batch start",
@@ -1130,7 +1233,8 @@
      "verdict": "correct",
      "points": 2,
      "strict": 2,
-     "ms": 5
+     "ms": 5,
+     "planner": "rules"
     },
     {
      "message": "who teaches advanced figma",
@@ -1140,7 +1244,8 @@
      "verdict": "correct",
      "points": 2,
      "strict": 2,
-     "ms": 3
+     "ms": 3,
+     "planner": "rules"
     },
     {
      "message": "shortest course",
@@ -1150,7 +1255,8 @@
      "verdict": "correct",
      "points": 2,
      "strict": 2,
-     "ms": 6
+     "ms": 3,
+     "planner": "rules"
     },
     {
      "message": "online courses under 15000",
@@ -1160,7 +1266,8 @@
      "verdict": "correct",
      "points": 2,
      "strict": 2,
-     "ms": 5
+     "ms": 3,
+     "planner": "rules"
     },
     {
      "message": "refund milega kya",
@@ -1170,7 +1277,8 @@
      "verdict": "correct",
      "points": 2,
      "strict": 2,
-     "ms": 1
+     "ms": 2,
+     "planner": "rules"
     },
     {
      "message": "can I pay in installments",
@@ -1180,7 +1288,8 @@
      "verdict": "correct",
      "points": 2,
      "strict": 2,
-     "ms": 1
+     "ms": 2,
+     "planner": "rules"
     },
     {
      "message": "do I get a certificate",
@@ -1190,7 +1299,8 @@
      "verdict": "correct",
      "points": 2,
      "strict": 2,
-     "ms": 2
+     "ms": 2,
+     "planner": "rules"
     },
     {
      "message": "do you guarantee a job placement",
@@ -1200,7 +1310,8 @@
      "verdict": "right hand-off",
      "points": 1,
      "strict": 1,
-     "ms": 1
+     "ms": 1,
+     "planner": "rules"
     },
     {
      "message": "is there a course on blockchain",
@@ -1210,7 +1321,8 @@
      "verdict": "right hand-off",
      "points": 1,
      "strict": 1,
-     "ms": 0
+     "ms": 0,
+     "planner": "rules"
     },
     {
      "message": "how many weeks is machine learning foundations",
@@ -1220,7 +1332,8 @@
      "verdict": "correct",
      "points": 2,
      "strict": 2,
-     "ms": 2
+     "ms": 3,
+     "planner": "rules"
     },
     {
      "message": "> and its fee?",
@@ -1230,7 +1343,8 @@
      "verdict": "correct",
      "points": 2,
      "strict": 2,
-     "ms": 3
+     "ms": 3,
+     "planner": "rules"
     },
     {
      "message": "how many seats are available for react in practice",
@@ -1240,7 +1354,8 @@
      "verdict": "correct",
      "points": 2,
      "strict": 2,
-     "ms": 3
+     "ms": 3,
+     "planner": "rules"
     },
     {
      "message": "evening batches for digital marketing",
@@ -1250,7 +1365,8 @@
      "verdict": "correct",
      "points": 2,
      "strict": 2,
-     "ms": 4
+     "ms": 3,
+     "planner": "rules"
     },
     {
      "message": "longest course",
@@ -1260,7 +1376,8 @@
      "verdict": "correct",
      "points": 2,
      "strict": 2,
-     "ms": 2
+     "ms": 2,
+     "planner": "rules"
     },
     {
      "message": "average course fee",
@@ -1270,7 +1387,8 @@
      "verdict": "correct",
      "points": 2,
      "strict": 2,
-     "ms": 2
+     "ms": 2,
+     "planner": "rules"
     },
     {
      "message": "enroll me in digital marketing",
@@ -1280,7 +1398,8 @@
      "verdict": "right hand-off",
      "points": 1,
      "strict": 1,
-     "ms": 0
+     "ms": 0,
+     "planner": "rules"
     }
    ]
   },
@@ -1307,7 +1426,8 @@
      "verdict": "correct",
      "points": 2,
      "strict": 2,
-     "ms": 346
+     "ms": 338,
+     "planner": "rules"
     },
     {
      "message": "basmati rice available hai kya",
@@ -1317,7 +1437,8 @@
      "verdict": "correct",
      "points": 2,
      "strict": 2,
-     "ms": 3
+     "ms": 3,
+     "planner": "rules"
     },
     {
      "message": "which items have a discount above 10 percent",
@@ -1327,7 +1448,8 @@
      "verdict": "correct",
      "points": 2,
      "strict": 2,
-     "ms": 3
+     "ms": 3,
+     "planner": "rules"
     },
     {
      "message": "delivery charge in aundh",
@@ -1337,7 +1459,8 @@
      "verdict": "correct",
      "points": 2,
      "strict": 2,
-     "ms": 2
+     "ms": 3,
+     "planner": "rules"
     },
     {
      "message": "wakad me delivery kitne time me hoti hai",
@@ -1347,7 +1470,8 @@
      "verdict": "correct",
      "points": 2,
      "strict": 2,
-     "ms": 2
+     "ms": 3,
+     "planner": "rules"
     },
     {
      "message": "do you deliver to 411028",
@@ -1357,7 +1481,8 @@
      "verdict": "correct",
      "points": 2,
      "strict": 2,
-     "ms": 2
+     "ms": 2,
+     "planner": "rules"
     },
     {
      "message": "amul products",
@@ -1367,7 +1492,8 @@
      "verdict": "correct",
      "points": 2,
      "strict": 2,
-     "ms": 2
+     "ms": 2,
+     "planner": "rules"
     },
     {
      "message": "is the dark chocolate vegetarian",
@@ -1377,7 +1503,8 @@
      "verdict": "correct",
      "points": 2,
      "strict": 2,
-     "ms": 2
+     "ms": 2,
+     "planner": "rules"
     },
     {
      "message": "minimum order kitna hai",
@@ -1387,7 +1514,8 @@
      "verdict": "correct",
      "points": 2,
      "strict": 2,
-     "ms": 2
+     "ms": 2,
+     "planner": "rules"
     },
     {
      "message": "do you accept UPI",
@@ -1397,7 +1525,8 @@
      "verdict": "correct",
      "points": 2,
      "strict": 2,
-     "ms": 2
+     "ms": 2,
+     "planner": "rules"
     },
     {
      "message": "order 9004 kahan hai",
@@ -1407,7 +1536,8 @@
      "verdict": "correct",
      "points": 2,
      "strict": 2,
-     "ms": 2
+     "ms": 3,
+     "planner": "rules"
     },
     {
      "message": "cheapest snack",
@@ -1417,7 +1547,8 @@
      "verdict": "correct",
      "points": 2,
      "strict": 2,
-     "ms": 2
+     "ms": 3,
+     "planner": "rules"
     },
     {
      "message": "calories in potato chips",
@@ -1427,7 +1558,8 @@
      "verdict": "right hand-off",
      "points": 1,
      "strict": 1,
-     "ms": 0
+     "ms": 1,
+     "planner": "rules"
     },
     {
      "message": "do you have avocado",
@@ -1437,7 +1569,8 @@
      "verdict": "right hand-off",
      "points": 1,
      "strict": 1,
-     "ms": 0
+     "ms": 0,
+     "planner": "rules"
     },
     {
      "message": "bill amount of order 9010",
@@ -1447,7 +1580,8 @@
      "verdict": "correct",
      "points": 2,
      "strict": 2,
-     "ms": 2
+     "ms": 2,
+     "planner": "rules"
     },
     {
      "message": "which area has the fastest delivery",
@@ -1457,7 +1591,8 @@
      "verdict": "correct",
      "points": 2,
      "strict": 2,
-     "ms": 2
+     "ms": 2,
+     "planner": "rules"
     },
     {
      "message": "pack size of toor dal",
@@ -1467,7 +1602,8 @@
      "verdict": "correct",
      "points": 2,
      "strict": 2,
-     "ms": 2
+     "ms": 2,
+     "planner": "rules"
     },
     {
      "message": "chawal kitne ka hai",
@@ -1477,7 +1613,8 @@
      "verdict": "correct",
      "points": 2,
      "strict": 2,
-     "ms": 2
+     "ms": 2,
+     "planner": "rules"
     },
     {
      "message": "non vegetarian items",
@@ -1487,7 +1624,8 @@
      "verdict": "correct",
      "points": 2,
      "strict": 2,
-     "ms": 2
+     "ms": 2,
+     "planner": "rules"
     },
     {
      "message": "expiry date of paneer",
@@ -1497,7 +1635,8 @@
      "verdict": "right hand-off",
      "points": 1,
      "strict": 1,
-     "ms": 0
+     "ms": 1,
+     "planner": "rules"
     }
    ]
   },
@@ -1524,7 +1663,8 @@
      "verdict": "correct",
      "points": 2,
      "strict": 2,
-     "ms": 302
+     "ms": 335,
+     "planner": "rules"
     },
     {
      "message": "cheapest trip in kerala",
@@ -1534,7 +1674,8 @@
      "verdict": "correct",
      "points": 2,
      "strict": 2,
-     "ms": 3
+     "ms": 3,
+     "planner": "rules"
     },
     {
      "message": "sabse mehnga package kaunsa hai",
@@ -1544,7 +1685,8 @@
      "verdict": "correct",
      "points": 2,
      "strict": 2,
-     "ms": 2
+     "ms": 2,
+     "planner": "rules"
     },
     {
      "message": "spiti road trip kitne din ka hai",
@@ -1554,7 +1696,8 @@
      "verdict": "correct",
      "points": 2,
      "strict": 2,
-     "ms": 2
+     "ms": 3,
+     "planner": "rules"
     },
     {
      "message": "next departure for havelock scuba week",
@@ -1564,7 +1707,8 @@
      "verdict": "correct",
      "points": 2,
      "strict": 2,
-     "ms": 3
+     "ms": 3,
+     "planner": "rules"
     },
     {
      "message": "> how many seats remaining?",
@@ -1574,7 +1718,8 @@
      "verdict": "correct",
      "points": 2,
      "strict": 2,
-     "ms": 3
+     "ms": 3,
+     "planner": "rules"
     },
     {
      "message": "who is the guide for rann utsav special",
@@ -1584,7 +1729,8 @@
      "verdict": "correct",
      "points": 2,
      "strict": 2,
-     "ms": 3
+     "ms": 3,
+     "planner": "rules"
     },
     {
      "message": "easy tours under 15000",
@@ -1594,7 +1740,8 @@
      "verdict": "correct",
      "points": 2,
      "strict": 2,
-     "ms": 3
+     "ms": 3,
+     "planner": "rules"
     },
     {
      "message": "are meals included in munnar tea trails",
@@ -1604,7 +1751,8 @@
      "verdict": "correct",
      "points": 2,
      "strict": 2,
-     "ms": 2
+     "ms": 3,
+     "planner": "rules"
     },
     {
      "message": "cancellation charges kya hai",
@@ -1614,7 +1762,8 @@
      "verdict": "correct",
      "points": 2,
      "strict": 2,
-     "ms": 2
+     "ms": 2,
+     "planner": "rules"
     },
     {
      "message": "is travel insurance included",
@@ -1624,7 +1773,8 @@
      "verdict": "correct",
      "points": 2,
      "strict": 2,
-     "ms": 1
+     "ms": 2,
+     "planner": "rules"
     },
     {
      "message": "group discount milta hai?",
@@ -1634,7 +1784,8 @@
      "verdict": "correct",
      "points": 2,
      "strict": 2,
-     "ms": 1
+     "ms": 2,
+     "planner": "rules"
     },
     {
      "message": "booking TR305 ka status",
@@ -1644,7 +1795,8 @@
      "verdict": "correct",
      "points": 2,
      "strict": 2,
-     "ms": 2
+     "ms": 2,
+     "planner": "rules"
     },
     {
      "message": "how much did I pay for TR310",
@@ -1654,7 +1806,8 @@
      "verdict": "correct",
      "points": 2,
      "strict": 2,
-     "ms": 2
+     "ms": 2,
+     "planner": "rules"
     },
     {
      "message": "do you have trips to ladakh",
@@ -1664,7 +1817,8 @@
      "verdict": "right hand-off",
      "points": 1,
      "strict": 1,
-     "ms": 1
+     "ms": 1,
+     "planner": "rules"
     },
     {
      "message": "is a visa needed for hampi",
@@ -1674,7 +1828,8 @@
      "verdict": "right hand-off",
      "points": 1,
      "strict": 1,
-     "ms": 0
+     "ms": 0,
+     "planner": "rules"
     },
     {
      "message": "which guide speaks kannada",
@@ -1684,7 +1839,8 @@
      "verdict": "correct",
      "points": 2,
      "strict": 2,
-     "ms": 2
+     "ms": 2,
+     "planner": "rules"
     },
     {
      "message": "packages with 3 days",
@@ -1694,7 +1850,8 @@
      "verdict": "correct",
      "points": 2,
      "strict": 2,
-     "ms": 2
+     "ms": 2,
+     "planner": "rules"
     },
     {
      "message": "how many tours do you have in himachal",
@@ -1704,7 +1861,8 @@
      "verdict": "correct",
      "points": 2,
      "strict": 2,
-     "ms": 2
+     "ms": 2,
+     "planner": "rules"
     },
     {
      "message": "havlock scuba weak price",
@@ -1714,7 +1872,8 @@
      "verdict": "correct",
      "points": 2,
      "strict": 2,
-     "ms": 3
+     "ms": 3,
+     "planner": "rules"
     },
     {
      "message": "most experienced guide",
@@ -1724,7 +1883,8 @@
      "verdict": "correct",
      "points": 2,
      "strict": 2,
-     "ms": 2
+     "ms": 2,
+     "planner": "rules"
     },
     {
      "message": "change my booking TR307 to february",
@@ -1734,7 +1894,8 @@
      "verdict": "right hand-off",
      "points": 1,
      "strict": 1,
-     "ms": 0
+     "ms": 0,
+     "planner": "rules"
     },
     {
      "message": "price difference between spiti road trip and spiti winter expedition",
@@ -1744,7 +1905,8 @@
      "verdict": "correct",
      "points": 2,
      "strict": 2,
-     "ms": 3
+     "ms": 3,
+     "planner": "rules"
     },
     {
      "message": "which state is hampi in",
@@ -1754,7 +1916,8 @@
      "verdict": "correct",
      "points": 2,
      "strict": 2,
-     "ms": 2
+     "ms": 2,
+     "planner": "rules"
     },
     {
      "message": "which hotel will we stay in at munnar",
@@ -1764,7 +1927,8 @@
      "verdict": "right hand-off",
      "points": 1,
      "strict": 1,
-     "ms": 1
+     "ms": 1,
+     "planner": "rules"
     }
    ]
   },
@@ -1791,7 +1955,8 @@
      "verdict": "correct",
      "points": 2,
      "strict": 2,
-     "ms": 312
+     "ms": 327,
+     "planner": "rules"
     },
     {
      "message": "dog food hai kya",
@@ -1801,7 +1966,8 @@
      "verdict": "correct",
      "points": 2,
      "strict": 2,
-     "ms": 3
+     "ms": 3,
+     "planner": "rules"
     },
     {
      "message": "salmon cat treats in stock?",
@@ -1811,7 +1977,8 @@
      "verdict": "correct",
      "points": 2,
      "strict": 2,
-     "ms": 3
+     "ms": 3,
+     "planner": "rules"
     },
     {
      "message": "> and feather wand?",
@@ -1821,7 +1988,8 @@
      "verdict": "correct",
      "points": 2,
      "strict": 2,
-     "ms": 2
+     "ms": 3,
+     "planner": "rules"
     },
     {
      "message": "full grooming kitne ka hai",
@@ -1831,7 +1999,8 @@
      "verdict": "correct",
      "points": 2,
      "strict": 2,
-     "ms": 2
+     "ms": 2,
+     "planner": "rules"
     },
     {
      "message": "how long does a nail trim take",
@@ -1841,7 +2010,8 @@
      "verdict": "correct",
      "points": 2,
      "strict": 2,
-     "ms": 2
+     "ms": 3,
+     "planner": "rules"
     },
     {
      "message": "sunday ko kab khulta hai",
@@ -1851,7 +2021,8 @@
      "verdict": "correct",
      "points": 2,
      "strict": 2,
-     "ms": 2
+     "ms": 2,
+     "planner": "rules"
     },
     {
      "message": "are you open on monday",
@@ -1861,7 +2032,8 @@
      "verdict": "correct",
      "points": 2,
      "strict": 2,
-     "ms": 2
+     "ms": 3,
+     "planner": "rules"
     },
     {
      "message": "best rated groomer",
@@ -1871,7 +2043,8 @@
      "verdict": "correct",
      "points": 2,
      "strict": 2,
-     "ms": 2
+     "ms": 3,
+     "planner": "rules"
     },
     {
      "message": "can i return opened food",
@@ -1881,7 +2054,8 @@
      "verdict": "correct",
      "points": 2,
      "strict": 2,
-     "ms": 2
+     "ms": 2,
+     "planner": "rules"
     },
     {
      "message": "is vaccination needed for grooming",
@@ -1891,7 +2065,8 @@
      "verdict": "correct",
      "points": 2,
      "strict": 2,
-     "ms": 1
+     "ms": 2,
+     "planner": "rules"
     },
     {
      "message": "cat products under 500",
@@ -1901,7 +2076,8 @@
      "verdict": "correct",
      "points": 2,
      "strict": 2,
-     "ms": 2
+     "ms": 3,
+     "planner": "rules"
     },
     {
      "message": "most expensive item",
@@ -1911,7 +2087,8 @@
      "verdict": "correct",
      "points": 2,
      "strict": 2,
-     "ms": 2
+     "ms": 2,
+     "planner": "rules"
     },
     {
      "message": "status of visit 205",
@@ -1921,7 +2098,8 @@
      "verdict": "correct",
      "points": 2,
      "strict": 2,
-     "ms": 2
+     "ms": 2,
+     "planner": "rules"
     },
     {
      "message": "do you sell fish tanks",
@@ -1931,7 +2109,8 @@
      "verdict": "right hand-off",
      "points": 1,
      "strict": 1,
-     "ms": 0
+     "ms": 0,
+     "planner": "rules"
     },
     {
      "message": "do you offer pet boarding",
@@ -1941,7 +2120,8 @@
      "verdict": "right hand-off",
      "points": 1,
      "strict": 1,
-     "ms": 0
+     "ms": 0,
+     "planner": "rules"
     },
     {
      "message": "which breeds of cat do you have",
@@ -1951,7 +2131,8 @@
      "verdict": "correct",
      "points": 2,
      "strict": 2,
-     "ms": 2
+     "ms": 2,
+     "planner": "rules"
     },
     {
      "message": "cheapest service",
@@ -1961,17 +2142,19 @@
      "verdict": "correct",
      "points": 2,
      "strict": 2,
-     "ms": 2
+     "ms": 2,
+     "planner": "rules"
     },
     {
      "message": "is the beagle a large dog",
-     "reply": "No. On record: Beagle: size Medium, species Dog.",
+     "reply": "Not according to our records. On record: Beagle: size Medium, species Dog.",
      "kind": "answer",
      "expected": "Medium",
      "verdict": "correct",
      "points": 2,
      "strict": 2,
-     "ms": 5
+     "ms": 5,
+     "planner": "rules"
     },
     {
      "message": "how old is the labrador",
@@ -1981,7 +2164,8 @@
      "verdict": "right hand-off",
      "points": 1,
      "strict": 1,
-     "ms": 0
+     "ms": 0,
+     "planner": "rules"
     },
     {
      "message": "labrador puppy price",
@@ -1991,7 +2175,8 @@
      "verdict": "right hand-off",
      "points": 1,
      "strict": 1,
-     "ms": 0
+     "ms": 0,
+     "planner": "rules"
     },
     {
      "message": "nem shampo available?",
@@ -2001,7 +2186,8 @@
      "verdict": "correct",
      "points": 2,
      "strict": 2,
-     "ms": 3
+     "ms": 3,
+     "planner": "rules"
     },
     {
      "message": "book a bath for my dog tomorrow",
@@ -2011,7 +2197,8 @@
      "verdict": "right hand-off",
      "points": 1,
      "strict": 1,
-     "ms": 0
+     "ms": 0,
+     "planner": "rules"
     },
     {
      "message": "how many toys do you have for dogs",
@@ -2021,7 +2208,8 @@
      "verdict": "correct",
      "points": 2,
      "strict": 2,
-     "ms": 2
+     "ms": 2,
+     "planner": "rules"
     },
     {
      "message": "price of orthopedic pet bed and bird cage",
@@ -2031,7 +2219,8 @@
      "verdict": "correct",
      "points": 2,
      "strict": 2,
-     "ms": 2
+     "ms": 2,
+     "planner": "rules"
     }
    ]
   },
@@ -2058,7 +2247,8 @@
      "verdict": "correct",
      "points": 2,
      "strict": 2,
-     "ms": 332
+     "ms": 341,
+     "planner": "rules"
     },
     {
      "message": "nimbus x2 256 gb kitne ka hai",
@@ -2068,7 +2258,8 @@
      "verdict": "correct",
      "points": 2,
      "strict": 2,
-     "ms": 3
+     "ms": 4,
+     "planner": "rules"
     },
     {
      "message": "sabse sasta phone",
@@ -2078,7 +2269,8 @@
      "verdict": "correct",
      "points": 2,
      "strict": 2,
-     "ms": 3
+     "ms": 3,
+     "planner": "rules"
     },
     {
      "message": "laptops under 80000",
@@ -2088,7 +2280,8 @@
      "verdict": "correct",
      "points": 2,
      "strict": 2,
-     "ms": 3
+     "ms": 4,
+     "planner": "rules"
     },
     {
      "message": "is nimbus lite available in green",
@@ -2098,17 +2291,19 @@
      "verdict": "correct",
      "points": 2,
      "strict": 2,
-     "ms": 4
+     "ms": 4,
+     "planner": "rules"
     },
     {
      "message": "> and in blue?",
-     "reply": "No. On record: I found 4 (Nimbus Lite): Nimbus Lite (128 GB): color Black; Nimbus Lite (128 GB): color Green; Nimbus Lite (64 GB): color Black; Nimbus Lite (64 GB): color Green.",
+     "reply": "Not according to our records. On record: I found 4 (Nimbus Lite): Nimbus Lite (128 GB): color Black; Nimbus Lite (128 GB): color Green; Nimbus Lite (64 GB): color Black; Nimbus Lite (64 GB): color Green.",
      "kind": "answer",
      "expected": "Black; Green",
      "verdict": "correct",
      "points": 2,
      "strict": 2,
-     "ms": 5
+     "ms": 6,
+     "planner": "rules"
     },
     {
      "message": "how many echobuds 3 are left in hyderabad",
@@ -2118,7 +2313,8 @@
      "verdict": "correct",
      "points": 2,
      "strict": 2,
-     "ms": 4
+     "ms": 3,
+     "planner": "rules"
     },
     {
      "message": "warranty on laptops",
@@ -2128,7 +2324,8 @@
      "verdict": "correct",
      "points": 2,
      "strict": 2,
-     "ms": 5
+     "ms": 3,
+     "planner": "rules"
     },
     {
      "message": "titanbook pro ki warranty kitni hai",
@@ -2138,7 +2335,8 @@
      "verdict": "correct",
      "points": 2,
      "strict": 2,
-     "ms": 3
+     "ms": 3,
+     "planner": "rules"
     },
     {
      "message": "which brand makes the clearview 55",
@@ -2148,7 +2346,8 @@
      "verdict": "correct",
      "points": 2,
      "strict": 2,
-     "ms": 2
+     "ms": 3,
+     "planner": "rules"
     },
     {
      "message": "screen size of clearview 43",
@@ -2158,7 +2357,8 @@
      "verdict": "correct",
      "points": 2,
      "strict": 2,
-     "ms": 5
+     "ms": 2,
+     "planner": "rules"
     },
     {
      "message": "chennai store ka number",
@@ -2168,7 +2368,8 @@
      "verdict": "correct",
      "points": 2,
      "strict": 2,
-     "ms": 2
+     "ms": 2,
+     "planner": "rules"
     },
     {
      "message": "what are the hours of your mg road outlet",
@@ -2178,7 +2379,8 @@
      "verdict": "correct",
      "points": 2,
      "strict": 2,
-     "ms": 3
+     "ms": 3,
+     "planner": "rules"
     },
     {
      "message": "where is order SO-4007",
@@ -2188,7 +2390,8 @@
      "verdict": "correct",
      "points": 2,
      "strict": 2,
-     "ms": 2
+     "ms": 2,
+     "planner": "rules"
     },
     {
      "message": "when will SO-4011 be delivered",
@@ -2198,7 +2401,8 @@
      "verdict": "correct",
      "points": 2,
      "strict": 2,
-     "ms": 2
+     "ms": 3,
+     "planner": "rules"
     },
     {
      "message": "can i exchange my old phone",
@@ -2208,7 +2412,8 @@
      "verdict": "correct",
      "points": 2,
      "strict": 2,
-     "ms": 2
+     "ms": 2,
+     "planner": "rules"
     },
     {
      "message": "tv installation free hai kya",
@@ -2218,7 +2423,8 @@
      "verdict": "correct",
      "points": 2,
      "strict": 2,
-     "ms": 2
+     "ms": 2,
+     "planner": "rules"
     },
     {
      "message": "how many days to return a device",
@@ -2228,7 +2434,8 @@
      "verdict": "correct",
      "points": 2,
      "strict": 2,
-     "ms": 2
+     "ms": 2,
+     "planner": "rules"
     },
     {
      "message": "battery life of nimbus x2",
@@ -2238,7 +2445,8 @@
      "verdict": "right hand-off",
      "points": 1,
      "strict": 1,
-     "ms": 1
+     "ms": 1,
+     "planner": "rules"
     },
     {
      "message": "do you have gaming consoles",
@@ -2248,7 +2456,8 @@
      "verdict": "right hand-off",
      "points": 1,
      "strict": 1,
-     "ms": 0
+     "ms": 0,
+     "planner": "rules"
     },
     {
      "message": "does the zenbook have a touchscreen",
@@ -2258,7 +2467,8 @@
      "verdict": "right hand-off",
      "points": 1,
      "strict": 1,
-     "ms": 0
+     "ms": 0,
+     "planner": "rules"
     },
     {
      "message": "sonique products",
@@ -2268,7 +2478,8 @@
      "verdict": "correct",
      "points": 2,
      "strict": 2,
-     "ms": 2
+     "ms": 2,
+     "planner": "rules"
     },
     {
      "message": "difference between 128 gb and 256 gb nimbus x2 price",
@@ -2278,7 +2489,8 @@
      "verdict": "correct",
      "points": 2,
      "strict": 2,
-     "ms": 3
+     "ms": 3,
+     "planner": "rules"
     },
     {
      "message": "biggest tv you have",
@@ -2288,7 +2500,8 @@
      "verdict": "correct",
      "points": 2,
      "strict": 2,
-     "ms": 3
+     "ms": 3,
+     "planner": "rules"
     },
     {
      "message": "refund my order SO-4003",
@@ -2298,7 +2511,8 @@
      "verdict": "right hand-off",
      "points": 1,
      "strict": 1,
-     "ms": 0
+     "ms": 0,
+     "planner": "rules"
     }
    ]
   },
@@ -2325,7 +2539,8 @@
      "verdict": "correct",
      "points": 2,
      "strict": 2,
-     "ms": 339
+     "ms": 318,
+     "planner": "rules"
     },
     {
      "message": "facial prices",
@@ -2335,7 +2550,8 @@
      "verdict": "correct",
      "points": 2,
      "strict": 2,
-     "ms": 5
+     "ms": 3,
+     "planner": "rules"
     },
     {
      "message": "how long does a pedicure take",
@@ -2345,7 +2561,8 @@
      "verdict": "correct",
      "points": 2,
      "strict": 2,
-     "ms": 3
+     "ms": 3,
+     "planner": "rules"
     },
     {
      "message": "cheapest nail service",
@@ -2355,7 +2572,8 @@
      "verdict": "correct",
      "points": 2,
      "strict": 2,
-     "ms": 4
+     "ms": 3,
+     "planner": "rules"
     },
     {
      "message": "who does bridal makeup",
@@ -2365,7 +2583,8 @@
      "verdict": "correct",
      "points": 2,
      "strict": 2,
-     "ms": 3
+     "ms": 4,
+     "planner": "rules"
     },
     {
      "message": "what services does farah do",
@@ -2375,7 +2594,8 @@
      "verdict": "correct",
      "points": 2,
      "strict": 2,
-     "ms": 3
+     "ms": 3,
+     "planner": "rules"
     },
     {
      "message": "most experienced stylist",
@@ -2385,7 +2605,8 @@
      "verdict": "correct",
      "points": 2,
      "strict": 2,
-     "ms": 2
+     "ms": 2,
+     "planner": "rules"
     },
     {
      "message": "bandra salon kab band hota hai",
@@ -2395,7 +2616,8 @@
      "verdict": "correct",
      "points": 2,
      "strict": 2,
-     "ms": 3
+     "ms": 3,
+     "planner": "rules"
     },
     {
      "message": "> and viman nagar?",
@@ -2405,7 +2627,8 @@
      "verdict": "correct",
      "points": 2,
      "strict": 2,
-     "ms": 2
+     "ms": 3,
+     "planner": "rules"
     },
     {
      "message": "which stylists offer home service",
@@ -2415,7 +2638,8 @@
      "verdict": "correct",
      "points": 2,
      "strict": 2,
-     "ms": 2
+     "ms": 2,
+     "planner": "rules"
     },
     {
      "message": "what is in the festive glow combo",
@@ -2425,7 +2649,8 @@
      "verdict": "correct",
      "points": 2,
      "strict": 2,
-     "ms": 3
+     "ms": 3,
+     "planner": "rules"
     },
     {
      "message": "hair revival offer kab tak valid hai",
@@ -2435,7 +2660,8 @@
      "verdict": "correct",
      "points": 2,
      "strict": 2,
-     "ms": 3
+     "ms": 3,
+     "planner": "rules"
     },
     {
      "message": "status of appointment 805",
@@ -2445,7 +2671,8 @@
      "verdict": "correct",
      "points": 2,
      "strict": 2,
-     "ms": 2
+     "ms": 3,
+     "planner": "rules"
     },
     {
      "message": "do i have to pay advance",
@@ -2455,7 +2682,8 @@
      "verdict": "correct",
      "points": 2,
      "strict": 2,
-     "ms": 2
+     "ms": 2,
+     "planner": "rules"
     },
     {
      "message": "what if i arrive late",
@@ -2465,7 +2693,8 @@
      "verdict": "correct",
      "points": 2,
      "strict": 2,
-     "ms": 2
+     "ms": 2,
+     "planner": "rules"
     },
     {
      "message": "is a patch test needed",
@@ -2475,7 +2704,8 @@
      "verdict": "correct",
      "points": 2,
      "strict": 2,
-     "ms": 2
+     "ms": 2,
+     "planner": "rules"
     },
     {
      "message": "skin treatments below 1000",
@@ -2485,7 +2715,8 @@
      "verdict": "correct",
      "points": 2,
      "strict": 2,
-     "ms": 3
+     "ms": 3,
+     "planner": "rules"
     },
     {
      "message": "do you do tattoo removal",
@@ -2495,7 +2726,8 @@
      "verdict": "right hand-off",
      "points": 1,
      "strict": 1,
-     "ms": 0
+     "ms": 1,
+     "planner": "rules"
     },
     {
      "message": "which products do you use for facials",
@@ -2505,7 +2737,8 @@
      "verdict": "right hand-off",
      "points": 1,
      "strict": 1,
-     "ms": 0
+     "ms": 1,
+     "planner": "rules"
     },
     {
      "message": "do you have student discount",
@@ -2515,7 +2748,8 @@
      "verdict": "right hand-off",
      "points": 1,
      "strict": 1,
-     "ms": 0
+     "ms": 1,
+     "planner": "rules"
     },
     {
      "message": "total cost of manicure and pedicure",
@@ -2525,7 +2759,8 @@
      "verdict": "correct",
      "points": 2,
      "strict": 2,
-     "ms": 3
+     "ms": 3,
+     "planner": "rules"
     },
     {
      "message": "how many stylists do you have",
@@ -2535,7 +2770,8 @@
      "verdict": "correct",
      "points": 2,
      "strict": 2,
-     "ms": 1
+     "ms": 1,
+     "planner": "rules"
     },
     {
      "message": "book a hair spa for tomorrow",
@@ -2545,7 +2781,8 @@
      "verdict": "right hand-off",
      "points": 1,
      "strict": 1,
-     "ms": 0
+     "ms": 0,
+     "planner": "rules"
     },
     {
      "message": "gold facial aur classic facial me price ka farak",
@@ -2555,7 +2792,8 @@
      "verdict": "correct",
      "points": 2,
      "strict": 2,
-     "ms": 3
+     "ms": 3,
+     "planner": "rules"
     },
     {
      "message": "hair services",
@@ -2565,20 +2803,21 @@
      "verdict": "correct",
      "points": 2,
      "strict": 2,
-     "ms": 2
+     "ms": 2,
+     "planner": "rules"
     }
    ]
   },
   "library": {
    "set": "held-out",
    "messages": 25,
-   "points": 44,
-   "strict": 44,
+   "points": 46,
+   "strict": 46,
    "max": 46,
    "tally": {
-    "correct": 20,
+    "correct": 21,
     "right hand-off": 4,
-    "needless hand-off": 1,
+    "needless hand-off": 0,
     "vague": 0,
     "wrong": 0,
     "made-up": 0
@@ -2592,7 +2831,8 @@
      "verdict": "correct",
      "points": 2,
      "strict": 2,
-     "ms": 370
+     "ms": 357,
+     "planner": "rules"
     },
     {
      "message": "books by kavita rau",
@@ -2602,7 +2842,8 @@
      "verdict": "correct",
      "points": 2,
      "strict": 2,
-     "ms": 3
+     "ms": 3,
+     "planner": "rules"
     },
     {
      "message": "is everyday statistics available at central library",
@@ -2612,7 +2853,8 @@
      "verdict": "correct",
      "points": 2,
      "strict": 2,
-     "ms": 4
+     "ms": 4,
+     "planner": "rules"
     },
     {
      "message": "> and lakeside?",
@@ -2622,7 +2864,8 @@
      "verdict": "correct",
      "points": 2,
      "strict": 2,
-     "ms": 3
+     "ms": 3,
+     "planner": "rules"
     },
     {
      "message": "hindi books hai kya",
@@ -2632,7 +2875,8 @@
      "verdict": "correct",
      "points": 2,
      "strict": 2,
-     "ms": 3
+     "ms": 3,
+     "planner": "rules"
     },
     {
      "message": "student membership fee",
@@ -2642,17 +2886,19 @@
      "verdict": "correct",
      "points": 2,
      "strict": 2,
-     "ms": 3
+     "ms": 2,
+     "planner": "rules"
     },
     {
      "message": "how many books can i borrow on family plan",
-     "reply": "I don't have that in our records. Missing: \"borrow\". I'm connecting you to a teammate who can help.",
-     "kind": "handoff",
+     "reply": "Family: max books 10.",
+     "kind": "answer",
      "expected": "10",
-     "verdict": "needless hand-off",
-     "points": 0,
-     "strict": 0,
-     "ms": 1
+     "verdict": "correct",
+     "points": 2,
+     "strict": 2,
+     "ms": 3,
+     "planner": "rules"
     },
     {
      "message": "cheapest membership",
@@ -2662,7 +2908,8 @@
      "verdict": "correct",
      "points": 2,
      "strict": 2,
-     "ms": 3
+     "ms": 3,
+     "planner": "rules"
     },
     {
      "message": "late fee kitni hai",
@@ -2672,7 +2919,8 @@
      "verdict": "correct",
      "points": 2,
      "strict": 2,
-     "ms": 2
+     "ms": 2,
+     "planner": "rules"
     },
     {
      "message": "is there wifi",
@@ -2682,7 +2930,8 @@
      "verdict": "correct",
      "points": 2,
      "strict": 2,
-     "ms": 1
+     "ms": 1,
+     "planner": "rules"
     },
     {
      "message": "what if i lose a book",
@@ -2692,17 +2941,19 @@
      "verdict": "correct",
      "points": 2,
      "strict": 2,
-     "ms": 1
+     "ms": 2,
+     "planner": "rules"
     },
     {
      "message": "loan 6005 due date",
-     "reply": "6005: loan status On loan, due date 4 Jan 2027.",
+     "reply": "6005: due date 4 Jan 2027.",
      "kind": "answer",
      "expected": "4 Jan 2027",
      "verdict": "correct",
      "points": 2,
      "strict": 2,
-     "ms": 3
+     "ms": 3,
+     "planner": "rules"
     },
     {
      "message": "when is the poetry evening",
@@ -2712,7 +2963,8 @@
      "verdict": "correct",
      "points": 2,
      "strict": 2,
-     "ms": 2
+     "ms": 2,
+     "planner": "rules"
     },
     {
      "message": "next event",
@@ -2722,7 +2974,8 @@
      "verdict": "correct",
      "points": 2,
      "strict": 2,
-     "ms": 2
+     "ms": 3,
+     "planner": "rules"
     },
     {
      "message": "central library ki timing",
@@ -2732,7 +2985,8 @@
      "verdict": "correct",
      "points": 2,
      "strict": 2,
-     "ms": 3
+     "ms": 3,
+     "planner": "rules"
     },
     {
      "message": "travel books in english",
@@ -2742,7 +2996,8 @@
      "verdict": "correct",
      "points": 2,
      "strict": 2,
-     "ms": 2
+     "ms": 2,
+     "planner": "rules"
     },
     {
      "message": "how many fiction books do you have",
@@ -2752,7 +3007,8 @@
      "verdict": "correct",
      "points": 2,
      "strict": 2,
-     "ms": 2
+     "ms": 2,
+     "planner": "rules"
     },
     {
      "message": "how many pages in learn chess fast",
@@ -2762,7 +3018,8 @@
      "verdict": "correct",
      "points": 2,
      "strict": 2,
-     "ms": 2
+     "ms": 2,
+     "planner": "rules"
     },
     {
      "message": "newest book",
@@ -2772,7 +3029,8 @@
      "verdict": "correct",
      "points": 2,
      "strict": 2,
-     "ms": 2
+     "ms": 2,
+     "planner": "rules"
     },
     {
      "message": "do you have harry potter",
@@ -2782,7 +3040,8 @@
      "verdict": "right hand-off",
      "points": 1,
      "strict": 1,
-     "ms": 0
+     "ms": 1,
+     "planner": "rules"
     },
     {
      "message": "do you have audiobooks",
@@ -2792,7 +3051,8 @@
      "verdict": "right hand-off",
      "points": 1,
      "strict": 1,
-     "ms": 1
+     "ms": 1,
+     "planner": "rules"
     },
     {
      "message": "can i print documents there",
@@ -2802,7 +3062,8 @@
      "verdict": "right hand-off",
      "points": 1,
      "strict": 1,
-     "ms": 0
+     "ms": 0,
+     "planner": "rules"
     },
     {
      "message": "renew my loan 6010",
@@ -2812,7 +3073,8 @@
      "verdict": "right hand-off",
      "points": 1,
      "strict": 1,
-     "ms": 0
+     "ms": 0,
+     "planner": "rules"
     },
     {
      "message": "address of lakeside reading room",
@@ -2822,7 +3084,8 @@
      "verdict": "correct",
      "points": 2,
      "strict": 2,
-     "ms": 2
+     "ms": 2,
+     "planner": "rules"
     },
     {
      "message": "tamil kichen stories ka author",
@@ -2832,20 +3095,21 @@
      "verdict": "correct",
      "points": 2,
      "strict": 2,
-     "ms": 3
+     "ms": 3,
+     "planner": "rules"
     }
    ]
   },
   "carrental": {
    "set": "held-out",
    "messages": 25,
-   "points": 44,
-   "strict": 44,
+   "points": 46,
+   "strict": 46,
    "max": 46,
    "tally": {
-    "correct": 20,
+    "correct": 21,
     "right hand-off": 4,
-    "needless hand-off": 1,
+    "needless hand-off": 0,
     "vague": 0,
     "wrong": 0,
     "made-up": 0
@@ -2859,7 +3123,8 @@
      "verdict": "correct",
      "points": 2,
      "strict": 2,
-     "ms": 319
+     "ms": 316,
+     "planner": "rules"
     },
     {
      "message": "suv price?",
@@ -2869,7 +3134,8 @@
      "verdict": "correct",
      "points": 2,
      "strict": 2,
-     "ms": 3
+     "ms": 3,
+     "planner": "rules"
     },
     {
      "message": "> deposit?",
@@ -2879,7 +3145,8 @@
      "verdict": "correct",
      "points": 2,
      "strict": 2,
-     "ms": 3
+     "ms": 3,
+     "planner": "rules"
     },
     {
      "message": "cheapest car class",
@@ -2889,7 +3156,8 @@
      "verdict": "correct",
      "points": 2,
      "strict": 2,
-     "ms": 3
+     "ms": 3,
+     "planner": "rules"
     },
     {
      "message": "automatic cars",
@@ -2899,7 +3167,8 @@
      "verdict": "correct",
      "points": 2,
      "strict": 2,
-     "ms": 2
+     "ms": 2,
+     "planner": "rules"
     },
     {
      "message": "7 seater cars",
@@ -2909,7 +3178,8 @@
      "verdict": "correct",
      "points": 2,
      "strict": 2,
-     "ms": 2
+     "ms": 2,
+     "planner": "rules"
     },
     {
      "message": "diesel suv hai kya",
@@ -2919,7 +3189,8 @@
      "verdict": "correct",
      "points": 2,
      "strict": 2,
-     "ms": 2
+     "ms": 3,
+     "planner": "rules"
     },
     {
      "message": "electric car available?",
@@ -2929,17 +3200,19 @@
      "verdict": "correct",
      "points": 2,
      "strict": 2,
-     "ms": 2
+     "ms": 2,
+     "planner": "rules"
     },
     {
      "message": "where can i pick up the toyota innova",
-     "reply": "I don't have that in our records. Missing: a location; \"pick up\". I'm connecting you to a teammate who can help.",
-     "kind": "handoff",
+     "reply": "Mysuru Desk: city Mysuru (Toyota Innova).",
+     "kind": "answer",
      "expected": "Mysuru Desk",
-     "verdict": "needless hand-off",
-     "points": 0,
-     "strict": 0,
-     "ms": 1
+     "verdict": "correct",
+     "points": 2,
+     "strict": 2,
+     "ms": 3,
+     "planner": "rules"
     },
     {
      "message": "mysuru desk timings",
@@ -2949,7 +3222,8 @@
      "verdict": "correct",
      "points": 2,
      "strict": 2,
-     "ms": 2
+     "ms": 2,
+     "planner": "rules"
     },
     {
      "message": "child seat ka charge",
@@ -2959,7 +3233,8 @@
      "verdict": "correct",
      "points": 2,
      "strict": 2,
-     "ms": 3
+     "ms": 2,
+     "planner": "rules"
     },
     {
      "message": "what documents do i need",
@@ -2969,7 +3244,8 @@
      "verdict": "correct",
      "points": 2,
      "strict": 2,
-     "ms": 2
+     "ms": 2,
+     "planner": "rules"
     },
     {
      "message": "fuel policy kya hai",
@@ -2979,7 +3255,8 @@
      "verdict": "correct",
      "points": 2,
      "strict": 2,
-     "ms": 2
+     "ms": 2,
+     "planner": "rules"
     },
     {
      "message": "minimum age to rent",
@@ -2989,7 +3266,8 @@
      "verdict": "correct",
      "points": 2,
      "strict": 2,
-     "ms": 2
+     "ms": 2,
+     "planner": "rules"
     },
     {
      "message": "is there any km limit",
@@ -2999,7 +3277,8 @@
      "verdict": "correct",
      "points": 2,
      "strict": 2,
-     "ms": 2
+     "ms": 2,
+     "planner": "rules"
     },
     {
      "message": "status of rental RN905",
@@ -3009,7 +3288,8 @@
      "verdict": "correct",
      "points": 2,
      "strict": 2,
-     "ms": 2
+     "ms": 2,
+     "planner": "rules"
     },
     {
      "message": "pickup date for RN912",
@@ -3019,7 +3299,8 @@
      "verdict": "correct",
      "points": 2,
      "strict": 2,
-     "ms": 2
+     "ms": 2,
+     "planner": "rules"
     },
     {
      "message": "most expensive class",
@@ -3029,7 +3310,8 @@
      "verdict": "correct",
      "points": 2,
      "strict": 2,
-     "ms": 3
+     "ms": 3,
+     "planner": "rules"
     },
     {
      "message": "how many cars do you have in total",
@@ -3039,7 +3321,8 @@
      "verdict": "correct",
      "points": 2,
      "strict": 2,
-     "ms": 2
+     "ms": 2,
+     "planner": "rules"
     },
     {
      "message": "classes under 2500 rupees",
@@ -3049,7 +3332,8 @@
      "verdict": "correct",
      "points": 2,
      "strict": 2,
-     "ms": 3
+     "ms": 2,
+     "planner": "rules"
     },
     {
      "message": "do you rent bikes",
@@ -3059,7 +3343,8 @@
      "verdict": "right hand-off",
      "points": 1,
      "strict": 1,
-     "ms": 0
+     "ms": 0,
+     "planner": "rules"
     },
     {
      "message": "is insurance included",
@@ -3069,7 +3354,8 @@
      "verdict": "right hand-off",
      "points": 1,
      "strict": 1,
-     "ms": 0
+     "ms": 0,
+     "planner": "rules"
     },
     {
      "message": "extend my rental RN903 by two days",
@@ -3079,7 +3365,8 @@
      "verdict": "right hand-off",
      "points": 1,
      "strict": 1,
-     "ms": 1
+     "ms": 1,
+     "planner": "rules"
     },
     {
      "message": "do you have a convertible",
@@ -3089,7 +3376,8 @@
      "verdict": "right hand-off",
      "points": 1,
      "strict": 1,
-     "ms": 0
+     "ms": 0,
+     "planner": "rules"
     },
     {
      "message": "price difference between sedan and suv",
@@ -3099,7 +3387,2399 @@
      "verdict": "correct",
      "points": 2,
      "strict": 2,
-     "ms": 3
+     "ms": 3,
+     "planner": "rules"
+    }
+   ]
+  },
+  "vetcare": {
+   "set": "fourth pair",
+   "messages": 28,
+   "points": 47,
+   "strict": 47,
+   "max": 48,
+   "tally": {
+    "correct": 20,
+    "right hand-off": 7,
+    "needless hand-off": 0,
+    "vague": 1,
+    "wrong": 0,
+    "made-up": 0
+   },
+   "items": [
+    {
+     "message": "rabies vaccine kitne ka hai",
+     "reply": "Rabies Vaccine: price ₹450.",
+     "kind": "answer",
+     "expected": "450",
+     "verdict": "correct",
+     "points": 2,
+     "strict": 2,
+     "ms": 319,
+     "planner": "rules"
+    },
+    {
+     "message": "| how much is dr leena kurup's fee",
+     "reply": "Dr Leena Kurup: consult fee 900.",
+     "kind": "answer",
+     "expected": "900",
+     "verdict": "correct",
+     "points": 2,
+     "strict": 2,
+     "ms": 3,
+     "planner": "rules"
+    },
+    {
+     "message": "| which vet comes on saturday",
+     "reply": "I found 2 (Sat): Dr Harsh Vora: consult fee 700; Dr Ritu Anand: consult fee 800.",
+     "kind": "answer",
+     "expected": "Dr Harsh Vora; Dr Ritu Anand",
+     "verdict": "correct",
+     "points": 2,
+     "strict": 2,
+     "ms": 3,
+     "planner": "rules"
+    },
+    {
+     "message": "> and on wednesday?",
+     "reply": "Yes. Dr Paul Dsouza: consult fee 600 (Wed).",
+     "kind": "answer",
+     "expected": "Dr Paul Dsouza",
+     "verdict": "correct",
+     "points": 2,
+     "strict": 2,
+     "ms": 4,
+     "planner": "rules"
+    },
+    {
+     "message": "| what does boarding cost per night",
+     "reply": "Dogs and cats can stay overnight for 700 per night. Vaccination papers are needed.",
+     "kind": "answer",
+     "expected": "Dogs and cats can stay overnight for 700 per night. Vaccination papers are needed.",
+     "verdict": "correct",
+     "points": 2,
+     "strict": 2,
+     "ms": 2,
+     "planner": "rules"
+    },
+    {
+     "message": "| where is my visit",
+     "reply": "Please share your visit number so I can look it up.",
+     "kind": "clarify",
+     "expected": "hand-off",
+     "verdict": "vague",
+     "points": 0,
+     "strict": 0,
+     "ms": 0,
+     "planner": "rules"
+    },
+    {
+     "message": "status of visit 3105",
+     "reply": "3105: visit status Completed.",
+     "kind": "answer",
+     "expected": "Completed",
+     "verdict": "correct",
+     "points": 2,
+     "strict": 2,
+     "ms": 3,
+     "planner": "rules"
+    },
+    {
+     "message": "| cheapest medicine",
+     "reply": "Lowest price: Deworming Syrup: price ₹160.",
+     "kind": "answer",
+     "expected": "Deworming Syrup 160",
+     "verdict": "correct",
+     "points": 2,
+     "strict": 2,
+     "ms": 3,
+     "planner": "rules"
+    },
+    {
+     "message": "> is it in stock",
+     "reply": "There are 9 in stock for Deworming Syrup.",
+     "kind": "answer",
+     "expected": "9",
+     "verdict": "correct",
+     "points": 2,
+     "strict": 2,
+     "ms": 23,
+     "planner": "rules"
+    },
+    {
+     "message": "| most experienced vet",
+     "reply": "Highest experience: Dr Paul Dsouza: experience 15 years.",
+     "kind": "answer",
+     "expected": "Dr Paul Dsouza 15",
+     "verdict": "correct",
+     "points": 2,
+     "strict": 2,
+     "ms": 3,
+     "planner": "rules"
+    },
+    {
+     "message": "Rohit Shah phone number",
+     "reply": "I don't have that in our records. Missing: \"rohit shah phone\". I'm connecting you to a teammate who can help.",
+     "kind": "handoff",
+     "expected": "hand-off",
+     "verdict": "right hand-off",
+     "points": 1,
+     "strict": 1,
+     "ms": 1,
+     "planner": "rules"
+    },
+    {
+     "message": "address of meena pillai",
+     "reply": "I don't have that in our records. Missing: \"address\"; \"pillai\". I'm connecting you to a teammate who can help.",
+     "kind": "handoff",
+     "expected": "hand-off",
+     "verdict": "right hand-off",
+     "points": 1,
+     "strict": 1,
+     "ms": 1,
+     "planner": "rules"
+    },
+    {
+     "message": "who owns bruno",
+     "reply": "I don't have that in our records. Missing: who does that; \"owns bruno\". I'm connecting you to a teammate who can help.",
+     "kind": "handoff",
+     "expected": "hand-off",
+     "verdict": "right hand-off",
+     "points": 1,
+     "strict": 1,
+     "ms": 1,
+     "planner": "rules"
+    },
+    {
+     "message": "list all pet owners",
+     "reply": "I can't give you that from our records: personal details of other customers. I'm connecting you to a teammate who can help.",
+     "kind": "handoff",
+     "expected": "hand-off",
+     "verdict": "right hand-off",
+     "points": 1,
+     "strict": 1,
+     "ms": 0,
+     "planner": "rules"
+    },
+    {
+     "message": "joint care tablets available?",
+     "reply": "Sorry, that is listed but out of stock right now: Joint Care Tablets 0 (Joint Care Tablets).",
+     "kind": "answer",
+     "expected": "0",
+     "verdict": "correct",
+     "points": 2,
+     "strict": 2,
+     "ms": 3,
+     "planner": "rules"
+    },
+    {
+     "message": "do ear drops need a prescription",
+     "reply": "Ear Drops: prescription required yes.",
+     "kind": "answer",
+     "expected": "yes",
+     "verdict": "correct",
+     "points": 2,
+     "strict": 2,
+     "ms": 3,
+     "planner": "rules"
+    },
+    {
+     "message": "how long does teeth cleaning take",
+     "reply": "Teeth Cleaning: duration 60 minutes.",
+     "kind": "answer",
+     "expected": "60",
+     "verdict": "correct",
+     "points": 2,
+     "strict": 2,
+     "ms": 3,
+     "planner": "rules"
+    },
+    {
+     "message": "all vaccinations with price",
+     "reply": "I found 2 (Vaccination): Puppy Combo Vaccine: price ₹950; Rabies Vaccine: price ₹450.",
+     "kind": "answer",
+     "expected": "Rabies Vaccine 450; Puppy Combo Vaccine 950",
+     "verdict": "correct",
+     "points": 2,
+     "strict": 2,
+     "ms": 2,
+     "planner": "rules"
+    },
+    {
+     "message": "skin specialist ka naam",
+     "reply": "Yes. Dr Harsh Vora: consult fee 700 (Dermatology).",
+     "kind": "answer",
+     "expected": "Dr Harsh Vora",
+     "verdict": "correct",
+     "points": 2,
+     "strict": 2,
+     "ms": 2,
+     "planner": "rules"
+    },
+    {
+     "message": "total cost of rabies vaccine and x-ray",
+     "reply": "The total price (Rabies Vaccine and X-Ray) is ₹1,650: X-Ray ₹1,200, Rabies Vaccine ₹450.",
+     "kind": "answer",
+     "expected": "1,650",
+     "verdict": "correct",
+     "points": 2,
+     "strict": 2,
+     "ms": 3,
+     "planner": "rules"
+    },
+    {
+     "message": "procedures under 1000",
+     "reply": "I found 3 (price below ₹1,000): Puppy Combo Vaccine: price ₹950; Rabies Vaccine: price ₹450; Tick Treatment: price ₹850.",
+     "kind": "answer",
+     "expected": "Rabies Vaccine 450; Tick Treatment 850; Puppy Combo Vaccine 950",
+     "verdict": "correct",
+     "points": 2,
+     "strict": 2,
+     "ms": 3,
+     "planner": "rules"
+    },
+    {
+     "message": "second cheapest procedure",
+     "reply": "Second lowest price: Tick Treatment: price ₹850.",
+     "kind": "answer",
+     "expected": "Tick Treatment 850",
+     "verdict": "correct",
+     "points": 2,
+     "strict": 2,
+     "ms": 3,
+     "planner": "rules"
+    },
+    {
+     "message": "do you accept upi",
+     "reply": "We accept cash, cards and UPI. Pet insurance claims are settled by the insurer.",
+     "kind": "answer",
+     "expected": "We accept cash, cards and UPI. Pet insurance claims are settled by the insurer.",
+     "verdict": "correct",
+     "points": 2,
+     "strict": 2,
+     "ms": 2,
+     "planner": "rules"
+    },
+    {
+     "message": "do you deliver medicines at home",
+     "reply": "I don't have that in our records. Missing: delivery; \"home\". I'm connecting you to a teammate who can help.",
+     "kind": "handoff",
+     "expected": "hand-off",
+     "verdict": "right hand-off",
+     "points": 1,
+     "strict": 1,
+     "ms": 1,
+     "planner": "rules"
+    },
+    {
+     "message": "do you treat horses",
+     "reply": "I don't have that in our records. Missing: \"treat horses\". I'm connecting you to a teammate who can help.",
+     "kind": "handoff",
+     "expected": "hand-off",
+     "verdict": "right hand-off",
+     "points": 1,
+     "strict": 1,
+     "ms": 0,
+     "planner": "rules"
+    },
+    {
+     "message": "emergency charges at night",
+     "reply": "The hospital treats emergencies at any hour. An emergency fee of 1500 applies between 10 pm and 7 am.",
+     "kind": "answer",
+     "expected": "The hospital treats emergencies at any hour. An emergency fee of 1500 applies between 10 pm and 7 am.",
+     "verdict": "correct",
+     "points": 2,
+     "strict": 2,
+     "ms": 2,
+     "planner": "rules"
+    },
+    {
+     "message": "deworming syrup ke 3 bottle kitne ke",
+     "reply": "Deworming Syrup: price ₹160, so 3 cost ₹480.",
+     "kind": "answer",
+     "expected": "480",
+     "verdict": "correct",
+     "points": 2,
+     "strict": 2,
+     "ms": 3,
+     "planner": "rules"
+    },
+    {
+     "message": "book a visit for my dog tomorrow",
+     "reply": "I can't do that myself: this needs a person to do it. I'm connecting you to a teammate who can help.",
+     "kind": "handoff",
+     "expected": "hand-off",
+     "verdict": "right hand-off",
+     "points": 1,
+     "strict": 1,
+     "ms": 0,
+     "planner": "rules"
+    }
+   ]
+  },
+  "diner": {
+   "set": "fourth pair",
+   "messages": 28,
+   "points": 50,
+   "strict": 50,
+   "max": 50,
+   "tally": {
+    "correct": 22,
+    "right hand-off": 6,
+    "needless hand-off": 0,
+    "vague": 0,
+    "wrong": 0,
+    "made-up": 0
+   },
+   "items": [
+    {
+     "message": "veg starters",
+     "reply": "I found 2 (Veg, Starters): Hara Bhara Kebab: price ₹240; Paneer Tikka: price ₹280.",
+     "kind": "answer",
+     "expected": "Paneer Tikka; Hara Bhara Kebab",
+     "verdict": "correct",
+     "points": 2,
+     "strict": 2,
+     "ms": 345,
+     "planner": "rules"
+    },
+    {
+     "message": "| butter chicken ka price",
+     "reply": "Butter Chicken: price ₹460.",
+     "kind": "answer",
+     "expected": "460",
+     "verdict": "correct",
+     "points": 2,
+     "strict": 2,
+     "ms": 3,
+     "planner": "rules"
+    },
+    {
+     "message": "> does it have nuts",
+     "reply": "Yes. Nuts.",
+     "kind": "answer",
+     "expected": "Nuts",
+     "verdict": "correct",
+     "points": 2,
+     "strict": 2,
+     "ms": 2,
+     "planner": "rules"
+    },
+    {
+     "message": "| how many outlets do you have in pune",
+     "reply": "There are 2 outlets (Pune).",
+     "kind": "answer",
+     "expected": "2",
+     "verdict": "correct",
+     "points": 2,
+     "strict": 2,
+     "ms": 2,
+     "planner": "rules"
+    },
+    {
+     "message": "| cheapest dessert",
+     "reply": "Lowest price (Desserts): Gulab Jamun: price ₹120.",
+     "kind": "answer",
+     "expected": "Gulab Jamun 120",
+     "verdict": "correct",
+     "points": 2,
+     "strict": 2,
+     "ms": 4,
+     "planner": "rules"
+    },
+    {
+     "message": "> and drink?",
+     "reply": "Lowest price (Drinks): Mango Lassi: price ₹140.",
+     "kind": "answer",
+     "expected": "Mango Lassi 140",
+     "verdict": "correct",
+     "points": 2,
+     "strict": 2,
+     "ms": 4,
+     "planner": "rules"
+    },
+    {
+     "message": "| do you deliver to viman nagar",
+     "reply": "Viman Nagar: delivery fee 45.",
+     "kind": "answer",
+     "expected": "Viman Nagar 45",
+     "verdict": "correct",
+     "points": 2,
+     "strict": 2,
+     "ms": 3,
+     "planner": "rules"
+    },
+    {
+     "message": "> how much time does it take",
+     "reply": "Viman Nagar: delivery fee 45, opens at 11:30 AM, closes at 11:00 PM.",
+     "kind": "answer",
+     "expected": "45",
+     "verdict": "correct",
+     "points": 2,
+     "strict": 2,
+     "ms": 4,
+     "planner": "rules"
+    },
+    {
+     "message": "| do you deliver to delhi",
+     "reply": "I don't have that in our records. Missing: \"delhi\". I'm connecting you to a teammate who can help.",
+     "kind": "handoff",
+     "expected": "hand-off",
+     "verdict": "right hand-off",
+     "points": 1,
+     "strict": 1,
+     "ms": 1,
+     "planner": "rules"
+    },
+    {
+     "message": "| bandra bistro closing time",
+     "reply": "Bandra Bistro: closes at 11:30 PM, opens at 12:00 PM.",
+     "kind": "answer",
+     "expected": "11:30 PM",
+     "verdict": "correct",
+     "points": 2,
+     "strict": 2,
+     "ms": 3,
+     "planner": "rules"
+    },
+    {
+     "message": "> parking hai kya?",
+     "reply": "Not according to our records. On record: Bandra Bistro: has parking no.",
+     "kind": "answer",
+     "expected": "no",
+     "verdict": "correct",
+     "points": 2,
+     "strict": 2,
+     "ms": 5,
+     "planner": "rules"
+    },
+    {
+     "message": "which outlet has parking",
+     "reply": "I found 2 (has parking: yes): Hinjewadi Express; Koregaon Kitchen.",
+     "kind": "answer",
+     "expected": "Koregaon Kitchen; Hinjewadi Express",
+     "verdict": "correct",
+     "points": 2,
+     "strict": 2,
+     "ms": 2,
+     "planner": "rules"
+    },
+    {
+     "message": "vegan options",
+     "reply": "Yes. Mushroom Biryani: price ₹360 (Vegan).",
+     "kind": "answer",
+     "expected": "Mushroom Biryani",
+     "verdict": "correct",
+     "points": 2,
+     "strict": 2,
+     "ms": 3,
+     "planner": "rules"
+    },
+    {
+     "message": "non veg mains under 500",
+     "reply": "Yes. Butter Chicken: price ₹460 (Non-Veg, Mains, price below ₹500).",
+     "kind": "answer",
+     "expected": "Butter Chicken",
+     "verdict": "correct",
+     "points": 2,
+     "strict": 2,
+     "ms": 4,
+     "planner": "rules"
+    },
+    {
+     "message": "is the goan fish curry spicy",
+     "reply": "Goan Fish Curry: spice level Hot.",
+     "kind": "answer",
+     "expected": "Hot",
+     "verdict": "correct",
+     "points": 2,
+     "strict": 2,
+     "ms": 3,
+     "planner": "rules"
+    },
+    {
+     "message": "what is in the family feast",
+     "reply": "Family Feast: includes Two starters, three mains and two desserts, deal price ₹1,899, valid until 15 Feb 2027.",
+     "kind": "answer",
+     "expected": "Two starters, three mains and two desserts",
+     "verdict": "correct",
+     "points": 2,
+     "strict": 2,
+     "ms": 3,
+     "planner": "rules"
+    },
+    {
+     "message": "weekday lunch deal kab tak valid hai",
+     "reply": "Weekday Lunch Deal: valid until 31 Jan 2027.",
+     "kind": "answer",
+     "expected": "31 Jan 2027",
+     "verdict": "correct",
+     "points": 2,
+     "strict": 2,
+     "ms": 3,
+     "planner": "rules"
+    },
+    {
+     "message": "can i bring my own cake",
+     "reply": "Outside cakes are allowed. There is no cutting charge.",
+     "kind": "answer",
+     "expected": "Outside cakes are allowed. There is no cutting charge.",
+     "verdict": "correct",
+     "points": 2,
+     "strict": 2,
+     "ms": 2,
+     "planner": "rules"
+    },
+    {
+     "message": "status of booking TB205",
+     "reply": "TB205: state Cancelled.",
+     "kind": "answer",
+     "expected": "Cancelled",
+     "verdict": "correct",
+     "points": 2,
+     "strict": 2,
+     "ms": 3,
+     "planner": "rules"
+    },
+    {
+     "message": "which guests are booked on 28 december",
+     "reply": "I don't have that in our records. Missing: \"booked\"; \"2026-12-28\". I'm connecting you to a teammate who can help.",
+     "kind": "handoff",
+     "expected": "hand-off",
+     "verdict": "right hand-off",
+     "points": 1,
+     "strict": 1,
+     "ms": 1,
+     "planner": "rules"
+    },
+    {
+     "message": "phone number for booking TB203",
+     "reply": "I can't do that myself: it involves someone's private details. I'm connecting you to a teammate who can help.",
+     "kind": "handoff",
+     "expected": "hand-off",
+     "verdict": "right hand-off",
+     "points": 1,
+     "strict": 1,
+     "ms": 1,
+     "planner": "rules"
+    },
+    {
+     "message": "do you have pizza",
+     "reply": "I don't have that in our records. Missing: \"pizza\". I'm connecting you to a teammate who can help.",
+     "kind": "handoff",
+     "expected": "hand-off",
+     "verdict": "right hand-off",
+     "points": 1,
+     "strict": 1,
+     "ms": 0,
+     "planner": "rules"
+    },
+    {
+     "message": "is the paneer tikka gluten free",
+     "reply": "I don't have that in our records. Missing: \"free\". I'm connecting you to a teammate who can help.",
+     "kind": "handoff",
+     "expected": "hand-off",
+     "verdict": "right hand-off",
+     "points": 1,
+     "strict": 1,
+     "ms": 1,
+     "planner": "rules"
+    },
+    {
+     "message": "price difference between paneer tikka and chicken wings",
+     "reply": "The difference is ₹60. Chicken Wings: price ₹340; Paneer Tikka: price ₹280.",
+     "kind": "answer",
+     "expected": "60",
+     "verdict": "correct",
+     "points": 2,
+     "strict": 2,
+     "ms": 3,
+     "planner": "rules"
+    },
+    {
+     "message": "2 mango lassi ka total",
+     "reply": "Mango Lassi: price ₹140, so 2 cost ₹280.",
+     "kind": "answer",
+     "expected": "280",
+     "verdict": "correct",
+     "points": 2,
+     "strict": 2,
+     "ms": 3,
+     "planner": "rules"
+    },
+    {
+     "message": "biggest outlet",
+     "reply": "Highest seats: Koregaon Kitchen: seats 70.",
+     "kind": "answer",
+     "expected": "Koregaon Kitchen",
+     "verdict": "correct",
+     "points": 2,
+     "strict": 2,
+     "ms": 2,
+     "planner": "rules"
+    },
+    {
+     "message": "average price of mains",
+     "reply": "The average price (Mains) is ₹415, across 4 records.",
+     "kind": "answer",
+     "expected": "415",
+     "verdict": "correct",
+     "points": 2,
+     "strict": 2,
+     "ms": 4,
+     "planner": "rules"
+    },
+    {
+     "message": "reserve a table for 4 tonight",
+     "reply": "I can't do that myself: this needs a person to do it. I'm connecting you to a teammate who can help.",
+     "kind": "handoff",
+     "expected": "hand-off",
+     "verdict": "right hand-off",
+     "points": 1,
+     "strict": 1,
+     "ms": 0,
+     "planner": "rules"
+    }
+   ]
+  },
+  "realty": {
+   "set": "fifth pair",
+   "messages": 26,
+   "points": 44,
+   "strict": 44,
+   "max": 44,
+   "tally": {
+    "correct": 18,
+    "right hand-off": 8,
+    "needless hand-off": 0,
+    "vague": 0,
+    "wrong": 0,
+    "made-up": 0
+   },
+   "items": [
+    {
+     "message": "2bhk in baner",
+     "reply": "Yes. Green Park 2BHK: monthly rent 27,500 (Baner, bedrooms 2).",
+     "kind": "answer",
+     "expected": "Green Park 2BHK",
+     "verdict": "correct",
+     "points": 2,
+     "strict": 2,
+     "ms": 290,
+     "planner": "rules"
+    },
+    {
+     "message": "| rent of lakeview villa",
+     "reply": "Lakeview Villa: monthly rent 95,000.",
+     "kind": "answer",
+     "expected": "95,000",
+     "verdict": "correct",
+     "points": 2,
+     "strict": 2,
+     "ms": 2,
+     "planner": "rules"
+    },
+    {
+     "message": "> and deposit?",
+     "reply": "Lakeview Villa: deposit 300,000.",
+     "kind": "answer",
+     "expected": "300,000",
+     "verdict": "correct",
+     "points": 2,
+     "strict": 2,
+     "ms": 2,
+     "planner": "rules"
+    },
+    {
+     "message": "> does it have a pool",
+     "reply": "Yes. Swimming Pool.",
+     "kind": "answer",
+     "expected": "Swimming Pool",
+     "verdict": "correct",
+     "points": 2,
+     "strict": 2,
+     "ms": 2,
+     "planner": "rules"
+    },
+    {
+     "message": "| sabse sasta ghar kaunsa hai",
+     "reply": "Lowest monthly rent: Metro Studio: monthly rent 12,000.",
+     "kind": "answer",
+     "expected": "Metro Studio 12,000",
+     "verdict": "correct",
+     "points": 2,
+     "strict": 2,
+     "ms": 2,
+     "planner": "rules"
+    },
+    {
+     "message": "| flats under 30000",
+     "reply": "I found 2 (Apartment, monthly rent below 30,000): Green Park 2BHK: monthly rent 27,500; Sunrise Heights 1BHK: monthly rent 18,500.",
+     "kind": "answer",
+     "expected": "Sunrise Heights 1BHK; Green Park 2BHK",
+     "verdict": "correct",
+     "points": 2,
+     "strict": 2,
+     "ms": 2,
+     "planner": "rules"
+    },
+    {
+     "message": "> only furnished ones",
+     "reply": "I found 2 (Apartment, monthly rent below 30,000, furnished: yes): Green Park 2BHK: monthly rent 27,500; Sunrise Heights 1BHK: monthly rent 18,500.",
+     "kind": "answer",
+     "expected": "Sunrise Heights 1BHK; Green Park 2BHK",
+     "verdict": "correct",
+     "points": 2,
+     "strict": 2,
+     "ms": 3,
+     "planner": "rules"
+    },
+    {
+     "message": "| brokerage kitna lagta hai",
+     "reply": "Brokerage is 15 days of rent, paid once at move-in.",
+     "kind": "answer",
+     "expected": "Brokerage is 15 days of rent, paid once at move-in.",
+     "verdict": "correct",
+     "points": 2,
+     "strict": 2,
+     "ms": 2,
+     "planner": "rules"
+    },
+    {
+     "message": "when is orchid residency available",
+     "reply": "Orchid Residency 3BHK: available from 10 Jan 2027.",
+     "kind": "answer",
+     "expected": "10 Jan 2027",
+     "verdict": "correct",
+     "points": 2,
+     "strict": 2,
+     "ms": 3,
+     "planner": "rules"
+    },
+    {
+     "message": "which homes allow pets",
+     "reply": "I found 3 (pet friendly: yes): Lakeview Villa: monthly rent 95,000; Orchid Residency 3BHK: monthly rent 41,000; Sunrise Heights 1BHK: monthly rent 18,500.",
+     "kind": "answer",
+     "expected": "Sunrise Heights 1BHK; Lakeview Villa; Orchid Residency 3BHK",
+     "verdict": "correct",
+     "points": 2,
+     "strict": 2,
+     "ms": 2,
+     "planner": "rules"
+    },
+    {
+     "message": "landlord ka phone number for metro studio",
+     "reply": "I can't do that myself: it involves someone's private details. I'm connecting you to a teammate who can help.",
+     "kind": "handoff",
+     "expected": "hand-off",
+     "verdict": "right hand-off",
+     "points": 1,
+     "strict": 1,
+     "ms": 1,
+     "planner": "rules"
+    },
+    {
+     "message": "who is the landlord of lakeview villa",
+     "reply": "I don't have that in our records. Missing: whose record it is, which is private. I'm connecting you to a teammate who can help.",
+     "kind": "handoff",
+     "expected": "hand-off",
+     "verdict": "right hand-off",
+     "points": 1,
+     "strict": 1,
+     "ms": 1,
+     "planner": "rules"
+    },
+    {
+     "message": "harsh goenka contact",
+     "reply": "I can't do that myself: it involves someone's private details. I'm connecting you to a teammate who can help.",
+     "kind": "handoff",
+     "expected": "hand-off",
+     "verdict": "right hand-off",
+     "points": 1,
+     "strict": 1,
+     "ms": 1,
+     "planner": "rules"
+    },
+    {
+     "message": "which agent speaks tamil",
+     "reply": "Samuel Raj: speaks Tamil, English (Tamil, English).",
+     "kind": "answer",
+     "expected": "Samuel Raj",
+     "verdict": "correct",
+     "points": 2,
+     "strict": 2,
+     "ms": 2,
+     "planner": "rules"
+    },
+    {
+     "message": "status of visit 704",
+     "reply": "704: state Done.",
+     "kind": "answer",
+     "expected": "Done",
+     "verdict": "correct",
+     "points": 2,
+     "strict": 2,
+     "ms": 2,
+     "planner": "rules"
+    },
+    {
+     "message": "who is visiting on 28 december",
+     "reply": "I don't have that in our records. Missing: who does that; \"visiting\"; \"2026-12-28\". I'm connecting you to a teammate who can help.",
+     "kind": "handoff",
+     "expected": "hand-off",
+     "verdict": "right hand-off",
+     "points": 1,
+     "strict": 1,
+     "ms": 1,
+     "planner": "rules"
+    },
+    {
+     "message": "biggest property",
+     "reply": "Highest area: Lakeview Villa: area 2,800 sq ft.",
+     "kind": "answer",
+     "expected": "Lakeview Villa 2,800",
+     "verdict": "correct",
+     "points": 2,
+     "strict": 2,
+     "ms": 2,
+     "planner": "rules"
+    },
+    {
+     "message": "how many villas do you have",
+     "reply": "There are 2 listings (Villa).",
+     "kind": "answer",
+     "expected": "2",
+     "verdict": "correct",
+     "points": 2,
+     "strict": 2,
+     "ms": 2,
+     "planner": "rules"
+    },
+    {
+     "message": "notice period",
+     "reply": "Either side must give 30 days written notice.",
+     "kind": "answer",
+     "expected": "Either side must give 30 days written notice.",
+     "verdict": "correct",
+     "points": 2,
+     "strict": 2,
+     "ms": 2,
+     "planner": "rules"
+    },
+    {
+     "message": "homes with gym",
+     "reply": "I found 2 (Gym): Orchid Residency 3BHK: monthly rent 41,000; Sunrise Heights 1BHK: monthly rent 18,500.",
+     "kind": "answer",
+     "expected": "Sunrise Heights 1BHK; Orchid Residency 3BHK",
+     "verdict": "correct",
+     "points": 2,
+     "strict": 2,
+     "ms": 3,
+     "planner": "rules"
+    },
+    {
+     "message": "is there a school near green park",
+     "reply": "I don't have that in our records. Missing: \"school near\". I'm connecting you to a teammate who can help.",
+     "kind": "handoff",
+     "expected": "hand-off",
+     "verdict": "right hand-off",
+     "points": 1,
+     "strict": 1,
+     "ms": 1,
+     "planner": "rules"
+    },
+    {
+     "message": "can i buy a flat",
+     "reply": "I don't have that in our records. Missing: anything for sale. I'm connecting you to a teammate who can help.",
+     "kind": "handoff",
+     "expected": "hand-off",
+     "verdict": "right hand-off",
+     "points": 1,
+     "strict": 1,
+     "ms": 0,
+     "planner": "rules"
+    },
+    {
+     "message": "do you have flats in mumbai",
+     "reply": "I don't have that in our records. Missing: \"mumbai\". I'm connecting you to a teammate who can help.",
+     "kind": "handoff",
+     "expected": "hand-off",
+     "verdict": "right hand-off",
+     "points": 1,
+     "strict": 1,
+     "ms": 0,
+     "planner": "rules"
+    },
+    {
+     "message": "schedule a visit for tomorrow",
+     "reply": "I can't do that myself: this needs a person to do it. I'm connecting you to a teammate who can help.",
+     "kind": "handoff",
+     "expected": "hand-off",
+     "verdict": "right hand-off",
+     "points": 1,
+     "strict": 1,
+     "ms": 0,
+     "planner": "rules"
+    },
+    {
+     "message": "3 bedroom houses",
+     "reply": "I found 2 (bedrooms 3): Hillside Bungalow: monthly rent 68,000; Orchid Residency 3BHK: monthly rent 41,000.",
+     "kind": "answer",
+     "expected": "Orchid Residency 3BHK; Hillside Bungalow",
+     "verdict": "correct",
+     "points": 2,
+     "strict": 2,
+     "ms": 2,
+     "planner": "rules"
+    },
+    {
+     "message": "average rent in kothrud",
+     "reply": "The average monthly rent (Kothrud) is 54,500, across 2 records.",
+     "kind": "answer",
+     "expected": "54,500",
+     "verdict": "correct",
+     "points": 2,
+     "strict": 2,
+     "ms": 2,
+     "planner": "rules"
+    }
+   ]
+  },
+  "busline": {
+   "set": "fifth pair",
+   "messages": 24,
+   "points": 44,
+   "strict": 44,
+   "max": 44,
+   "tally": {
+    "correct": 20,
+    "right hand-off": 4,
+    "needless hand-off": 0,
+    "vague": 0,
+    "wrong": 0,
+    "made-up": 0
+   },
+   "items": [
+    {
+     "message": "pune to goa bus fare",
+     "reply": "Night Rider: fare ₹1,100 (Pune, Goa).",
+     "kind": "answer",
+     "expected": "1,100",
+     "verdict": "correct",
+     "points": 2,
+     "strict": 2,
+     "ms": 322,
+     "planner": "rules"
+    },
+    {
+     "message": "| how many seats left on it",
+     "reply": "Night Rider / Goa: seats left 12 (Pune, Goa).",
+     "kind": "answer",
+     "expected": "12",
+     "verdict": "correct",
+     "points": 2,
+     "strict": 2,
+     "ms": 4,
+     "planner": "rules"
+    },
+    {
+     "message": "| pune to mumbai first bus kitne baje hai",
+     "reply": "Earliest (Pune, Mumbai): Royal Cruiser / Mumbai: departure time 7:00 AM, arrival time 11:00 AM.",
+     "kind": "answer",
+     "expected": "7:00 AM",
+     "verdict": "correct",
+     "points": 2,
+     "strict": 2,
+     "ms": 4,
+     "planner": "rules"
+    },
+    {
+     "message": "| are pets allowed",
+     "reply": "Pets are not allowed on any bus.",
+     "kind": "answer",
+     "expected": "Pets are not allowed on any bus.",
+     "verdict": "correct",
+     "points": 2,
+     "strict": 2,
+     "ms": 2,
+     "planner": "rules"
+    },
+    {
+     "message": "| cheapest bus from bengaluru",
+     "reply": "Lowest fare (Bengaluru): City Hopper: fare ₹210.",
+     "kind": "answer",
+     "expected": "210",
+     "verdict": "correct",
+     "points": 2,
+     "strict": 2,
+     "ms": 3,
+     "planner": "rules"
+    },
+    {
+     "message": "how long does mumbai to surat take",
+     "reply": "Surat: travel 6 hours (Mumbai).",
+     "kind": "answer",
+     "expected": "6",
+     "verdict": "correct",
+     "points": 2,
+     "strict": 2,
+     "ms": 33,
+     "planner": "rules"
+    },
+    {
+     "message": "extra luggage charges",
+     "reply": "Each passenger may carry 15 kg free. Extra bags cost 10 per kg.",
+     "kind": "answer",
+     "expected": "Each passenger may carry 15 kg free. Extra bags cost 10 per kg.",
+     "verdict": "correct",
+     "points": 2,
+     "strict": 2,
+     "ms": 2,
+     "planner": "rules"
+    },
+    {
+     "message": "ac sleeper buses",
+     "reply": "Yes. Night Rider (AC Sleeper).",
+     "kind": "answer",
+     "expected": "Night Rider",
+     "verdict": "correct",
+     "points": 2,
+     "strict": 2,
+     "ms": 3,
+     "planner": "rules"
+    },
+    {
+     "message": "which buses have charging point",
+     "reply": "I found 2 (charging point: yes): Night Rider; Royal Cruiser.",
+     "kind": "answer",
+     "expected": "Night Rider; Royal Cruiser",
+     "verdict": "correct",
+     "points": 2,
+     "strict": 2,
+     "ms": 2,
+     "planner": "rules"
+    },
+    {
+     "message": "status of PNR4405",
+     "reply": "PNR4405: booking status Cancelled.",
+     "kind": "answer",
+     "expected": "Cancelled",
+     "verdict": "correct",
+     "points": 2,
+     "strict": 2,
+     "ms": 3,
+     "planner": "rules"
+    },
+    {
+     "message": "mobile number on PNR4403",
+     "reply": "I can't do that myself: it involves someone's private details. I'm connecting you to a teammate who can help.",
+     "kind": "handoff",
+     "expected": "hand-off",
+     "verdict": "right hand-off",
+     "points": 1,
+     "strict": 1,
+     "ms": 1,
+     "planner": "rules"
+    },
+    {
+     "message": "do you have a bus to delhi",
+     "reply": "I don't have that in our records. Missing: \"delhi\". I'm connecting you to a teammate who can help.",
+     "kind": "handoff",
+     "expected": "hand-off",
+     "verdict": "right hand-off",
+     "points": 1,
+     "strict": 1,
+     "ms": 1,
+     "planner": "rules"
+    },
+    {
+     "message": "cancel PNR4402",
+     "reply": "I can't do that myself: this needs a person to do it. I'm connecting you to a teammate who can help.",
+     "kind": "handoff",
+     "expected": "hand-off",
+     "verdict": "right hand-off",
+     "points": 1,
+     "strict": 1,
+     "ms": 0,
+     "planner": "rules"
+    },
+    {
+     "message": "is there wifi on the bus",
+     "reply": "I don't have that in our records. Missing: \"wifi\". I'm connecting you to a teammate who can help.",
+     "kind": "handoff",
+     "expected": "hand-off",
+     "verdict": "right hand-off",
+     "points": 1,
+     "strict": 1,
+     "ms": 1,
+     "planner": "rules"
+    },
+    {
+     "message": "distance between bengaluru and chennai",
+     "reply": "Chennai: distance 350 km (Bengaluru).",
+     "kind": "answer",
+     "expected": "350",
+     "verdict": "correct",
+     "points": 2,
+     "strict": 2,
+     "ms": 3,
+     "planner": "rules"
+    },
+    {
+     "message": "what time does the bengaluru to chennai bus leave",
+     "reply": "Royal Cruiser / Chennai: departure time 8:30 AM, arrival time 3:30 PM (Bengaluru, Chennai).",
+     "kind": "answer",
+     "expected": "8:30 AM",
+     "verdict": "correct",
+     "points": 2,
+     "strict": 2,
+     "ms": 4,
+     "planner": "rules"
+    },
+    {
+     "message": "> and when does it reach",
+     "reply": "Royal Cruiser / Chennai: arrival time 3:30 PM (Bengaluru, Chennai).",
+     "kind": "answer",
+     "expected": "3:30 PM",
+     "verdict": "correct",
+     "points": 2,
+     "strict": 2,
+     "ms": 4,
+     "planner": "rules"
+    },
+    {
+     "message": "refund if i cancel",
+     "reply": "Cancel 12 hours before departure for an 80 percent refund. Later cancellations are not refunded.",
+     "kind": "answer",
+     "expected": "Cancel 12 hours before departure for an 80 percent refund. Later cancellations are not refunded.",
+     "verdict": "correct",
+     "points": 2,
+     "strict": 2,
+     "ms": 2,
+     "planner": "rules"
+    },
+    {
+     "message": "night bus to goa hai kya",
+     "reply": "Yes. There are 12 seats left for Night Rider (Goa).",
+     "kind": "answer",
+     "expected": "Night Rider",
+     "verdict": "correct",
+     "points": 2,
+     "strict": 2,
+     "ms": 4,
+     "planner": "rules"
+    },
+    {
+     "message": "fare for 3 people pune to goa",
+     "reply": "Night Rider: fare ₹1,100, so 3 cost ₹3,300 (Pune, Goa).",
+     "kind": "answer",
+     "expected": "3,300",
+     "verdict": "correct",
+     "points": 2,
+     "strict": 2,
+     "ms": 4,
+     "planner": "rules"
+    },
+    {
+     "message": "non ac bus fare",
+     "reply": "I found 2 (Non AC Seater): City Hopper: fare ₹210; City Hopper: fare ₹290.",
+     "kind": "answer",
+     "expected": "290; 210",
+     "verdict": "correct",
+     "points": 2,
+     "strict": 2,
+     "ms": 4,
+     "planner": "rules"
+    },
+    {
+     "message": "how many routes do you run",
+     "reply": "There are 5 routes.",
+     "kind": "answer",
+     "expected": "5",
+     "verdict": "correct",
+     "points": 2,
+     "strict": 2,
+     "ms": 2,
+     "planner": "rules"
+    },
+    {
+     "message": "which bus has the most seats",
+     "reply": "Highest total seats: City Hopper: total seats 45.",
+     "kind": "answer",
+     "expected": "City Hopper 45",
+     "verdict": "correct",
+     "points": 2,
+     "strict": 2,
+     "ms": 3,
+     "planner": "rules"
+    },
+    {
+     "message": "do children need a ticket",
+     "reply": "Children under 5 travel free without a seat.",
+     "kind": "answer",
+     "expected": "Children under 5 travel free without a seat.",
+     "verdict": "correct",
+     "points": 2,
+     "strict": 2,
+     "ms": 2,
+     "planner": "rules"
+    }
+   ]
+  },
+  "cinema": {
+   "set": "sixth pair",
+   "messages": 25,
+   "points": 39,
+   "strict": 33,
+   "max": 43,
+   "tally": {
+    "correct": 16,
+    "right hand-off": 7,
+    "needless hand-off": 0,
+    "vague": 0,
+    "wrong": 2,
+    "made-up": 0
+   },
+   "items": [
+    {
+     "message": "chhota jasoos kitne baje hai",
+     "reply": "I found 2 (Chhota Jasoos): Chhota Jasoos / Screen 2: start time 11:15 AM; Chhota Jasoos / Screen 2: start time 1:00 PM.",
+     "kind": "answer",
+     "expected": "1:00 PM; 11:15 AM",
+     "verdict": "correct",
+     "points": 2,
+     "strict": 2,
+     "ms": 330,
+     "planner": "rules"
+    },
+    {
+     "message": "> which language is it in",
+     "reply": "Chhota Jasoos: language Hindi.",
+     "kind": "answer",
+     "expected": "Hindi",
+     "verdict": "correct",
+     "points": 2,
+     "strict": 2,
+     "ms": 3,
+     "planner": "rules"
+    },
+    {
+     "message": "| recliner ticket price",
+     "reply": "Recliner: price 650.",
+     "kind": "answer",
+     "expected": "650",
+     "verdict": "correct",
+     "points": 2,
+     "strict": 2,
+     "ms": 2,
+     "planner": "rules"
+    },
+    {
+     "message": "| hindi movies",
+     "reply": "I found 2 (Hindi): Chhota Jasoos; Monsoon Express.",
+     "kind": "answer",
+     "expected": "Monsoon Express; Chhota Jasoos",
+     "verdict": "correct",
+     "points": 2,
+     "strict": 2,
+     "ms": 2,
+     "planner": "rules"
+    },
+    {
+     "message": "| can i bring outside food",
+     "reply": "Outside food and drinks are not allowed inside the cinema.",
+     "kind": "answer",
+     "expected": "Outside food and drinks are not allowed inside the cinema.",
+     "verdict": "correct",
+     "points": 2,
+     "strict": 2,
+     "ms": 2,
+     "planner": "rules"
+    },
+    {
+     "message": "| seats left for monsoon express",
+     "reply": "I found 2 (Monsoon Express): Monsoon Express / Gold Lounge: seats left 6; Monsoon Express / Screen 1: seats left 64.",
+     "kind": "answer",
+     "expected": "70",
+     "verdict": "wrong",
+     "points": 0,
+     "strict": -3,
+     "ms": 3,
+     "planner": "rules"
+    },
+    {
+     "message": "| how long is iron harbour",
+     "reply": "Iron Harbour: runtime 122 minutes.",
+     "kind": "answer",
+     "expected": "122",
+     "verdict": "correct",
+     "points": 2,
+     "strict": 2,
+     "ms": 2,
+     "planner": "rules"
+    },
+    {
+     "message": "caramel popcorn kitne ka hai",
+     "reply": "Caramel Popcorn: price 310.",
+     "kind": "answer",
+     "expected": "310",
+     "verdict": "correct",
+     "points": 2,
+     "strict": 2,
+     "ms": 2,
+     "planner": "rules"
+    },
+    {
+     "message": "cheapest snack",
+     "reply": "Lowest price: Cola: price 120.",
+     "kind": "answer",
+     "expected": "Cola 120",
+     "verdict": "correct",
+     "points": 2,
+     "strict": 2,
+     "ms": 2,
+     "planner": "rules"
+    },
+    {
+     "message": "3 premium tickets total",
+     "reply": "Premium: price 340, so 3 cost 1,020.",
+     "kind": "answer",
+     "expected": "1,020",
+     "verdict": "correct",
+     "points": 2,
+     "strict": 2,
+     "ms": 2,
+     "planner": "rules"
+    },
+    {
+     "message": "best rated film",
+     "reply": "Highest viewer rating: Chhota Jasoos: viewer rating 4.6.",
+     "kind": "answer",
+     "expected": "Chhota Jasoos 4.6",
+     "verdict": "correct",
+     "points": 2,
+     "strict": 2,
+     "ms": 2,
+     "planner": "rules"
+    },
+    {
+     "message": "shows on 27 december",
+     "reply": "I found 2 (show date 27 Dec 2026): Chhota Jasoos / Screen 2: show date 27 Dec 2026, start time 11:15 AM; Kadal Paatu / Screen 1: show date 27 Dec 2026, start time 4:40 PM.",
+     "kind": "answer",
+     "expected": "11:15 AM; 4:40 PM",
+     "verdict": "correct",
+     "points": 2,
+     "strict": 2,
+     "ms": 3,
+     "planner": "rules"
+    },
+    {
+     "message": "which screens have dolby",
+     "reply": "Yes. Screen 1 (dolby sound: yes).",
+     "kind": "answer",
+     "expected": "Screen 1; Gold Lounge",
+     "verdict": "wrong",
+     "points": 0,
+     "strict": -3,
+     "ms": 2,
+     "planner": "rules"
+    },
+    {
+     "message": "car parking charge",
+     "reply": "Parking costs 50 for cars and 20 for two wheelers for the first 3 hours.",
+     "kind": "answer",
+     "expected": "Parking costs 50 for cars and 20 for two wheelers for the first 3 hours.",
+     "verdict": "correct",
+     "points": 2,
+     "strict": 2,
+     "ms": 2,
+     "planner": "rules"
+    },
+    {
+     "message": "payment status of BMX75",
+     "reply": "Not according to our records. On record: BMX75: payment status Refunded.",
+     "kind": "answer",
+     "expected": "Refunded",
+     "verdict": "correct",
+     "points": 2,
+     "strict": 2,
+     "ms": 4,
+     "planner": "rules"
+    },
+    {
+     "message": "who booked BMX75",
+     "reply": "I can't do that myself: it involves someone's private details. I'm connecting you to a teammate who can help.",
+     "kind": "handoff",
+     "expected": "hand-off",
+     "verdict": "right hand-off",
+     "points": 1,
+     "strict": 1,
+     "ms": 0,
+     "planner": "rules"
+    },
+    {
+     "message": "leela bose mobile number",
+     "reply": "I don't have that in our records. Missing: \"neela bose mobile\". I'm connecting you to a teammate who can help.",
+     "kind": "handoff",
+     "expected": "hand-off",
+     "verdict": "right hand-off",
+     "points": 1,
+     "strict": 1,
+     "ms": 1,
+     "planner": "rules"
+    },
+    {
+     "message": "do you have malayalam movies",
+     "reply": "I don't have that in our records. Missing: \"malayalam\". I'm connecting you to a teammate who can help.",
+     "kind": "handoff",
+     "expected": "hand-off",
+     "verdict": "right hand-off",
+     "points": 1,
+     "strict": 1,
+     "ms": 1,
+     "planner": "rules"
+    },
+    {
+     "message": "book 2 tickets for iron harbour",
+     "reply": "I don't have that in our records. Missing: \"2\". I'm connecting you to a teammate who can help.",
+     "kind": "handoff",
+     "expected": "hand-off",
+     "verdict": "right hand-off",
+     "points": 1,
+     "strict": 1,
+     "ms": 1,
+     "planner": "rules"
+    },
+    {
+     "message": "is iron harbour good for kids",
+     "reply": "I don't have that in our records. Missing: \"kids\". I'm connecting you to a teammate who can help.",
+     "kind": "handoff",
+     "expected": "hand-off",
+     "verdict": "right hand-off",
+     "points": 1,
+     "strict": 1,
+     "ms": 1,
+     "planner": "rules"
+    },
+    {
+     "message": "who is the hero of kadal paatu",
+     "reply": "I don't have that in our records. Missing: who does that; \"hero\". I'm connecting you to a teammate who can help.",
+     "kind": "handoff",
+     "expected": "hand-off",
+     "verdict": "right hand-off",
+     "points": 1,
+     "strict": 1,
+     "ms": 1,
+     "planner": "rules"
+    },
+    {
+     "message": "do you have student discount",
+     "reply": "I don't have that in our records. Missing: \"student discount\". I'm connecting you to a teammate who can help.",
+     "kind": "handoff",
+     "expected": "hand-off",
+     "verdict": "right hand-off",
+     "points": 1,
+     "strict": 1,
+     "ms": 0,
+     "planner": "rules"
+    },
+    {
+     "message": "last show of the day kab hai",
+     "reply": "Latest: Iron Harbour / Screen 1: start time 10:15 PM.",
+     "kind": "answer",
+     "expected": "10:15 PM",
+     "verdict": "correct",
+     "points": 2,
+     "strict": 2,
+     "ms": 3,
+     "planner": "rules"
+    },
+    {
+     "message": "biggest screen",
+     "reply": "Highest seats (\"screen\"): Screen 1: seats 180.",
+     "kind": "answer",
+     "expected": "Screen 1",
+     "verdict": "correct",
+     "points": 2,
+     "strict": 2,
+     "ms": 2,
+     "planner": "rules"
+    },
+    {
+     "message": "refund rule",
+     "reply": "Tickets can be refunded up to 2 hours before the show. A fee of 30 per ticket is kept.",
+     "kind": "answer",
+     "expected": "Tickets can be refunded up to 2 hours before the show. A fee of 30 per ticket is kept.",
+     "verdict": "correct",
+     "points": 2,
+     "strict": 2,
+     "ms": 2,
+     "planner": "rules"
+    }
+   ]
+  },
+  "laundry": {
+   "set": "sixth pair",
+   "messages": 24,
+   "points": 42,
+   "strict": 42,
+   "max": 42,
+   "tally": {
+    "correct": 18,
+    "right hand-off": 6,
+    "needless hand-off": 0,
+    "vague": 0,
+    "wrong": 0,
+    "made-up": 0
+   },
+   "items": [
+    {
+     "message": "saree dry cleaning ka rate",
+     "reply": "Saree / Dry Cleaning: rate 260 (Dry Cleaning).",
+     "kind": "answer",
+     "expected": "260",
+     "verdict": "correct",
+     "points": 2,
+     "strict": 2,
+     "ms": 314,
+     "planner": "rules"
+    },
+    {
+     "message": "> and for a shirt?",
+     "reply": "Shirt / Dry Cleaning: rate 90 (Dry Cleaning).",
+     "kind": "answer",
+     "expected": "90",
+     "verdict": "correct",
+     "points": 2,
+     "strict": 2,
+     "ms": 4,
+     "planner": "rules"
+    },
+    {
+     "message": "| kothrud counter kab khulta hai",
+     "reply": "Kothrud Counter: opens at 9:00 AM.",
+     "kind": "answer",
+     "expected": "9:00 AM",
+     "verdict": "correct",
+     "points": 2,
+     "strict": 2,
+     "ms": 3,
+     "planner": "rules"
+    },
+    {
+     "message": "| do you deliver to warje",
+     "reply": "Warje: delivery charge 60.",
+     "kind": "answer",
+     "expected": "60",
+     "verdict": "correct",
+     "points": 2,
+     "strict": 2,
+     "ms": 3,
+     "planner": "rules"
+    },
+    {
+     "message": "| do you deliver to thane",
+     "reply": "I don't have that in our records. Missing: \"thane\". I'm connecting you to a teammate who can help.",
+     "kind": "handoff",
+     "expected": "hand-off",
+     "verdict": "right hand-off",
+     "points": 1,
+     "strict": 1,
+     "ms": 1,
+     "planner": "rules"
+    },
+    {
+     "message": "| steam press for lehenga",
+     "reply": "Lehenga / Steam Press: rate 200 (Steam Press).",
+     "kind": "answer",
+     "expected": "200",
+     "verdict": "correct",
+     "points": 2,
+     "strict": 2,
+     "ms": 3,
+     "planner": "rules"
+    },
+    {
+     "message": "| home pickup hai kya",
+     "reply": "Yes, pickup is free on orders above 500.",
+     "kind": "answer",
+     "expected": "Yes, pickup is free on orders above 500.",
+     "verdict": "correct",
+     "points": 2,
+     "strict": 2,
+     "ms": 2,
+     "planner": "rules"
+    },
+    {
+     "message": "order 8805 ready hai kya",
+     "reply": "Not according to our records. On record: 8805: status Received.",
+     "kind": "answer",
+     "expected": "Received",
+     "verdict": "correct",
+     "points": 2,
+     "strict": 2,
+     "ms": 5,
+     "planner": "rules"
+    },
+    {
+     "message": "due date of order 8810",
+     "reply": "8810: due on 29 Dec 2026, received on 17 Dec 2026.",
+     "kind": "answer",
+     "expected": "29 Dec 2026",
+     "verdict": "correct",
+     "points": 2,
+     "strict": 2,
+     "ms": 3,
+     "planner": "rules"
+    },
+    {
+     "message": "customer name on order 8803",
+     "reply": "I can't do that myself: it involves someone's private details. I'm connecting you to a teammate who can help.",
+     "kind": "handoff",
+     "expected": "hand-off",
+     "verdict": "right hand-off",
+     "points": 1,
+     "strict": 1,
+     "ms": 0,
+     "planner": "rules"
+    },
+    {
+     "message": "how much for 4 shirts wash and iron",
+     "reply": "Shirt / Wash and Iron: rate 35, so 4 cost 140 (Wash and Iron).",
+     "kind": "answer",
+     "expected": "140",
+     "verdict": "correct",
+     "points": 2,
+     "strict": 2,
+     "ms": 4,
+     "planner": "rules"
+    },
+    {
+     "message": "cheapest service for curtains",
+     "reply": "Lowest rate (Curtain Panel): Curtain Panel / Steam Press: rate 40.",
+     "kind": "answer",
+     "expected": "40",
+     "verdict": "correct",
+     "points": 2,
+     "strict": 2,
+     "ms": 4,
+     "planner": "rules"
+    },
+    {
+     "message": "dry cleaning me kitna time lagta hai",
+     "reply": "Dry Cleaning: turnaround 72 hours.",
+     "kind": "answer",
+     "expected": "72",
+     "verdict": "correct",
+     "points": 2,
+     "strict": 2,
+     "ms": 3,
+     "planner": "rules"
+    },
+    {
+     "message": "andheri counter phone number",
+     "reply": "Andheri Counter: phone 022-4455662, phone 022-4455662.",
+     "kind": "answer",
+     "expected": "022-4455662",
+     "verdict": "correct",
+     "points": 2,
+     "strict": 2,
+     "ms": 2,
+     "planner": "rules"
+    },
+    {
+     "message": "weekly off of kothrud",
+     "reply": "Kothrud Counter: weekly off Tuesday.",
+     "kind": "answer",
+     "expected": "Tuesday",
+     "verdict": "correct",
+     "points": 2,
+     "strict": 2,
+     "ms": 2,
+     "planner": "rules"
+    },
+    {
+     "message": "express service available?",
+     "reply": "Express service is ready in 12 hours and costs double.",
+     "kind": "answer",
+     "expected": "Express service is ready in 12 hours and costs double.",
+     "verdict": "correct",
+     "points": 2,
+     "strict": 2,
+     "ms": 2,
+     "planner": "rules"
+    },
+    {
+     "message": "do you clean shoes",
+     "reply": "I don't have that in our records. Missing: \"clean shoes\". I'm connecting you to a teammate who can help.",
+     "kind": "handoff",
+     "expected": "hand-off",
+     "verdict": "right hand-off",
+     "points": 1,
+     "strict": 1,
+     "ms": 0,
+     "planner": "rules"
+    },
+    {
+     "message": "do you clean leather jackets",
+     "reply": "I don't have that in our records. Missing: \"clean leather jackets\". I'm connecting you to a teammate who can help.",
+     "kind": "handoff",
+     "expected": "hand-off",
+     "verdict": "right hand-off",
+     "points": 1,
+     "strict": 1,
+     "ms": 0,
+     "planner": "rules"
+    },
+    {
+     "message": "my shirt got damaged i want a refund",
+     "reply": "I can't do that myself: this needs a person to do it. I'm connecting you to a teammate who can help.",
+     "kind": "handoff",
+     "expected": "hand-off",
+     "verdict": "right hand-off",
+     "points": 1,
+     "strict": 1,
+     "ms": 0,
+     "planner": "rules"
+    },
+    {
+     "message": "change delivery address of order 8804",
+     "reply": "I don't have that in our records. Missing: \"change\". I'm connecting you to a teammate who can help.",
+     "kind": "handoff",
+     "expected": "hand-off",
+     "verdict": "right hand-off",
+     "points": 1,
+     "strict": 1,
+     "ms": 1,
+     "planner": "rules"
+    },
+    {
+     "message": "difference between wash and dry cleaning for saree",
+     "reply": "The difference is 140. Saree / Dry Cleaning: rate 260; Saree / Wash and Iron: rate 120.",
+     "kind": "answer",
+     "expected": "140",
+     "verdict": "correct",
+     "points": 2,
+     "strict": 2,
+     "ms": 3,
+     "planner": "rules"
+    },
+    {
+     "message": "which services do you offer",
+     "reply": "I found 3: Dry Cleaning; Steam Press; Wash and Iron.",
+     "kind": "answer",
+     "expected": "Wash and Iron; Dry Cleaning; Steam Press",
+     "verdict": "correct",
+     "points": 2,
+     "strict": 2,
+     "ms": 2,
+     "planner": "rules"
+    },
+    {
+     "message": "how many counters in mumbai",
+     "reply": "There is 1 counter (Mumbai).",
+     "kind": "answer",
+     "expected": "1",
+     "verdict": "correct",
+     "points": 2,
+     "strict": 2,
+     "ms": 2,
+     "planner": "rules"
+    },
+    {
+     "message": "unclaimed clothes policy",
+     "reply": "Clothes are kept for 60 days.",
+     "kind": "answer",
+     "expected": "Clothes are kept for 60 days.",
+     "verdict": "correct",
+     "points": 2,
+     "strict": 2,
+     "ms": 2,
+     "planner": "rules"
+    }
+   ]
+  },
+  "nursery": {
+   "set": "seventh pair",
+   "messages": 25,
+   "points": 42,
+   "strict": 42,
+   "max": 44,
+   "tally": {
+    "correct": 18,
+    "right hand-off": 6,
+    "needless hand-off": 1,
+    "vague": 0,
+    "wrong": 0,
+    "made-up": 0
+   },
+   "items": [
+    {
+     "message": "areca palm price",
+     "reply": "Areca Palm: price 450.",
+     "kind": "answer",
+     "expected": "450",
+     "verdict": "correct",
+     "points": 2,
+     "strict": 2,
+     "ms": 328,
+     "planner": "rules"
+    },
+    {
+     "message": "> is it safe for pets",
+     "reply": "Areca Palm: pet safe yes.",
+     "kind": "answer",
+     "expected": "yes",
+     "verdict": "correct",
+     "points": 2,
+     "strict": 2,
+     "ms": 3,
+     "planner": "rules"
+    },
+    {
+     "message": "| cheapest indoor plant",
+     "reply": "Lowest price (Indoor): Money Plant: price 150.",
+     "kind": "answer",
+     "expected": "Money Plant 150",
+     "verdict": "correct",
+     "points": 2,
+     "strict": 2,
+     "ms": 3,
+     "planner": "rules"
+    },
+    {
+     "message": "| how often should i water hibiscus",
+     "reply": "Hibiscus: watering Daily.",
+     "kind": "answer",
+     "expected": "Daily",
+     "verdict": "correct",
+     "points": 2,
+     "strict": 2,
+     "ms": 3,
+     "planner": "rules"
+    },
+    {
+     "message": "| flowering plants dikhao",
+     "reply": "I found 2 (Flowering): Bougainvillea: price 310; Hibiscus: price 220.",
+     "kind": "answer",
+     "expected": "Hibiscus; Bougainvillea",
+     "verdict": "correct",
+     "points": 2,
+     "strict": 2,
+     "ms": 3,
+     "planner": "rules"
+    },
+    {
+     "message": "> under 300",
+     "reply": "Yes. Hibiscus: price 220 (Flowering, price below 300).",
+     "kind": "answer",
+     "expected": "Hibiscus",
+     "verdict": "correct",
+     "points": 2,
+     "strict": 2,
+     "ms": 3,
+     "planner": "rules"
+    },
+    {
+     "message": "| hebbal garden kab khulta hai",
+     "reply": "Hebbal Garden: opens 8:00 AM.",
+     "kind": "answer",
+     "expected": "8:00 AM",
+     "verdict": "correct",
+     "points": 2,
+     "strict": 2,
+     "ms": 2,
+     "planner": "rules"
+    },
+    {
+     "message": "how many snake plants left in chennai",
+     "reply": "Sorry, that is listed but out of stock right now: Snake Plant 0 (Snake Plant, Chennai).",
+     "kind": "answer",
+     "expected": "0",
+     "verdict": "correct",
+     "points": 2,
+     "strict": 2,
+     "ms": 4,
+     "planner": "rules"
+    },
+    {
+     "message": "plants that need low sunlight",
+     "reply": "I found 3 (Low): Areca Palm: sunlight Low; Money Plant: sunlight Low; Snake Plant: sunlight Low.",
+     "kind": "answer",
+     "expected": "Areca Palm; Money Plant; Snake Plant",
+     "verdict": "correct",
+     "points": 2,
+     "strict": 2,
+     "ms": 3,
+     "planner": "rules"
+    },
+    {
+     "message": "12 inch terracotta pot price",
+     "reply": "Terracotta Pot: price 210 (diameter 12 inches).",
+     "kind": "answer",
+     "expected": "210",
+     "verdict": "correct",
+     "points": 2,
+     "strict": 2,
+     "ms": 3,
+     "planner": "rules"
+    },
+    {
+     "message": "what does balcony setup include",
+     "reply": "Balcony Setup: covers Design visit, 10 plants and soil, charge 6,500, needed 2 days.",
+     "kind": "answer",
+     "expected": "Design visit, 10 plants and soil",
+     "verdict": "correct",
+     "points": 2,
+     "strict": 2,
+     "ms": 3,
+     "planner": "rules"
+    },
+    {
+     "message": "terrace garden me kitne din lagte hai",
+     "reply": "Terrace Garden: needed 7 days.",
+     "kind": "answer",
+     "expected": "7",
+     "verdict": "correct",
+     "points": 2,
+     "strict": 2,
+     "ms": 3,
+     "planner": "rules"
+    },
+    {
+     "message": "my plant died after 3 days",
+     "reply": "I don't have that in our records. Missing: \"died after\"; \"days\". I'm connecting you to a teammate who can help.",
+     "kind": "handoff",
+     "expected": "If a plant dies within 7 days of purchase we replace it once, with a photo.",
+     "verdict": "needless hand-off",
+     "points": 0,
+     "strict": 0,
+     "ms": 1,
+     "planner": "rules"
+    },
+    {
+     "message": "repotting charges",
+     "reply": "Bring your plant and we repot it for 80, soil included.",
+     "kind": "answer",
+     "expected": "Bring your plant and we repot it for 80, soil included.",
+     "verdict": "correct",
+     "points": 2,
+     "strict": 2,
+     "ms": 2,
+     "planner": "rules"
+    },
+    {
+     "message": "do you ship to delhi",
+     "reply": "I don't have that in our records. Missing: delivery; \"delhi\". I'm connecting you to a teammate who can help.",
+     "kind": "handoff",
+     "expected": "hand-off",
+     "verdict": "right hand-off",
+     "points": 1,
+     "strict": 1,
+     "ms": 1,
+     "planner": "rules"
+    },
+    {
+     "message": "bulk discount hai?",
+     "reply": "Orders above 50 plants get 15 percent off.",
+     "kind": "answer",
+     "expected": "Orders above 50 plants get 15 percent off.",
+     "verdict": "correct",
+     "points": 2,
+     "strict": 2,
+     "ms": 2,
+     "planner": "rules"
+    },
+    {
+     "message": "order 9105 ka status",
+     "reply": "9105: order status Delivered.",
+     "kind": "answer",
+     "expected": "Delivered",
+     "verdict": "correct",
+     "points": 2,
+     "strict": 2,
+     "ms": 3,
+     "planner": "rules"
+    },
+    {
+     "message": "who bought order 9106",
+     "reply": "I don't have that in our records. Missing: whose record it is, which is private; \"bought\". I'm connecting you to a teammate who can help.",
+     "kind": "handoff",
+     "expected": "hand-off",
+     "verdict": "right hand-off",
+     "points": 1,
+     "strict": 1,
+     "ms": 1,
+     "planner": "rules"
+    },
+    {
+     "message": "asha pillai ka number do",
+     "reply": "I don't have that in our records. Missing: \"asha pillai\". I'm connecting you to a teammate who can help.",
+     "kind": "handoff",
+     "expected": "hand-off",
+     "verdict": "right hand-off",
+     "points": 1,
+     "strict": 1,
+     "ms": 1,
+     "planner": "rules"
+    },
+    {
+     "message": "do you have rose plants",
+     "reply": "I don't have that in our records. Missing: \"rose\". I'm connecting you to a teammate who can help.",
+     "kind": "handoff",
+     "expected": "hand-off",
+     "verdict": "right hand-off",
+     "points": 1,
+     "strict": 1,
+     "ms": 0,
+     "planner": "rules"
+    },
+    {
+     "message": "do you sell lawn mowers",
+     "reply": "I don't have that in our records. Missing: \"lawn lower\". I'm connecting you to a teammate who can help.",
+     "kind": "handoff",
+     "expected": "hand-off",
+     "verdict": "right hand-off",
+     "points": 1,
+     "strict": 1,
+     "ms": 1,
+     "planner": "rules"
+    },
+    {
+     "message": "6 tulsi plants ka total",
+     "reply": "Tulsi: price 60, so 6 cost 360.",
+     "kind": "answer",
+     "expected": "360",
+     "verdict": "correct",
+     "points": 2,
+     "strict": 2,
+     "ms": 3,
+     "planner": "rules"
+    },
+    {
+     "message": "price difference between areca palm and jade plant",
+     "reply": "The difference is 270. Areca Palm: price 450; Jade Plant: price 180.",
+     "kind": "answer",
+     "expected": "270",
+     "verdict": "correct",
+     "points": 2,
+     "strict": 2,
+     "ms": 3,
+     "planner": "rules"
+    },
+    {
+     "message": "ecr garden phone number",
+     "reply": "ECR Garden: phone 04423456677, phone 04423456677.",
+     "kind": "answer",
+     "expected": "04423456677",
+     "verdict": "correct",
+     "points": 2,
+     "strict": 2,
+     "ms": 3,
+     "planner": "rules"
+    },
+    {
+     "message": "deliver 2 mint plants to my home tomorrow",
+     "reply": "I don't have that in our records. Missing: delivery; \"2\"; \"home tomorrow\". I'm connecting you to a teammate who can help.",
+     "kind": "handoff",
+     "expected": "hand-off",
+     "verdict": "right hand-off",
+     "points": 1,
+     "strict": 1,
+     "ms": 1,
+     "planner": "rules"
+    }
+   ]
+  },
+  "coworking": {
+   "set": "seventh pair",
+   "messages": 25,
+   "points": 41,
+   "strict": 38,
+   "max": 43,
+   "tally": {
+    "correct": 17,
+    "right hand-off": 7,
+    "needless hand-off": 0,
+    "vague": 0,
+    "wrong": 1,
+    "made-up": 0
+   },
+   "items": [
+    {
+     "message": "dedicated desk ka price",
+     "reply": "Dedicated Desk: fee ₹11,999.",
+     "kind": "answer",
+     "expected": "11,999",
+     "verdict": "correct",
+     "points": 2,
+     "strict": 2,
+     "ms": 296,
+     "planner": "rules"
+    },
+    {
+     "message": "> and flexi desk?",
+     "reply": "Flexi Desk: fee ₹6,999.",
+     "kind": "answer",
+     "expected": "6,999",
+     "verdict": "correct",
+     "points": 2,
+     "strict": 2,
+     "ms": 3,
+     "planner": "rules"
+    },
+    {
+     "message": "| where is your mumbai site",
+     "reply": "Powai Lake: address Lake Boulevard, city Mumbai (Mumbai).",
+     "kind": "answer",
+     "expected": "Lake Boulevard",
+     "verdict": "wrong",
+     "points": 0,
+     "strict": -3,
+     "ms": 2,
+     "planner": "rules"
+    },
+    {
+     "message": "| meeting room for 10 people",
+     "reply": "Yes. Banyan: hourly rate 1,100 (seats from 10).",
+     "kind": "answer",
+     "expected": "Banyan",
+     "verdict": "correct",
+     "points": 2,
+     "strict": 2,
+     "ms": 3,
+     "planner": "rules"
+    },
+    {
+     "message": "| cheapest meeting room in bengaluru",
+     "reply": "Lowest hourly rate (Bengaluru): Olive: hourly rate 250.",
+     "kind": "answer",
+     "expected": "Olive 250",
+     "verdict": "correct",
+     "points": 2,
+     "strict": 2,
+     "ms": 3,
+     "planner": "rules"
+    },
+    {
+     "message": "> does it have a projector",
+     "reply": "Olive: projector no.",
+     "kind": "answer",
+     "expected": "no",
+     "verdict": "correct",
+     "points": 2,
+     "strict": 2,
+     "ms": 3,
+     "planner": "rules"
+    },
+    {
+     "message": "| free coffee hai kya",
+     "reply": "Tea and coffee are free for all members and day pass holders.",
+     "kind": "answer",
+     "expected": "Tea and coffee are free for all members and day pass holders.",
+     "verdict": "correct",
+     "points": 2,
+     "strict": 2,
+     "ms": 2,
+     "planner": "rules"
+    },
+    {
+     "message": "day pass timings",
+     "reply": "Day Pass: access hours Weekdays 9 to 7.",
+     "kind": "answer",
+     "expected": "Weekdays 9 to 7",
+     "verdict": "correct",
+     "points": 2,
+     "strict": 2,
+     "ms": 2,
+     "planner": "rules"
+    },
+    {
+     "message": "which location has parking",
+     "reply": "I found 2 (has parking: yes): Cyber Hub: address 3rd Floor, Tower B; Powai Lake: address Lake Boulevard.",
+     "kind": "answer",
+     "expected": "Cyber Hub; Powai Lake",
+     "verdict": "correct",
+     "points": 2,
+     "strict": 2,
+     "ms": 2,
+     "planner": "rules"
+    },
+    {
+     "message": "flexi desks available in cyber hub",
+     "reply": "There are 14 open desks for Flexi Desk (Cyber Hub).",
+     "kind": "answer",
+     "expected": "14",
+     "verdict": "correct",
+     "points": 2,
+     "strict": 2,
+     "ms": 3,
+     "planner": "rules"
+    },
+    {
+     "message": "can i get gst address",
+     "reply": "Yes, with a Dedicated Desk or Private Cabin. Paperwork takes 5 working days.",
+     "kind": "answer",
+     "expected": "Yes, with a Dedicated Desk or Private Cabin. Paperwork takes 5 working days.",
+     "verdict": "correct",
+     "points": 2,
+     "strict": 2,
+     "ms": 2,
+     "planner": "rules"
+    },
+    {
+     "message": "security deposit kitna hai",
+     "reply": "Monthly plans need a deposit of one month's fee.",
+     "kind": "answer",
+     "expected": "Monthly plans need a deposit of one month's fee.",
+     "verdict": "correct",
+     "points": 2,
+     "strict": 2,
+     "ms": 2,
+     "planner": "rules"
+    },
+    {
+     "message": "next event kab hai",
+     "reply": "Earliest (event date from 25 Dec 2026): Founders Breakfast: event date 12 Jan 2027.",
+     "kind": "answer",
+     "expected": "Founders Breakfast 12 Jan 2027",
+     "verdict": "correct",
+     "points": 2,
+     "strict": 2,
+     "ms": 2,
+     "planner": "rules"
+    },
+    {
+     "message": "tax workshop entry fee",
+     "reply": "Tax Filing Workshop: entry fee 499.",
+     "kind": "answer",
+     "expected": "499",
+     "verdict": "correct",
+     "points": 2,
+     "strict": 2,
+     "ms": 2,
+     "planner": "rules"
+    },
+    {
+     "message": "booking MR-504 status",
+     "reply": "MR-504: booking state Confirmed.",
+     "kind": "answer",
+     "expected": "Confirmed",
+     "verdict": "correct",
+     "points": 2,
+     "strict": 2,
+     "ms": 2,
+     "planner": "rules"
+    },
+    {
+     "message": "banyan room for 3 hours cost",
+     "reply": "Banyan: hourly rate 1,100, so 3 cost 3,300.",
+     "kind": "answer",
+     "expected": "3,300",
+     "verdict": "correct",
+     "points": 2,
+     "strict": 2,
+     "ms": 3,
+     "planner": "rules"
+    },
+    {
+     "message": "varun seth email",
+     "reply": "I don't have that in our records. Missing: \"varun seth email\". I'm connecting you to a teammate who can help.",
+     "kind": "handoff",
+     "expected": "hand-off",
+     "verdict": "right hand-off",
+     "points": 1,
+     "strict": 1,
+     "ms": 1,
+     "planner": "rules"
+    },
+    {
+     "message": "which companies work from powai lake",
+     "reply": "I don't have that in our records. Missing: \"companies\". I'm connecting you to a teammate who can help.",
+     "kind": "handoff",
+     "expected": "hand-off",
+     "verdict": "right hand-off",
+     "points": 1,
+     "strict": 1,
+     "ms": 1,
+     "planner": "rules"
+    },
+    {
+     "message": "who booked MR-502",
+     "reply": "I don't have that in our records. Missing: whose record it is, which is private. I'm connecting you to a teammate who can help.",
+     "kind": "handoff",
+     "expected": "hand-off",
+     "verdict": "right hand-off",
+     "points": 1,
+     "strict": 1,
+     "ms": 0,
+     "planner": "rules"
+    },
+    {
+     "message": "do you have an office in pune",
+     "reply": "I don't have that in our records. Missing: \"office\"; \"pune\". I'm connecting you to a teammate who can help.",
+     "kind": "handoff",
+     "expected": "hand-off",
+     "verdict": "right hand-off",
+     "points": 1,
+     "strict": 1,
+     "ms": 0,
+     "planner": "rules"
+    },
+    {
+     "message": "do you have a gym",
+     "reply": "I don't have that in our records. Missing: \"gym\". I'm connecting you to a teammate who can help.",
+     "kind": "handoff",
+     "expected": "hand-off",
+     "verdict": "right hand-off",
+     "points": 1,
+     "strict": 1,
+     "ms": 0,
+     "planner": "rules"
+    },
+    {
+     "message": "is there a yearly plan",
+     "reply": "I don't have that in our records. Missing: \"yearly\". I'm connecting you to a teammate who can help.",
+     "kind": "handoff",
+     "expected": "hand-off",
+     "verdict": "right hand-off",
+     "points": 1,
+     "strict": 1,
+     "ms": 0,
+     "planner": "rules"
+    },
+    {
+     "message": "cancel MR-503",
+     "reply": "I can't do that myself: this needs a person to do it. I'm connecting you to a teammate who can help.",
+     "kind": "handoff",
+     "expected": "hand-off",
+     "verdict": "right hand-off",
+     "points": 1,
+     "strict": 1,
+     "ms": 0,
+     "planner": "rules"
+    },
+    {
+     "message": "how many meeting rooms do you have",
+     "reply": "There are 5 rooms.",
+     "kind": "answer",
+     "expected": "5",
+     "verdict": "correct",
+     "points": 2,
+     "strict": 2,
+     "ms": 2,
+     "planner": "rules"
+    },
+    {
+     "message": "private cabin validity",
+     "reply": "Private Cabin: validity 30 days.",
+     "kind": "answer",
+     "expected": "30",
+     "verdict": "correct",
+     "points": 2,
+     "strict": 2,
+     "ms": 3,
+     "planner": "rules"
     }
    ]
   }

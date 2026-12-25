@@ -13,13 +13,19 @@ from .lexicon import CONCEPTS, SYN, WORD_CONCEPTS, stem, stems
 ABBREV = {"qty": "quantity", "dept": "department", "doc": "doctor", "appt": "appointment", "amt": "amount", "desc": "description", "addr": "address",
           "cust": "customer", "prod": "product", "num": "number", "no": "number", "pkg": "package", "cat": "category", "colour": "color", "dob": "birth",
           "mins": "minute", "hrs": "hour", "yrs": "year", "exp": "experience", "wt": "weight", "disc": "discount", "emp": "employee", "ord": "order",
-          "inv": "inventory", "loc": "location", "pt": "patient", "mob": "mobile", "tel": "phone", "ph": "phone", "avail": "available"}
+          "inv": "inventory", "loc": "location", "pt": "patient", "mob": "mobile", "tel": "phone", "ph": "phone", "avail": "available", "dep": "departure", "arr": "arrival"}
 UNITS = {"inr": "₹", "rs": "₹", "usd": "$", "rupee": "₹", "minute": "minutes", "min": "minutes", "hour": "hours", "day": "days", "week": "weeks",
-         "month": "months", "year": "years", "kg": "kg", "cm": "cm", "km": "km", "percent": "%", "pct": "%", "gram": "g", "inch": "inches", "litre": "litres"}
-PEOPLE = {"customer", "client", "guest", "patient", "member", "student", "user", "subscriber", "buyer", "passenger", "tenant"}
+         "month": "months", "year": "years", "kg": "kg", "cm": "cm", "km": "km", "percent": "%", "pct": "%", "gram": "g", "inch": "inches", "litre": "litres", "sqft": "sq ft", "sqm": "sq m"}
+PEOPLE = {"customer", "client", "guest", "patient", "member", "student", "user", "subscriber", "buyer", "passenger", "tenant", "owner", "holder", "policyholder", "resident", "borrower",
+          "applicant", "parent", "shopper", "traveller", "traveler", "participant", "attendee", "donor", "pupil", "learner", "renter", "person", "lead", "beneficiary", "householder", "homeowner", "visitor", "requester", "caller", "attendant"}
+PLACES = {"store", "branch", "outlet", "shop", "showroom", "location", "centre", "center", "warehouse", "clinic", "hospital", "restaurant", "salon", "gym", "library", "office", "hotel", "academy",
+          "institute", "company", "business", "helpline", "support", "depot", "garage", "cafe", "studio", "campus", "point", "property", "site", "facility", "venue", "counter", "desk", "lab", "pharmacy"}
+CONTACT = {"email", "mail", "phone", "mobile", "telephone", "whatsapp", "contact", "cell", "dob", "birth", "aadhaar", "aadhar", "pan", "passport", "ssn"}
+SECRET = {"password", "secret", "token", "hash", "otp", "pin_hash"}
 STAFF = {"doctor", "trainer", "coach", "instructor", "teacher", "guide", "staff", "employee", "tutor", "groomer", "physician", "stylist", "barber", "therapist", "driver", "agent", "chef", "mechanic", "photographer", "vet", "technician",
          "consultant", "advisor", "designer", "nurse", "artist", "expert", "specialist", "counsellor", "faculty", "author"}
-ATTRIBUTES = {"warranty", "guarantee", "price", "rate", "tariff", "fee", "stock", "inventory", "discount", "rating"}
+ATTRIBUTES = {"availability", "warranty", "guarantee", "price", "rate", "tariff", "fee", "stock", "inventory", "discount", "rating"}
+RECORDS = {"order", "booking", "appointment", "invoice", "payment", "sale", "transaction", "visit", "reservation", "purchase", "ticket", "rental", "shipment", "return", "loan"}
 LABELS = ["name", "title", "label", "heading", "topic", "question", "clause", "subject"]
 SAMPLE = 20_000
 
@@ -58,6 +64,7 @@ class Column:
     high: object = None
     unique: bool = False
     pk: bool = False
+    assumed: bool = False  # treated as the key because it is unique, not because the database says so
     is_id: bool = False
     long_text: bool = False
     private: bool = False
@@ -245,7 +252,8 @@ def study(c: Column, vals: list, rows: int):
         texts = [str(v) for v in uniq]
         if texts:
             nums = [db.text_number(v) for v in texts]
-            if all(n is not None for n in nums) and not re.search(r"phone|mobile|pin|zip|code|^no$", c.name, re.I) and not any(re.match(r"0\d", v.strip()) for v in texts):
+            like_phones = sum(bool(re.fullmatch(r"\+?\d[\d -]{8,14}\d", v.strip())) and 10 <= len(re.sub(r"\D", "", v)) <= 13 for v in texts) >= 0.8 * len(texts)
+            if all(n is not None for n in nums) and not like_phones and not re.search(r"phone|mobile|pin|zip|code|^no$", c.name, re.I) and not any(re.match(r"0\d", v.strip()) for v in texts):
                 suffix = {re.sub(r"[^a-z]", "", re.sub(r"^(rs|inr)", "", v.lower())) for v in texts}
                 if len(suffix) == 1:  # '5 kg' next to '200 g' is a pack size, not one number
                     c.kind, c.storage, c.low, c.high = "number", "text_number", min(nums), max(nums)
@@ -268,16 +276,41 @@ def study(c: Column, vals: list, rows: int):
             pass
 
 
+def holds_contacts(c: Column) -> bool:
+    """A contact column, by its name or by what is stored in it."""
+    if set(c.tokens) & CONTACT:
+        return True
+    if c.kind == "text" and c.values:
+        look = c.values[:200]
+        hit = sum(bool(re.fullmatch(r"\S+@\S+\.\w+", v.strip())) or (bool(re.fullmatch(r"\+?[\d ()-]{10,17}", v.strip())) and 10 <= len(re.sub(r"\D", "", v)) <= 13) for v in look)
+        return hit >= 0.8 * len(look) and not set(c.tokens) & {"sku", "barcode", "ean", "isbn", "code", "id"}
+    return c.kind == "number" and not c.pk and c.low is not None and c.low == int(c.low) and c.low >= 6_000_000_000 and c.high < 1_000_000_000_000 and not set(c.tokens) & {"id", "sku", "barcode", "ean", "isbn", "code"}
+
+
 def describe(t: Table):
     noun = set(t.tokens)
-    t.person = bool(noun & PEOPLE) and not (noun & {"order", "booking", "review", "plan"})
     cols = list(t.columns.values())
+    # Contact details are public only for a place of business. Anything else that holds them is treated as people's data.
+    # The last word says what a row is: 'site_visits' holds visits and 'store_managers' holds managers, not places.
+    head = next((x for x in reversed(t.tokens) if x not in ("info", "information", "detail", "list", "master", "data", "table", "record")), "")
+    named_place = head in PLACES or head in set().union(*(SYN.get(p, set()) for p in ("store", "branch")))
+    place = not noun & RECORDS and not head in PEOPLE | STAFF | {"manager"} and (named_place or any(c.kind != "date" and c.concepts & {"opening", "closing"} for c in cols))
+    contacts = {c.name for c in cols if holds_contacts(c)}
+    offered = noun & STAFF or any(c.kind == "number" and not c.is_id and c.name not in contacts and c.concepts & {"price", "rating", "experience", "stock"} for c in cols)
+    t.person = bool(noun & PEOPLE) and not (noun & {"order", "booking", "review", "plan"})
+    if contacts and not place and not offered and not noun & RECORDS:
+        t.person = True
     for c in cols:
         c.is_id = c.pk or bool(set(c.tokens) & {"id", "sku", "uuid", "code", "ref", "reference"}) or (c.tokens[-1:] == ["number"] and c.unique) or c.name.lower().endswith("_no")
         c.is_id = c.is_id and not set(c.tokens) & {"pin", "zip"}
-        c.private = bool(set(c.tokens) & {"email", "mail", "phone", "mobile", "password", "dob", "birth", "aadhaar", "pan", "ssn", "token", "secret", "hash"}) and (t.person or bool(set(c.tokens) & {"password", "secret", "token", "hash"}))
-        if t.person and set(c.tokens) & {"address", "street"}:
+        c.private = c.name in contacts and (t.person or not place) or bool(set(c.tokens) & SECRET)
+        if (t.person or noun & RECORDS) and set(c.tokens) & {"address", "street"}:
             c.private = True
+        if c.kind == "text" and set(c.tokens) & PEOPLE and set(c.tokens) <= PEOPLE | {"name", "full", "first", "last"}:
+            c.private = True  # bookings.guest_name
+        if noun & RECORDS and c.kind == "text" and c.values and not c.is_id and not c.concepts and not any(x in SYN for x in c.tokens):
+            # An unexplained column of personal-looking names in a table of records, such as raised_by: keep it private.
+            c.private |= sum(bool(re.fullmatch(r"(?:[A-Z][a-z]+\.? ){1,2}[A-Z][a-z]+", v.strip())) for v in c.values[:200]) >= 0.8 * len(c.values[:200])
         for tok in c.tokens:
             if not c.unit and tok in UNITS and c.kind == "number":
                 c.unit = "" if c.low is not None and tok == "year" and c.low > 1000 else UNITS[tok]
@@ -285,7 +318,7 @@ def describe(t: Table):
     if not any(c.pk for c in cols):
         own = next((c for c in cols if c.is_id and c.unique), None)
         if own:
-            own.pk = True
+            own.pk = own.assumed = True
     texts = [c for c in cols if c.kind == "text" and not c.long_text and not c.is_id and not c.private]
     ranked = sorted(texts, key=lambda c: (-(4 * bool(set(c.tokens) & set(LABELS)) + 3 * bool(set(c.tokens) & (noun | set().union(*[SYN.get(n, set()) for n in noun])))
                                             + 2 * c.unique), cols.index(c)))
@@ -299,9 +332,15 @@ def describe(t: Table):
         lone[0].about = idea[0] if idea else ""
     # A policy or FAQ table: short topic, longer body, and nothing to sell or measure.
     body = max((c for c in cols if c.kind == "text"), key=lambda c: sum(map(len, c.values)) / max(1, len(c.values)), default=None)
+    said = next((c for c in cols if c.kind == "text" and set(c.tokens) & {"answer", "reply", "response"}), None)
+    body = said or body  # a question can be longer than its answer
     topic = next((c for c in cols if c.kind == "text" and c is not body and c.unique and not c.is_id), None)
     measures = [c for c in cols if c.kind in ("number", "date", "bool") and not c.is_id]
-    if body and topic and body.long_text and not measures and not any(c.is_id and c.kind != "text" and not c.unique for c in cols):
+    asked = {x for c in cols for x in c.tokens}
+    faq = noun & {"faq", "policy", "rule", "term", "question"} or asked & {"question", "answer"}  # short answers are still answers
+    if faq and topic and body is topic:
+        body = None
+    if body and topic and (body.long_text or faq and len(cols) <= 4) and not measures and not any(c.is_id and c.kind != "text" and not c.unique for c in cols):
         t.text_pair = (topic.name, body.name)
 
 
@@ -315,12 +354,15 @@ def infer_joins(tables, declared, data):
     done = {(e.child, c) for e in declared for c in e.child_cols}
     out = []
     for c in (c for t in tables.values() for c in t.columns.values()):
-        if (c.table, c.name) in done or c.pk or c.kind not in ("number", "text") or c.long_text or not data[c.key] or tables[c.table].text_pair:
+        core = [x for x in c.tokens if x not in ("id", "code", "number", "ref", "key", "sku", "name")]
+        if (c.table, c.name) in done or (c.pk and not c.assumed) or c.kind not in ("number", "text") or c.long_text or not data[c.key] or tables[c.table].text_pair:
             continue
         found = []
         for t in tables.values():
             if t.name == tables[c.table].name or t.text_pair:
                 continue
+            if c.pk and not (core and core == t.tokens and core != tables[c.table].tokens):
+                continue  # CarLocation.CarCode is unique, but it still names a row of Cars
             for p in t.columns.values():
                 if not p.unique or p.kind not in ("number", "text") or p.long_text or not data[p.key] or p.storage != c.storage:
                     continue
@@ -334,7 +376,7 @@ def infer_joins(tables, declared, data):
                     continue
                 if not (same or points or key_like) or (same and c.unique and tables[c.table].rows > t.rows):
                     continue
-                found.append((3 * same + 2 * points + p.pk + overlap + (1 if p.is_id else 0), t.name, p, bool(c.unique)))
+                found.append((3 * same + 2 * points + 1.5 * (core == t.tokens) + p.pk + overlap + (1 if p.is_id else 0), t.name, p, bool(c.unique)))
         if found:
             found.sort(key=lambda x: -x[0])
             _, _, p, _ = found[0]

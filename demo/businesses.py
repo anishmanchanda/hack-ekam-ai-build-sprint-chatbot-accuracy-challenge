@@ -12,6 +12,10 @@ from pathlib import Path
 DEV = ["furniture", "clinic", "hotel", "gym", "carparts", "courses", "grocer"]
 FIRST_CHECK = ["tours", "petshop", "electronics", "salon"]
 HELD_OUT = ["library", "carrental"]
+FOURTH = ["vetcare", "diner"]  # written after the follow-up, privacy and delivery fixes; first run saved in evaluation/held_out_fourth_run.json
+FIFTH = ["realty", "busline"]  # written after the fourth pair was fixed; first run saved in evaluation/held_out_fifth_run.json
+SIXTH = ["cinema", "laundry"]  # written after the fifth pair was fixed; first run saved in evaluation/held_out_sixth_run.json
+FINAL = ["nursery", "coworking"]  # written last; first run saved in evaluation/held_out_seventh_run.json
 FIRST = "Aarav Diya Kabir Meera Rohan Isha Vikram Anaya Nikhil Tara Farhan Zoya Dev Leela Arjun Sana".split()
 LAST = "Sharma Iyer Khan Reddy Das Mehta Nair Gill Bose Patil Joshi Rao".split()
 
@@ -316,7 +320,7 @@ def salon(r):  # held out: services and stylists linked through a many-to-many t
             + table("salon_rules", "rule_name text, rule_text text", ru))
 
 
-def library(r):  # final held out: copies per branch, loans, membership tiers
+def library(r):  # third pair: copies per branch, loans, membership tiers
     au = [(1, "Kavita Rau"), (2, "Daniel Okoro"), (3, "Sudha Venkat"), (4, "Mark Ellison")]
     bk = [(1, "The Monsoon Ledger", 1, "Fiction", "English", 2019, 312), (2, "Salt and Cedar", 2, "Fiction", "English", 2021, 268), (3, "Everyday Statistics", 4, "Science", "English", 2016, 410),
           (4, "Tamil Kitchen Stories", 3, "Cooking", "Tamil", 2018, 196), (5, "Stars Over Ladakh", 1, "Travel", "English", 2022, 240), (6, "Learn Chess Fast", 4, "Children", "English", 2014, 96),
@@ -333,7 +337,7 @@ def library(r):  # final held out: copies per branch, loans, membership tiers
             + table("event", "event_id int primary key, event_name text, event_date date, starts_at time, branch_id int references branch, spots int", ev) + table("house_info", "topic text, information text", ho))
 
 
-def carrental(r):  # final held out: camel case, text prices, no keys
+def carrental(r):  # third pair: camel case, text prices, no keys
     cl = [(1, "Hatchback", "Rs 1,400", "Rs 3,000"), (2, "Sedan", "Rs 2,100", "Rs 5,000"), (3, "SUV", "Rs 3,600", "Rs 8,000"), (4, "Luxury", "Rs 9,800", "Rs 25,000")]
     ca = [("KA01", "Maruti Swift", 1, "Petrol", "Manual", 5), ("KA02", "Tata Altroz", 1, "Diesel", "Manual", 5), ("KA03", "Honda City", 2, "Petrol", "Automatic", 5), ("KA04", "Hyundai Verna", 2, "Petrol", "Manual", 5),
           ("KA05", "Mahindra XUV700", 3, "Diesel", "Automatic", 7), ("KA06", "Toyota Innova", 3, "Diesel", "Manual", 7), ("KA07", "Mercedes C Class", 4, "Petrol", "Automatic", 5), ("KA08", "Tata Nexon EV", 3, "Electric", "Automatic", 5)]
@@ -349,11 +353,134 @@ def carrental(r):  # final held out: camel case, text prices, no keys
             + table('"Faq"', '"Question" text, "Answer" text', fq))
 
 
+def vetcare(r):  # fourth pair: pet owners' contact details beside public data, no declared keys on visits
+    ow = [(i, n, f"98{r.randrange(10**8):08d}", f"{r.randint(1, 90)} {r.choice(['Lake Road', 'MG Road', 'Temple Street'])}") for i, n in enumerate(["Rohit Shah", "Meena Pillai", "Aditya Rane", "Sunita Ghosh", "Imtiaz Ali", "Karuna Dutt"], 1)]
+    pe = [(1, "Bruno", "Dog", "Boxer", 1), (2, "Misty", "Cat", "Persian", 2), (3, "Coco", "Dog", "Pug", 3), (4, "Kiwi", "Bird", "Budgie", 4), (5, "Simba", "Cat", "Indie", 5), (6, "Rocky", "Dog", "Labrador", 6)]
+    ve = [(1, "Dr Leena Kurup", "Surgery", 11, 900), (2, "Dr Harsh Vora", "Dermatology", 6, 700), (3, "Dr Paul Dsouza", "General", 15, 600), (4, "Dr Ritu Anand", "Dentistry", 8, 800)]
+    ro = [(1, 1, "Mon"), (2, 1, "Thu"), (3, 2, "Tue"), (4, 2, "Sat"), (5, 3, "Mon"), (6, 3, "Wed"), (7, 3, "Fri"), (8, 4, "Sat")]
+    pr = [(1, "Rabies Vaccine", "Vaccination", 450, 15), (2, "Tick Treatment", "Skin", 850, 30), (3, "Teeth Cleaning", "Dental", 1800, 60), (4, "Spay Surgery", "Surgery", 6500, 120), (5, "Puppy Combo Vaccine", "Vaccination", 950, 15), (6, "X-Ray", "Diagnostics", 1200, 20)]
+    me = [(1, "Tick Guard Spray", 380, 14, False), (2, "Joint Care Tablets", 620, 0, True), (3, "Ear Drops", 210, 22, True), (4, "Deworming Syrup", 160, 9, False)]
+    vi = [(3100 + i, r.randint(1, 6), r.randint(1, 4), r.randint(1, 6), dt.date(2026, 12, 20) + dt.timedelta(days=r.randrange(20)), r.choice(["Confirmed", "Completed", "Cancelled"])) for i in range(1, 19)]
+    no = [("Emergency care", "The hospital treats emergencies at any hour. An emergency fee of 1500 applies between 10 pm and 7 am."), ("Cancellation", "Visits can be cancelled free of charge up to 4 hours before the slot."),
+          ("Boarding", "Dogs and cats can stay overnight for 700 per night. Vaccination papers are needed."), ("Payment", "We accept cash, cards and UPI. Pet insurance claims are settled by the insurer.")]
+    return (table("owners", "owner_id int, owner_name text, phone text, street text", ow) + table("pets", "pet_id int, pet_name text, species text, breed text, owner_id int", pe)
+            + table("vets", "vet_id int, vet_name text, field text, years_experience int, consult_fee int", ve) + table("vet_roster", "roster_id int, vet_id int, weekday text", ro)
+            + table("procedures", "proc_id int, proc_name text, category text, price_inr int, duration_min int", pr)
+            + table("medicines", "med_id int, med_name text, price_inr int, units_left int, prescription_required boolean", me)
+            + table("visits", "visit_id int, pet_id int, vet_id int, proc_id int, visit_date date, visit_status text", vi) + table("care_notes", "topic text, note text", no))
+
+
+def diner(r):  # fourth pair: restaurant chain, dietary labels, delivery zones per outlet, prices as text
+    ou = [(1, "Koregaon Kitchen", "Pune", "11:30", "23:00", 70, True), (2, "Bandra Bistro", "Mumbai", "12:00", "23:30", 55, False), (3, "Hinjewadi Express", "Pune", "10:00", "22:00", 30, True)]
+    se = [(1, "Starters"), (2, "Mains"), (3, "Desserts"), (4, "Drinks")]
+    di = [(1, "Paneer Tikka", 1, "Veg", "Medium", "Rs. 280"), (2, "Chicken Wings", 1, "Non-Veg", "Hot", "Rs. 340"), (3, "Hara Bhara Kebab", 1, "Veg", "Mild", "Rs. 240"), (4, "Butter Chicken", 2, "Non-Veg", "Medium", "Rs. 460"),
+          (5, "Dal Makhani", 2, "Veg", "Mild", "Rs. 320"), (6, "Goan Fish Curry", 2, "Non-Veg", "Hot", "Rs. 520"), (7, "Mushroom Biryani", 2, "Vegan", "Medium", "Rs. 360"), (8, "Gulab Jamun", 3, "Veg", "None", "Rs. 120"),
+          (9, "Chocolate Brownie", 3, "Veg", "None", "Rs. 210"), (10, "Mango Lassi", 4, "Veg", "None", "Rs. 140"), (11, "Cold Coffee", 4, "Veg", "None", "Rs. 160")]
+    al = [(2, "Dairy"), (4, "Dairy"), (4, "Nuts"), (6, "Fish"), (9, "Gluten"), (9, "Nuts"), (10, "Dairy")]
+    zo = [(1, "Kalyani Nagar", 30, 35), (1, "Viman Nagar", 45, 45), (2, "Khar", 40, 30), (3, "Wakad", 35, 40)]
+    rs = [(f"TB{200+i}", r.randint(1, 3), dt.date(2026, 12, 26) + dt.timedelta(days=r.randrange(9)), r.randint(2, 8), r.choice(["Rohit Shah", "Nora Fernandes", "Vivek Menon"]), f"97{r.randrange(10**8):08d}", r.choice(["Confirmed", "Waitlisted", "Cancelled"])) for i in range(1, 15)]
+    de = [(1, "Weekday Lunch Deal", "Any main with a drink", "Rs. 399", dt.date(2027, 1, 31)), (2, "Family Feast", "Two starters, three mains and two desserts", "Rs. 1,899", dt.date(2027, 2, 15))]
+    fa = [("Do you take birthday party bookings?", "Yes, groups of 15 or more can book a private area two days ahead."), ("Is outside cake allowed?", "Outside cakes are allowed. There is no cutting charge."), ("Do you have high chairs for kids?", "High chairs are available at every outlet."),
+          ("Which payment methods are accepted?", "Cash, cards and UPI are accepted at all outlets.")]
+    return (table("outlets", "outlet_id int primary key, outlet_name text, city text, opens_at time, closes_at time, seats int, has_parking boolean", ou) + table("menu_sections", "section_id int primary key, section_name text", se)
+            + table("dishes", "dish_id int primary key, dish_name text, section_id int references menu_sections, diet text, spice_level text, price text", di) + table("dish_allergens", "dish_id int references dishes, allergen text", al)
+            + table("delivery_zones", "outlet_id int references outlets, zone text, delivery_fee int, delivery_minutes int", zo)
+            + table("table_reservations", "booking_ref text, outlet_id int references outlets, booked_for date, party_size int, guest_name text, guest_phone text, state text", rs)
+            + table("deals", "deal_id int primary key, deal_name text, includes text, deal_price text, valid_until date", de) + table("faq", "question text, answer text", fa))
+
+
+def realty(r):  # fifth pair: rentals, people under an unusual table name, prices in rupees per month
+    lo = [(1, "Harsh Goenka", "9811002200", "harsh@example.com"), (2, "Pooja Sinha", "9811002201", "pooja@example.com"), (3, "Yusuf Merchant", "9811002202", "yusuf@example.com")]
+    ag = [(1, "Nidhi Kapoor", "Hindi, English", "9900110011"), (2, "Samuel Raj", "Tamil, English", "9900110012")]
+    li = [("P-101", "Sunrise Heights 1BHK", "Baner", "Apartment", 1, 620, 18500, 50000, True, True, dt.date(2027, 1, 5), 1, 1), ("P-102", "Lakeview Villa", "Aundh", "Villa", 4, 2800, 95000, 300000, True, True, dt.date(2027, 2, 1), 2, 1),
+          ("P-103", "Metro Studio", "Hadapsar", "Studio", 1, 380, 12000, 30000, False, False, dt.date(2026, 12, 28), 1, 2), ("P-104", "Green Park 2BHK", "Baner", "Apartment", 2, 980, 27500, 80000, True, False, dt.date(2027, 1, 15), 3, 2),
+          ("P-105", "Orchid Residency 3BHK", "Kothrud", "Apartment", 3, 1450, 41000, 120000, False, True, dt.date(2027, 1, 10), 2, 2), ("P-106", "Hillside Bungalow", "Kothrud", "Villa", 3, 2100, 68000, 200000, True, False, dt.date(2027, 3, 1), 3, 1)]
+    am = [("P-101", "Gym"), ("P-101", "Lift"), ("P-102", "Swimming Pool"), ("P-102", "Garden"), ("P-104", "Lift"), ("P-104", "Power Backup"), ("P-105", "Gym"), ("P-105", "Clubhouse"), ("P-106", "Garden")]
+    vi = [(700 + i, r.choice(li)[0], dt.date(2026, 12, 26) + dt.timedelta(days=r.randrange(12)), r.choice(["Anil Kohli", "Farida Shaikh"]), f"98{r.randrange(10**8):08d}", r.choice(["Scheduled", "Done", "Cancelled"])) for i in range(1, 13)]
+    te = [("Brokerage", "Brokerage is 15 days of rent, paid once at move-in."), ("Notice period", "Either side must give 30 days written notice."), ("Police verification", "We arrange tenant verification. It takes 3 to 5 days."), ("Lock-in", "Most homes have a 6 month lock-in. Leaving earlier costs one month of rent.")]
+    return (table("landlords", "landlord_id int, full_name text, contact_no text, mail_id text", lo) + table("agents", "agent_id int, agent_name text, speaks text, mobile text", ag)
+            + table("listings", "listing_code text, title text, locality text, property_type text, bedrooms int, area_sqft int, monthly_rent int, deposit int, furnished boolean, pet_friendly boolean, available_from date, landlord_id int, agent_id int", li)
+            + table("listing_amenities", "listing_code text, amenity text", am) + table("site_visits", "visit_no int, listing_code text, visit_on date, visitor text, visitor_mobile text, state text", vi)
+            + table("terms", "clause text, explanation text", te))
+
+
+def busline(r):  # fifth pair: routes with two places each, seat classes, fares in a child table, abbreviated names
+    ro = [(1, "Pune", "Goa", 450, 10), (2, "Pune", "Mumbai", 150, 4), (3, "Mumbai", "Surat", 280, 6), (4, "Bengaluru", "Chennai", 350, 7), (5, "Bengaluru", "Mysuru", 145, 3)]
+    bu = [(1, "Night Rider", "AC Sleeper", 30, True), (2, "City Hopper", "Non AC Seater", 45, False), (3, "Royal Cruiser", "AC Seater", 40, True)]
+    tr = [(1, 1, 1, "21:30", "07:30", 12), (2, 2, 3, "07:00", "11:00", 0), (3, 2, 2, "15:00", "19:15", 21), (4, 3, 1, "22:00", "04:00", 5), (5, 4, 3, "08:30", "15:30", 17), (6, 5, 2, "10:00", "13:00", 30)]
+    fa = [(1, 1100), (2, 480), (3, 290), (4, 750), (5, 820), (6, 210)]
+    bk = [(f"PNR{4400+i}", r.randint(1, 6), dt.date(2026, 12, 26) + dt.timedelta(days=r.randrange(10)), r.randint(1, 4), r.choice(["Confirmed", "Waitlisted", "Cancelled"]), f"99{r.randrange(10**8):08d}") for i in range(1, 16)]
+    ru = [("Luggage", "Each passenger may carry 15 kg free. Extra bags cost 10 per kg."), ("Cancellation", "Cancel 12 hours before departure for an 80 percent refund. Later cancellations are not refunded."), ("Pets", "Pets are not allowed on any bus."), ("Child fare", "Children under 5 travel free without a seat.")]
+    return (table("routes", "route_id int primary key, origin text, destination text, distance_km int, travel_hours int", ro) + table("buses", "bus_id int primary key, bus_name text, bus_type text, total_seats int, charging_point boolean", bu)
+            + table("trips", "trip_id int primary key, route_id int references routes, bus_id int references buses, dep_time time, arr_time time, seats_left int", tr) + table("fares", "trip_id int references trips, fare_inr int", fa)
+            + table("bookings", "pnr text primary key, trip_id int references trips, travel_date date, seats_booked int, booking_status text, passenger_mobile text", bk) + table("travel_rules", "topic text, rule text", ru))
+
+
+def cinema(r):  # sixth pair: shows link films and halls, ticket classes in their own table, dates native
+    fi = [(1, "Monsoon Express", "Hindi", "Drama", 138, "UA", 4.3), (2, "Iron Harbour", "English", "Action", 122, "A", 3.9), (3, "Chhota Jasoos", "Hindi", "Comedy", 105, "U", 4.6), (4, "Kadal Paatu", "Tamil", "Romance", 146, "U", 4.1)]
+    ha = [(1, "Screen 1", 180, True), (2, "Screen 2", 120, False), (3, "Gold Lounge", 40, True)]
+    d = dt.date(2026, 12, 26)
+    sh = [(1, 1, 1, d, "10:00", 64), (2, 1, 3, d, "19:30", 6), (3, 2, 1, d, "22:15", 88), (4, 3, 2, d, "13:00", 0), (5, 3, 2, d + dt.timedelta(1), "11:15", 73), (6, 4, 1, d + dt.timedelta(1), "16:40", 102)]
+    ti = [(1, "Regular", 220), (2, "Premium", 340), (3, "Recliner", 650)]
+    sn = [(1, "Salted Popcorn", "Large", 260), (2, "Caramel Popcorn", "Large", 310), (3, "Nachos", "Regular", 190), (4, "Cola", "Regular", 120), (5, "Veg Burger", "Regular", 180)]
+    bk = [(f"BMX{70+i}", r.randint(1, 6), r.choice(["Rohit Shah", "Leela Bose", "Imran Gill"]), f"96{r.randrange(10**8):08d}", r.randint(1, 5), r.choice(["Paid", "Refunded", "Pending"])) for i in range(1, 15)]
+    ru = [("Refunds", "Tickets can be refunded up to 2 hours before the show. A fee of 30 per ticket is kept."), ("Outside food", "Outside food and drinks are not allowed inside the cinema."), ("Age limit", "Films rated A are only for viewers aged 18 or older. Carry a photo ID."), ("Parking", "Parking costs 50 for cars and 20 for two wheelers for the first 3 hours.")]
+    return (table("films", "film_id int primary key, film_title text, language text, genre text, runtime_min int, certificate text, viewer_rating numeric(2,1)", fi) + table("halls", "hall_id int primary key, hall_name text, seats int, dolby_sound boolean", ha)
+            + table("shows", "show_id int primary key, film_id int references films, hall_id int references halls, show_date date, start_time time, seats_left int", sh)
+            + table("ticket_classes", "class_id int primary key, class_name text, price int", ti) + table("snacks", "snack_id int primary key, snack_name text, size text, price int", sn)
+            + table("bookings", "booking_code text primary key, show_id int references shows, booked_by text, mobile text, seats int, payment_status text", bk) + table("house_rules", "topic text, rule text", ru))
+
+
+def laundry(r):  # sixth pair: a price matrix of garment by service, camel case, no keys, prices as text
+    ga = [(1, "Shirt", "Daily Wear"), (2, "Saree", "Ethnic"), (3, "Suit 2 Piece", "Formal"), (4, "Blanket Double", "Home"), (5, "Curtain Panel", "Home"), (6, "Lehenga", "Ethnic")]
+    se = [(1, "Wash and Iron", 48), (2, "Dry Cleaning", 72), (3, "Steam Press", 24)]
+    base = {1: (35, 90, 15), 2: (120, 260, 70), 3: (None, 420, 110), 4: (240, 480, None), 5: (90, 210, 40), 6: (None, 850, 200)}
+    pr = [(g, s, f"INR {base[g][s - 1]}") for g in base for s in (1, 2, 3) if base[g][s - 1]]
+    br = [(1, "Kothrud Counter", "Pune", "09:00", "20:00", "Tuesday", "020-4455661"), (2, "Andheri Counter", "Mumbai", "08:30", "21:00", "Monday", "022-4455662")]
+    ar = [(1, "Karve Nagar", 40), (1, "Warje", 60), (2, "Versova", 50)]
+    od = [(8800 + i, r.randint(1, 2), dt.date(2026, 12, 15) + dt.timedelta(days=r.randrange(9)), dt.date(2026, 12, 26) + dt.timedelta(days=r.randrange(5)), r.choice(["Received", "In Process", "Ready", "Delivered"]), r.choice([240, 380, 520, 910]), r.choice(["Rohit Shah", "Asha Pillai"])) for i in range(1, 17)]
+    fq = [("Do you pick up from home?", "Yes, pickup is free on orders above 500."), ("What if a garment is damaged?", "We pay up to 5 times the cleaning charge of that garment."), ("How long do you keep unclaimed clothes?", "Clothes are kept for 60 days."), ("Do you have express service?", "Express service is ready in 12 hours and costs double.")]
+    return (table('"Garments"', '"GarmentID" int, "GarmentName" text, "GarmentGroup" text', ga) + table('"Services"', '"ServiceID" int, "ServiceName" text, "TurnaroundHours" int', se) + table('"RateCard"', '"GarmentID" int, "ServiceID" int, "Rate" text', pr)
+            + table('"Counters"', '"CounterID" int, "CounterName" text, "City" text, "OpensAt" time, "ClosesAt" time, "WeeklyOff" text, "Phone" text', br) + table('"DeliveryAreas"', '"CounterID" int, "Area" text, "DeliveryCharge" int', ar)
+            + table('"LaundryOrders"', '"OrderNo" int, "CounterID" int, "ReceivedOn" date, "DueOn" date, "Status" text, "Amount" int, "CustomerName" text', od) + table('"FAQ"', '"Question" text, "Answer" text', fq))
+
+
+def nursery(r):  # seventh pair: plants with care traits, pots, stock per garden centre, half the keys undeclared
+    pl = [(1, "Areca Palm", "Indoor", "Low", "Twice a week", 450, True), (2, "Money Plant", "Indoor", "Low", "Once a week", 150, False), (3, "Hibiscus", "Flowering", "High", "Daily", 220, True), (4, "Snake Plant", "Indoor", "Low", "Every two weeks", 380, False),
+          (5, "Tulsi", "Herb", "High", "Daily", 60, True), (6, "Bougainvillea", "Flowering", "High", "Twice a week", 310, True), (7, "Mint", "Herb", "Medium", "Daily", 50, True), (8, "Jade Plant", "Succulent", "Medium", "Once a week", 180, False)]
+    po = [(1, "Terracotta Pot", 8, "Clay", 120), (2, "Terracotta Pot", 12, "Clay", 210), (3, "Hanging Basket", 10, "Plastic", 160), (4, "Ceramic Planter", 6, "Ceramic", 340)]
+    gc = [(1, "Hebbal Garden", "Bengaluru", "8:00 AM", "7:00 PM", "08041223344"), (2, "ECR Garden", "Chennai", "7:30 AM", "6:30 PM", "04423456677")]
+    st = [(p[0], g, r.choice([0, 3, 7, 12, 25])) for p in pl for g in (1, 2)]
+    gd = [(1, "Balcony Setup", "Design visit, 10 plants and soil", 6500, 2), (2, "Monthly Maintenance", "Pruning, feeding and pest check", 1200, 1), (3, "Terrace Garden", "Design, drainage, 40 plants", 38000, 7)]
+    sa = [(9100 + i, r.choice(["Asha Pillai", "Kiran Rao", "Nora Fernandes"]), f"95{r.randrange(10**8):08d}", r.randint(1, 8), r.randint(1, 5), dt.date(2026, 12, 10) + dt.timedelta(days=r.randrange(14)), r.choice(["Packed", "Dispatched", "Delivered"])) for i in range(1, 15)]
+    ti = [("Plant guarantee", "If a plant dies within 7 days of purchase we replace it once, with a photo."), ("Repotting", "Bring your plant and we repot it for 80, soil included."), ("Bulk orders", "Orders above 50 plants get 15 percent off."), ("Shipping", "We ship within Karnataka and Tamil Nadu only. Shipping takes 2 to 4 days.")]
+    return (table("plants", "plant_id int primary key, plant_name text, plant_type text, sunlight text, watering text, price int, pet_safe boolean", pl) + table("pots", "pot_id int primary key, pot_name text, diameter_inch int, material text, price int", po)
+            + table("garden_centres", "centre_id int, centre_name text, city text, opens text, closes text, phone text", gc) + table("plant_stock", "plant_id int, centre_id int, qty int", st)
+            + table("garden_services", "service_id int primary key, service_name text, covers text, charge int, days_needed int", gd) + table("sales_orders", "order_no int, buyer_name text, buyer_phone text, plant_id int, qty int, ordered_on date, order_status text", sa)
+            + table("good_to_know", "topic text, detail text", ti))
+
+
+def coworking(r):  # seventh pair: locations, desk plans, meeting rooms priced by the hour, members with companies
+    lo = [(1, "Cyber Hub", "Gurugram", "3rd Floor, Tower B", 120, True), (2, "Residency Road", "Bengaluru", "18 Residency Road", 80, False), (3, "Powai Lake", "Mumbai", "Lake Boulevard", 60, True)]
+    dp = [(1, "Day Pass", 599, 1, "Weekdays 9 to 7"), (2, "Flexi Desk", 6999, 30, "All days 8 to 10"), (3, "Dedicated Desk", 11999, 30, "24 hours"), (4, "Private Cabin", 42000, 30, "24 hours")]
+    mr = [(1, "Neem", 1, 4, 400, False), (2, "Banyan", 1, 12, 1100, True), (3, "Cedar", 2, 6, 550, True), (4, "Teak", 3, 8, 800, True), (5, "Olive", 2, 2, 250, False)]
+    de = [(1, 1, 9), (1, 2, 14), (1, 3, 0), (2, 2, 6), (2, 3, 4), (3, 1, 11), (3, 4, 1)]
+    me = [(1, "Varun Seth", "varun@pixelworks.example", "Pixelworks", 3, 1), (2, "Lata Menon", "lata@brightbooks.example", "Bright Books", 2, 2), (3, "Omar Farooq", "omar@orbit.example", "Orbit Labs", 4, 3)]
+    rb = [(f"MR-{500+i}", r.randint(1, 5), r.randint(1, 3), dt.date(2026, 12, 26) + dt.timedelta(days=r.randrange(8)), r.choice(["10:00", "14:00", "16:30"]), r.choice(["Confirmed", "Cancelled", "Pending"])) for i in range(1, 13)]
+    ev = [(1, "Founders Breakfast", 1, dt.date(2027, 1, 12), 0), (2, "Tax Filing Workshop", 2, dt.date(2027, 1, 20), 499), (3, "Design Meetup", 3, dt.date(2027, 2, 3), 0)]
+    fq = [("Is there free coffee?", "Tea and coffee are free for all members and day pass holders."), ("Can I bring a guest?", "Each member can bring one guest for up to 2 hours."), ("Is there a security deposit?", "Monthly plans need a deposit of one month's fee."), ("Can I use the address for GST registration?", "Yes, with a Dedicated Desk or Private Cabin. Paperwork takes 5 working days.")]
+    return (table("sites", "site_id int primary key, site_name text, city text, address text, total_seats int, has_parking boolean", lo) + table("desk_plans", "plan_id int primary key, plan_name text, fee_inr int, validity_days int, access_hours text", dp)
+            + table("meeting_rooms", "room_id int primary key, room_name text, site_id int references sites, seats int, hourly_rate int, projector boolean", mr) + table("desk_availability", "site_id int references sites, plan_id int references desk_plans, open_desks int", de)
+            + table("members", "member_id int primary key, full_name text, email text, company text, plan_id int references desk_plans, site_id int references sites", me)
+            + table("room_bookings", "booking_id text primary key, room_id int references meeting_rooms, member_id int references members, booked_date date, slot time, booking_state text", rb)
+            + table("community_events", "event_id int primary key, event_name text, site_id int references sites, event_date date, entry_fee int", ev) + table("faqs", "question text, answer text", fq))
+
+
 def build(out: Path):
     out.mkdir(parents=True, exist_ok=True)
-    for name in DEV + FIRST_CHECK + HELD_OUT:
+    for name in DEV + FIRST_CHECK + HELD_OUT + FOURTH + FIFTH + SIXTH + FINAL:
         (out / f"{name}.sql").write_text(globals()[name](random.Random(f"seed-{name}")), encoding="utf8")
-    return DEV + FIRST_CHECK + HELD_OUT
+    return DEV + FIRST_CHECK + HELD_OUT + FOURTH + FIFTH + SIXTH + FINAL
 
 
 if __name__ == "__main__":

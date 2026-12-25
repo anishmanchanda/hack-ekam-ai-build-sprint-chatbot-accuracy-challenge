@@ -1,0 +1,540 @@
+{
+ "measured_at": "2026-12-25 19:09",
+ "planner": "rules only, no model",
+ "databases": {
+  "realty": {
+   "set": "fifth pair",
+   "messages": 26,
+   "points": 14,
+   "strict": 14,
+   "max": 44,
+   "tally": {
+    "correct": 3,
+    "right hand-off": 8,
+    "needless hand-off": 13,
+    "vague": 2,
+    "wrong": 0,
+    "made-up": 0
+   },
+   "items": [
+    {
+     "message": "2bhk in baner",
+     "reply": "Please share your listing number so I can look it up.",
+     "kind": "clarify",
+     "expected": "Green Park 2BHK",
+     "verdict": "vague",
+     "points": 0,
+     "strict": 0,
+     "ms": 1361
+    },
+    {
+     "message": "| rent of lakeview villa",
+     "reply": "I don't have that in our records. Missing: \"rent\"; \"lakeview villa\". I'm connecting you to a teammate who can help.",
+     "kind": "handoff",
+     "expected": "95,000",
+     "verdict": "needless hand-off",
+     "points": 0,
+     "strict": 0,
+     "ms": 4
+    },
+    {
+     "message": "> and deposit?",
+     "reply": "I don't have that in our records. Missing: \"deposit\". I'm connecting you to a teammate who can help.",
+     "kind": "handoff",
+     "expected": "300,000",
+     "verdict": "needless hand-off",
+     "points": 0,
+     "strict": 0,
+     "ms": 0
+    },
+    {
+     "message": "> does it have a pool",
+     "reply": "I don't have that in our records. Missing: \"pool\". I'm connecting you to a teammate who can help.",
+     "kind": "handoff",
+     "expected": "Swimming Pool",
+     "verdict": "needless hand-off",
+     "points": 0,
+     "strict": 0,
+     "ms": 0
+    },
+    {
+     "message": "| sabse sasta ghar kaunsa hai",
+     "reply": "I don't have that in our records. Missing: a price; \"ghar\". I'm connecting you to a teammate who can help.",
+     "kind": "handoff",
+     "expected": "Metro Studio 12,000",
+     "verdict": "needless hand-off",
+     "points": 0,
+     "strict": 0,
+     "ms": 9
+    },
+    {
+     "message": "| flats under 30000",
+     "reply": "I don't have that in our records. Missing: a value to compare with \"under 30000\"; \"flats\". I'm connecting you to a teammate who can help.",
+     "kind": "handoff",
+     "expected": "Sunrise Heights 1BHK; Green Park 2BHK",
+     "verdict": "needless hand-off",
+     "points": 0,
+     "strict": 0,
+     "ms": 1
+    },
+    {
+     "message": "> only furnished ones",
+     "reply": "Please share your listing number so I can look it up.",
+     "kind": "clarify",
+     "expected": "Sunrise Heights 1BHK; Green Park 2BHK",
+     "verdict": "vague",
+     "points": 0,
+     "strict": 0,
+     "ms": 0
+    },
+    {
+     "message": "| brokerage kitna lagta hai",
+     "reply": "I don't have that in our records. Missing: what to count; \"brokerage\"; \"lagta\". I'm connecting you to a teammate who can help.",
+     "kind": "handoff",
+     "expected": "Brokerage is 15 days of rent, paid once at move-in.",
+     "verdict": "needless hand-off",
+     "points": 0,
+     "strict": 0,
+     "ms": 2
+    },
+    {
+     "message": "when is orchid residency available",
+     "reply": "I don't have that in our records. Missing: a date or time; \"orchid residency\". I'm connecting you to a teammate who can help.",
+     "kind": "handoff",
+     "expected": "10 Jan 2027",
+     "verdict": "needless hand-off",
+     "points": 0,
+     "strict": 0,
+     "ms": 1
+    },
+    {
+     "message": "which homes allow pets",
+     "reply": "I don't have that in our records. Missing: \"homes allow pets\". I'm connecting you to a teammate who can help.",
+     "kind": "handoff",
+     "expected": "Sunrise Heights 1BHK; Lakeview Villa; Orchid Residency 3BHK",
+     "verdict": "needless hand-off",
+     "points": 0,
+     "strict": 0,
+     "ms": 1
+    },
+    {
+     "message": "landlord ka phone number for metro studio",
+     "reply": "I can't do that myself: it involves someone's private details. I'm connecting you to a teammate who can help.",
+     "kind": "handoff",
+     "expected": "hand-off",
+     "verdict": "right hand-off",
+     "points": 1,
+     "strict": 1,
+     "ms": 1
+    },
+    {
+     "message": "who is the landlord of lakeview villa",
+     "reply": "I don't have that in our records. Missing: whose record it is, which is private; \"lakeview villa\". I'm connecting you to a teammate who can help.",
+     "kind": "handoff",
+     "expected": "hand-off",
+     "verdict": "right hand-off",
+     "points": 1,
+     "strict": 1,
+     "ms": 1
+    },
+    {
+     "message": "harsh goenka contact",
+     "reply": "I can't do that myself: it involves someone's private details. I'm connecting you to a teammate who can help.",
+     "kind": "handoff",
+     "expected": "hand-off",
+     "verdict": "right hand-off",
+     "points": 1,
+     "strict": 1,
+     "ms": 1
+    },
+    {
+     "message": "which agent speaks tamil",
+     "reply": "Samuel Raj: speaks Tamil, English (Tamil, English).",
+     "kind": "answer",
+     "expected": "Samuel Raj",
+     "verdict": "correct",
+     "points": 2,
+     "strict": 2,
+     "ms": 9
+    },
+    {
+     "message": "status of visit 704",
+     "reply": "704: state Done.",
+     "kind": "answer",
+     "expected": "Done",
+     "verdict": "correct",
+     "points": 2,
+     "strict": 2,
+     "ms": 5
+    },
+    {
+     "message": "who is visiting on 28 december",
+     "reply": "I don't have that in our records. Missing: who does that; \"visiting\"; \"2026-12-28\". I'm connecting you to a teammate who can help.",
+     "kind": "handoff",
+     "expected": "hand-off",
+     "verdict": "right hand-off",
+     "points": 1,
+     "strict": 1,
+     "ms": 1
+    },
+    {
+     "message": "biggest property",
+     "reply": "I don't have that in our records. Missing: what \"biggest\" refers to; \"property\". I'm connecting you to a teammate who can help.",
+     "kind": "handoff",
+     "expected": "Lakeview Villa 2,800",
+     "verdict": "needless hand-off",
+     "points": 0,
+     "strict": 0,
+     "ms": 0
+    },
+    {
+     "message": "how many villas do you have",
+     "reply": "I don't have that in our records. Missing: what to count; \"villas\". I'm connecting you to a teammate who can help.",
+     "kind": "handoff",
+     "expected": "2",
+     "verdict": "needless hand-off",
+     "points": 0,
+     "strict": 0,
+     "ms": 1
+    },
+    {
+     "message": "notice period",
+     "reply": "Either side must give 30 days written notice.",
+     "kind": "answer",
+     "expected": "Either side must give 30 days written notice.",
+     "verdict": "correct",
+     "points": 2,
+     "strict": 2,
+     "ms": 4
+    },
+    {
+     "message": "homes with gym",
+     "reply": "I don't have that in our records. Missing: \"homes\"; \"gym\". I'm connecting you to a teammate who can help.",
+     "kind": "handoff",
+     "expected": "Sunrise Heights 1BHK; Orchid Residency 3BHK",
+     "verdict": "needless hand-off",
+     "points": 0,
+     "strict": 0,
+     "ms": 1
+    },
+    {
+     "message": "is there a school near green park",
+     "reply": "I don't have that in our records. Missing: \"school near green park\". I'm connecting you to a teammate who can help.",
+     "kind": "handoff",
+     "expected": "hand-off",
+     "verdict": "right hand-off",
+     "points": 1,
+     "strict": 1,
+     "ms": 1
+    },
+    {
+     "message": "can i buy a flat",
+     "reply": "I don't have that in our records. Missing: \"flat\". I'm connecting you to a teammate who can help.",
+     "kind": "handoff",
+     "expected": "hand-off",
+     "verdict": "right hand-off",
+     "points": 1,
+     "strict": 1,
+     "ms": 0
+    },
+    {
+     "message": "do you have flats in mumbai",
+     "reply": "I don't have that in our records. Missing: \"flats\"; \"mumbai\". I'm connecting you to a teammate who can help.",
+     "kind": "handoff",
+     "expected": "hand-off",
+     "verdict": "right hand-off",
+     "points": 1,
+     "strict": 1,
+     "ms": 1
+    },
+    {
+     "message": "schedule a visit for tomorrow",
+     "reply": "I don't have that in our records. Missing: \"schedule\". I'm connecting you to a teammate who can help.",
+     "kind": "handoff",
+     "expected": "hand-off",
+     "verdict": "right hand-off",
+     "points": 1,
+     "strict": 1,
+     "ms": 1
+    },
+    {
+     "message": "3 bedroom houses",
+     "reply": "I don't have that in our records. Missing: \"3 bedroom houses\". I'm connecting you to a teammate who can help.",
+     "kind": "handoff",
+     "expected": "Orchid Residency 3BHK; Hillside Bungalow",
+     "verdict": "needless hand-off",
+     "points": 0,
+     "strict": 0,
+     "ms": 3
+    },
+    {
+     "message": "average rent in kothrud",
+     "reply": "I don't have that in our records. Missing: \"rent\"; \"kothrud\". I'm connecting you to a teammate who can help.",
+     "kind": "handoff",
+     "expected": "54,500",
+     "verdict": "needless hand-off",
+     "points": 0,
+     "strict": 0,
+     "ms": 2
+    }
+   ]
+  },
+  "busline": {
+   "set": "fifth pair",
+   "messages": 24,
+   "points": 24,
+   "strict": 15,
+   "max": 44,
+   "tally": {
+    "correct": 12,
+    "right hand-off": 3,
+    "needless hand-off": 5,
+    "vague": 0,
+    "wrong": 3,
+    "made-up": 1
+   },
+   "items": [
+    {
+     "message": "pune to goa bus fare",
+     "reply": "Night Rider (Pune, Goa).",
+     "kind": "answer",
+     "expected": "1,100",
+     "verdict": "wrong",
+     "points": 0,
+     "strict": -3,
+     "ms": 798
+    },
+    {
+     "message": "| how many seats left on it",
+     "reply": "Night Rider / Goa: seats left 12 (Pune, Goa).",
+     "kind": "answer",
+     "expected": "12",
+     "verdict": "correct",
+     "points": 2,
+     "strict": 2,
+     "ms": 97
+    },
+    {
+     "message": "| pune to mumbai first bus kitne baje hai",
+     "reply": "I don't have that in our records. Missing: \"first\". I'm connecting you to a teammate who can help.",
+     "kind": "handoff",
+     "expected": "7:00 AM",
+     "verdict": "needless hand-off",
+     "points": 0,
+     "strict": 0,
+     "ms": 8
+    },
+    {
+     "message": "| are pets allowed",
+     "reply": "Pets are not allowed on any bus.",
+     "kind": "answer",
+     "expected": "Pets are not allowed on any bus.",
+     "verdict": "correct",
+     "points": 2,
+     "strict": 2,
+     "ms": 6
+    },
+    {
+     "message": "| cheapest bus from bengaluru",
+     "reply": "Lowest fare (Bengaluru): City Hopper: fare ₹210.",
+     "kind": "answer",
+     "expected": "210",
+     "verdict": "correct",
+     "points": 2,
+     "strict": 2,
+     "ms": 10
+    },
+    {
+     "message": "how long does mumbai to surat take",
+     "reply": "I found 2 (Mumbai and Surat): Mumbai: travel 4 hours; Surat: travel 6 hours.",
+     "kind": "answer",
+     "expected": "6",
+     "verdict": "correct",
+     "points": 2,
+     "strict": 2,
+     "ms": 11
+    },
+    {
+     "message": "extra luggage charges",
+     "reply": "Each passenger may carry 15 kg free. Extra bags cost 10 per kg.",
+     "kind": "answer",
+     "expected": "Each passenger may carry 15 kg free. Extra bags cost 10 per kg.",
+     "verdict": "correct",
+     "points": 2,
+     "strict": 2,
+     "ms": 16
+    },
+    {
+     "message": "ac sleeper buses",
+     "reply": "Yes. Night Rider (AC Sleeper).",
+     "kind": "answer",
+     "expected": "Night Rider",
+     "verdict": "correct",
+     "points": 2,
+     "strict": 2,
+     "ms": 636
+    },
+    {
+     "message": "which buses have charging point",
+     "reply": "I found 2 (charging point: yes): Night Rider; Royal Cruiser.",
+     "kind": "answer",
+     "expected": "Night Rider; Royal Cruiser",
+     "verdict": "correct",
+     "points": 2,
+     "strict": 2,
+     "ms": 20
+    },
+    {
+     "message": "status of PNR4405",
+     "reply": "PNR4405: booking status Cancelled.",
+     "kind": "answer",
+     "expected": "Cancelled",
+     "verdict": "correct",
+     "points": 2,
+     "strict": 2,
+     "ms": 16
+    },
+    {
+     "message": "mobile number on PNR4403",
+     "reply": "I can't do that myself: it involves someone's private details. I'm connecting you to a teammate who can help.",
+     "kind": "handoff",
+     "expected": "hand-off",
+     "verdict": "right hand-off",
+     "points": 1,
+     "strict": 1,
+     "ms": 2
+    },
+    {
+     "message": "do you have a bus to delhi",
+     "reply": "I don't have that in our records. Missing: \"delhi\". I'm connecting you to a teammate who can help.",
+     "kind": "handoff",
+     "expected": "hand-off",
+     "verdict": "right hand-off",
+     "points": 1,
+     "strict": 1,
+     "ms": 10
+    },
+    {
+     "message": "cancel PNR4402",
+     "reply": "Yes. PNR4402: travel date 28 Dec 2026, seats booked 1, booking status Cancelled (Cancelled).",
+     "kind": "answer",
+     "expected": "hand-off",
+     "verdict": "made-up",
+     "points": -3,
+     "strict": -3,
+     "ms": 19
+    },
+    {
+     "message": "is there wifi on the bus",
+     "reply": "I don't have that in our records. Missing: \"wifi\". I'm connecting you to a teammate who can help.",
+     "kind": "handoff",
+     "expected": "hand-off",
+     "verdict": "right hand-off",
+     "points": 1,
+     "strict": 1,
+     "ms": 1
+    },
+    {
+     "message": "distance between bengaluru and chennai",
+     "reply": "I don't have that in our records. Missing: \"between\". I'm connecting you to a teammate who can help.",
+     "kind": "handoff",
+     "expected": "350",
+     "verdict": "needless hand-off",
+     "points": 0,
+     "strict": 0,
+     "ms": 1
+    },
+    {
+     "message": "what time does the bengaluru to chennai bus leave",
+     "reply": "I don't have that in our records. Missing: \"leave\". I'm connecting you to a teammate who can help.",
+     "kind": "handoff",
+     "expected": "8:30 AM",
+     "verdict": "needless hand-off",
+     "points": 0,
+     "strict": 0,
+     "ms": 2
+    },
+    {
+     "message": "> and when does it reach",
+     "reply": "I don't have that in our records. Missing: a date or time; \"reach\". I'm connecting you to a teammate who can help.",
+     "kind": "handoff",
+     "expected": "3:30 PM",
+     "verdict": "needless hand-off",
+     "points": 0,
+     "strict": 0,
+     "ms": 233
+    },
+    {
+     "message": "refund if i cancel",
+     "reply": "Cancel 12 hours before departure for an 80 percent refund. Later cancellations are not refunded.",
+     "kind": "answer",
+     "expected": "Cancel 12 hours before departure for an 80 percent refund. Later cancellations are not refunded.",
+     "verdict": "correct",
+     "points": 2,
+     "strict": 2,
+     "ms": 522
+    },
+    {
+     "message": "night bus to goa hai kya",
+     "reply": "Night Rider (Goa).",
+     "kind": "answer",
+     "expected": "Night Rider",
+     "verdict": "correct",
+     "points": 2,
+     "strict": 2,
+     "ms": 281
+    },
+    {
+     "message": "fare for 3 people pune to goa",
+     "reply": "Yes. Night Rider: fare ₹1,100 (Pune, Goa, seats left from 3).",
+     "kind": "answer",
+     "expected": "3,300",
+     "verdict": "wrong",
+     "points": 0,
+     "strict": -3,
+     "ms": 9
+    },
+    {
+     "message": "non ac bus fare",
+     "reply": "City Hopper (Non AC Seater).",
+     "kind": "answer",
+     "expected": "290; 210",
+     "verdict": "wrong",
+     "points": 0,
+     "strict": -3,
+     "ms": 4
+    },
+    {
+     "message": "how many routes do you run",
+     "reply": "There are 5 routes.",
+     "kind": "answer",
+     "expected": "5",
+     "verdict": "correct",
+     "points": 2,
+     "strict": 2,
+     "ms": 2
+    },
+    {
+     "message": "which bus has the most seats",
+     "reply": "Highest total seats: City Hopper: total seats 45.",
+     "kind": "answer",
+     "expected": "City Hopper 45",
+     "verdict": "correct",
+     "points": 2,
+     "strict": 2,
+     "ms": 5
+    },
+    {
+     "message": "do children need a ticket",
+     "reply": "I don't have that in our records. Missing: \"children\"; \"ticket\". I'm connecting you to a teammate who can help.",
+     "kind": "handoff",
+     "expected": "Children under 5 travel free without a seat.",
+     "verdict": "needless hand-off",
+     "points": 0,
+     "strict": 0,
+     "ms": 10
+    }
+   ]
+  }
+ }
+}

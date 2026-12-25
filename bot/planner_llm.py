@@ -24,6 +24,7 @@ entity: table whose rows are listed, ranked or counted
 asks: ["table.column"] values to report
 filters: [{"column": "table.column", "op": "in|not_in|eq|lt|lte|gt|gte|between|is", "values": [...], "said": "exact words from the message"}]
 order_by: "table.column" or null, descending: bool, limit: int, group_by: table or null
+position: 2 for 'second cheapest', else 1. times: 3 for 'price of 3 chairs', else 1
 word_links: {"word from the message": "table.column, table name, or operation"} for every word that is not in a filter and carries meaning
 small_talk: [words that carry no condition]
 missing: [things asked for that no table or column holds]
@@ -39,6 +40,8 @@ class Raw(BaseModel):
     order_by: str | None = None
     descending: bool = False
     limit: int = 1
+    position: int = 1
+    times: int = 1
     group_by: str | None = None
     word_links: dict[str, str] = {}
     small_talk: list[str] = []
@@ -114,6 +117,8 @@ def ground(schema: Schema, raw: Raw, message: str, prev: Plan | None = None) -> 
     for k in raw.asks + ([raw.order_by] if raw.order_by else []):
         if not schema.col(k):
             bad.append(f"no column {k}")
+        elif schema.col(k).private or schema.tables[schema.col(k).table].person:
+            bad.append(f"{k} is private and may not be reported")
     if raw.op in ("sum", "avg", "difference") and not raw.asks:
         bad.append(f"{raw.op} needs a column in asks")
     if raw.op == "rank" and not raw.order_by:
@@ -157,6 +162,7 @@ def ground(schema: Schema, raw: Raw, message: str, prev: Plan | None = None) -> 
             continue
         bad.append(f'"{w}" is not tied to any column, value or operation')
     out = Plan(op=raw.op, entity=raw.entity if raw.entity in schema.tables else None, asks=[a for a in raw.asks if schema.col(a)], filters=filters, order_by=raw.order_by,
-               descending=raw.descending, limit=max(1, min(raw.limit, 50)), group_by=raw.group_by if raw.group_by in schema.tables else None, missing=list(raw.missing),
+               descending=raw.descending, limit=max(1, min(raw.limit, 50)), position=max(1, min(raw.position, 3)),
+               times=raw.times if str(raw.times) in words(message) else 1, group_by=raw.group_by if raw.group_by in schema.tables else None, missing=list(raw.missing),
                reason="that is not in our records", links=links, planner="model")
     return out, bad

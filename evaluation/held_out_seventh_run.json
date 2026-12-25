@@ -1,0 +1,591 @@
+{
+ "measured_at": "2026-12-25 19:15",
+ "planner": "rules only, no model",
+ "planned_by_model": 0,
+ "databases": {
+  "nursery": {
+   "set": "final pair",
+   "messages": 25,
+   "points": 32,
+   "strict": 29,
+   "max": 44,
+   "tally": {
+    "correct": 13,
+    "right hand-off": 6,
+    "needless hand-off": 5,
+    "vague": 0,
+    "wrong": 1,
+    "made-up": 0
+   },
+   "items": [
+    {
+     "message": "areca palm price",
+     "reply": "Areca Palm: price 450.",
+     "kind": "answer",
+     "expected": "450",
+     "verdict": "correct",
+     "points": 2,
+     "strict": 2,
+     "ms": 767,
+     "planner": "rules"
+    },
+    {
+     "message": "> is it safe for pets",
+     "reply": "Areca Palm: price 450 (pet safe: yes, pet safe: yes).",
+     "kind": "answer",
+     "expected": "yes",
+     "verdict": "wrong",
+     "points": 0,
+     "strict": -3,
+     "ms": 3,
+     "planner": "rules"
+    },
+    {
+     "message": "| cheapest indoor plant",
+     "reply": "Lowest price (Indoor): Money Plant: price 150.",
+     "kind": "answer",
+     "expected": "Money Plant 150",
+     "verdict": "correct",
+     "points": 2,
+     "strict": 2,
+     "ms": 3,
+     "planner": "rules"
+    },
+    {
+     "message": "| how often should i water hibiscus",
+     "reply": "I don't have that in our records. Missing: \"often\"; \"water\". I'm connecting you to a teammate who can help.",
+     "kind": "handoff",
+     "expected": "Daily",
+     "verdict": "needless hand-off",
+     "points": 0,
+     "strict": 0,
+     "ms": 5,
+     "planner": "rules"
+    },
+    {
+     "message": "| flowering plants dikhao",
+     "reply": "I don't have that in our records. Missing: \"dikhao\". I'm connecting you to a teammate who can help.",
+     "kind": "handoff",
+     "expected": "Hibiscus; Bougainvillea",
+     "verdict": "needless hand-off",
+     "points": 0,
+     "strict": 0,
+     "ms": 1,
+     "planner": "rules"
+    },
+    {
+     "message": "> under 300",
+     "reply": "I can't give you that from our records: what you are asking about. I'm connecting you to a teammate who can help.",
+     "kind": "handoff",
+     "expected": "Hibiscus",
+     "verdict": "needless hand-off",
+     "points": 0,
+     "strict": 0,
+     "ms": 0,
+     "planner": "rules"
+    },
+    {
+     "message": "| hebbal garden kab khulta hai",
+     "reply": "Hebbal Garden: opens 8:00 AM.",
+     "kind": "answer",
+     "expected": "8:00 AM",
+     "verdict": "correct",
+     "points": 2,
+     "strict": 2,
+     "ms": 2,
+     "planner": "rules"
+    },
+    {
+     "message": "how many snake plants left in chennai",
+     "reply": "Sorry, that is listed but out of stock right now: Snake Plant 0 (Snake Plant, Chennai).",
+     "kind": "answer",
+     "expected": "0",
+     "verdict": "correct",
+     "points": 2,
+     "strict": 2,
+     "ms": 3,
+     "planner": "rules"
+    },
+    {
+     "message": "plants that need low sunlight",
+     "reply": "I found 3 (Low): Areca Palm: sunlight Low; Money Plant: sunlight Low; Snake Plant: sunlight Low.",
+     "kind": "answer",
+     "expected": "Areca Palm; Money Plant; Snake Plant",
+     "verdict": "correct",
+     "points": 2,
+     "strict": 2,
+     "ms": 2,
+     "planner": "rules"
+    },
+    {
+     "message": "12 inch terracotta pot price",
+     "reply": "Terracotta Pot: price 210 (diameter 12 inches).",
+     "kind": "answer",
+     "expected": "210",
+     "verdict": "correct",
+     "points": 2,
+     "strict": 2,
+     "ms": 2,
+     "planner": "rules"
+    },
+    {
+     "message": "what does balcony setup include",
+     "reply": "Balcony Setup: covers Design visit, 10 plants and soil, charge 6,500, needed 2 days.",
+     "kind": "answer",
+     "expected": "Design visit, 10 plants and soil",
+     "verdict": "correct",
+     "points": 2,
+     "strict": 2,
+     "ms": 2,
+     "planner": "rules"
+    },
+    {
+     "message": "terrace garden me kitne din lagte hai",
+     "reply": "Terrace Garden: needed 7 days.",
+     "kind": "answer",
+     "expected": "7",
+     "verdict": "correct",
+     "points": 2,
+     "strict": 2,
+     "ms": 3,
+     "planner": "rules"
+    },
+    {
+     "message": "my plant died after 3 days",
+     "reply": "I don't have that in our records. Missing: \"died after\"; \"days\". I'm connecting you to a teammate who can help.",
+     "kind": "handoff",
+     "expected": "If a plant dies within 7 days of purchase we replace it once, with a photo.",
+     "verdict": "needless hand-off",
+     "points": 0,
+     "strict": 0,
+     "ms": 1,
+     "planner": "rules"
+    },
+    {
+     "message": "repotting charges",
+     "reply": "Bring your plant and we repot it for 80, soil included.",
+     "kind": "answer",
+     "expected": "Bring your plant and we repot it for 80, soil included.",
+     "verdict": "correct",
+     "points": 2,
+     "strict": 2,
+     "ms": 2,
+     "planner": "rules"
+    },
+    {
+     "message": "do you ship to delhi",
+     "reply": "I don't have that in our records. Missing: delivery; \"delhi\". I'm connecting you to a teammate who can help.",
+     "kind": "handoff",
+     "expected": "hand-off",
+     "verdict": "right hand-off",
+     "points": 1,
+     "strict": 1,
+     "ms": 0,
+     "planner": "rules"
+    },
+    {
+     "message": "bulk discount hai?",
+     "reply": "I don't have that in our records. Missing: \"bulk discount\". I'm connecting you to a teammate who can help.",
+     "kind": "handoff",
+     "expected": "Orders above 50 plants get 15 percent off.",
+     "verdict": "needless hand-off",
+     "points": 0,
+     "strict": 0,
+     "ms": 0,
+     "planner": "rules"
+    },
+    {
+     "message": "order 9105 ka status",
+     "reply": "9105: order status Delivered.",
+     "kind": "answer",
+     "expected": "Delivered",
+     "verdict": "correct",
+     "points": 2,
+     "strict": 2,
+     "ms": 2,
+     "planner": "rules"
+    },
+    {
+     "message": "who bought order 9106",
+     "reply": "I don't have that in our records. Missing: whose record it is, which is private; \"bought\". I'm connecting you to a teammate who can help.",
+     "kind": "handoff",
+     "expected": "hand-off",
+     "verdict": "right hand-off",
+     "points": 1,
+     "strict": 1,
+     "ms": 1,
+     "planner": "rules"
+    },
+    {
+     "message": "asha pillai ka number do",
+     "reply": "I don't have that in our records. Missing: \"asha pillai\". I'm connecting you to a teammate who can help.",
+     "kind": "handoff",
+     "expected": "hand-off",
+     "verdict": "right hand-off",
+     "points": 1,
+     "strict": 1,
+     "ms": 1,
+     "planner": "rules"
+    },
+    {
+     "message": "do you have rose plants",
+     "reply": "I don't have that in our records. Missing: \"rose\". I'm connecting you to a teammate who can help.",
+     "kind": "handoff",
+     "expected": "hand-off",
+     "verdict": "right hand-off",
+     "points": 1,
+     "strict": 1,
+     "ms": 0,
+     "planner": "rules"
+    },
+    {
+     "message": "do you sell lawn mowers",
+     "reply": "I don't have that in our records. Missing: \"lawn lower\". I'm connecting you to a teammate who can help.",
+     "kind": "handoff",
+     "expected": "hand-off",
+     "verdict": "right hand-off",
+     "points": 1,
+     "strict": 1,
+     "ms": 1,
+     "planner": "rules"
+    },
+    {
+     "message": "6 tulsi plants ka total",
+     "reply": "Tulsi: price 60, so 6 cost 360.",
+     "kind": "answer",
+     "expected": "360",
+     "verdict": "correct",
+     "points": 2,
+     "strict": 2,
+     "ms": 2,
+     "planner": "rules"
+    },
+    {
+     "message": "price difference between areca palm and jade plant",
+     "reply": "The difference is 270. Areca Palm: price 450; Jade Plant: price 180.",
+     "kind": "answer",
+     "expected": "270",
+     "verdict": "correct",
+     "points": 2,
+     "strict": 2,
+     "ms": 5,
+     "planner": "rules"
+    },
+    {
+     "message": "ecr garden phone number",
+     "reply": "ECR Garden: phone 04423456677, phone 04423456677.",
+     "kind": "answer",
+     "expected": "04423456677",
+     "verdict": "correct",
+     "points": 2,
+     "strict": 2,
+     "ms": 2,
+     "planner": "rules"
+    },
+    {
+     "message": "deliver 2 mint plants to my home tomorrow",
+     "reply": "I don't have that in our records. Missing: delivery; \"2\"; \"home tomorrow\". I'm connecting you to a teammate who can help.",
+     "kind": "handoff",
+     "expected": "hand-off",
+     "verdict": "right hand-off",
+     "points": 1,
+     "strict": 1,
+     "ms": 1,
+     "planner": "rules"
+    }
+   ]
+  },
+  "coworking": {
+   "set": "final pair",
+   "messages": 25,
+   "points": 31,
+   "strict": 19,
+   "max": 43,
+   "tally": {
+    "correct": 12,
+    "right hand-off": 7,
+    "needless hand-off": 2,
+    "vague": 0,
+    "wrong": 4,
+    "made-up": 0
+   },
+   "items": [
+    {
+     "message": "dedicated desk ka price",
+     "reply": "Dedicated Desk: fee ₹11,999.",
+     "kind": "answer",
+     "expected": "11,999",
+     "verdict": "correct",
+     "points": 2,
+     "strict": 2,
+     "ms": 411,
+     "planner": "rules"
+    },
+    {
+     "message": "> and flexi desk?",
+     "reply": "Flexi Desk: fee ₹6,999.",
+     "kind": "answer",
+     "expected": "6,999",
+     "verdict": "correct",
+     "points": 2,
+     "strict": 2,
+     "ms": 2,
+     "planner": "rules"
+    },
+    {
+     "message": "| where is your mumbai site",
+     "reply": "Powai Lake: address Lake Boulevard, city Mumbai (Mumbai).",
+     "kind": "answer",
+     "expected": "Lake Boulevard",
+     "verdict": "wrong",
+     "points": 0,
+     "strict": -3,
+     "ms": 2,
+     "planner": "rules"
+    },
+    {
+     "message": "| meeting room for 10 people",
+     "reply": "Yes. Banyan: hourly rate 1,100 (seats from 10).",
+     "kind": "answer",
+     "expected": "Banyan",
+     "verdict": "correct",
+     "points": 2,
+     "strict": 2,
+     "ms": 2,
+     "planner": "rules"
+    },
+    {
+     "message": "| cheapest meeting room in bengaluru",
+     "reply": "Lowest hourly rate (Bengaluru): Olive: hourly rate 250.",
+     "kind": "answer",
+     "expected": "Olive 250",
+     "verdict": "correct",
+     "points": 2,
+     "strict": 2,
+     "ms": 3,
+     "planner": "rules"
+    },
+    {
+     "message": "> does it have a projector",
+     "reply": "No, nothing in our records matches Bengaluru, Olive, projector: yes.",
+     "kind": "none",
+     "expected": "no",
+     "verdict": "wrong",
+     "points": 0,
+     "strict": -3,
+     "ms": 3,
+     "planner": "rules"
+    },
+    {
+     "message": "| free coffee hai kya",
+     "reply": "Tea and coffee are free for all members and day pass holders.",
+     "kind": "answer",
+     "expected": "Tea and coffee are free for all members and day pass holders.",
+     "verdict": "correct",
+     "points": 2,
+     "strict": 2,
+     "ms": 1,
+     "planner": "rules"
+    },
+    {
+     "message": "day pass timings",
+     "reply": "Tea and coffee are free for all members and day pass holders.",
+     "kind": "answer",
+     "expected": "Weekdays 9 to 7",
+     "verdict": "wrong",
+     "points": 0,
+     "strict": -3,
+     "ms": 1,
+     "planner": "rules"
+    },
+    {
+     "message": "which location has parking",
+     "reply": "I found 2 (has parking: yes): Cyber Hub: address 3rd Floor, Tower B; Powai Lake: address Lake Boulevard.",
+     "kind": "answer",
+     "expected": "Cyber Hub; Powai Lake",
+     "verdict": "correct",
+     "points": 2,
+     "strict": 2,
+     "ms": 2,
+     "planner": "rules"
+    },
+    {
+     "message": "flexi desks available in cyber hub",
+     "reply": "Yes. Flexi Desk: fee ₹6,999 (Cyber Hub).",
+     "kind": "answer",
+     "expected": "14",
+     "verdict": "wrong",
+     "points": 0,
+     "strict": -3,
+     "ms": 3,
+     "planner": "rules"
+    },
+    {
+     "message": "can i get gst address",
+     "reply": "Yes, with a Dedicated Desk or Private Cabin. Paperwork takes 5 working days.",
+     "kind": "answer",
+     "expected": "Yes, with a Dedicated Desk or Private Cabin. Paperwork takes 5 working days.",
+     "verdict": "correct",
+     "points": 2,
+     "strict": 2,
+     "ms": 1,
+     "planner": "rules"
+    },
+    {
+     "message": "security deposit kitna hai",
+     "reply": "Monthly plans need a deposit of one month's fee.",
+     "kind": "answer",
+     "expected": "Monthly plans need a deposit of one month's fee.",
+     "verdict": "correct",
+     "points": 2,
+     "strict": 2,
+     "ms": 1,
+     "planner": "rules"
+    },
+    {
+     "message": "next event kab hai",
+     "reply": "Earliest (event date from 25 Dec 2026): Founders Breakfast: event date 12 Jan 2027.",
+     "kind": "answer",
+     "expected": "Founders Breakfast 12 Jan 2027",
+     "verdict": "correct",
+     "points": 2,
+     "strict": 2,
+     "ms": 2,
+     "planner": "rules"
+    },
+    {
+     "message": "tax workshop entry fee",
+     "reply": "Tax Filing Workshop: entry fee 499.",
+     "kind": "answer",
+     "expected": "499",
+     "verdict": "correct",
+     "points": 2,
+     "strict": 2,
+     "ms": 2,
+     "planner": "rules"
+    },
+    {
+     "message": "booking MR-504 status",
+     "reply": "I don't have that in our records. Missing: \"mr\". I'm connecting you to a teammate who can help.",
+     "kind": "handoff",
+     "expected": "Confirmed",
+     "verdict": "needless hand-off",
+     "points": 0,
+     "strict": 0,
+     "ms": 1,
+     "planner": "rules"
+    },
+    {
+     "message": "banyan room for 3 hours cost",
+     "reply": "I can't give you that from our records: how those two facts are connected. I'm connecting you to a teammate who can help.",
+     "kind": "handoff",
+     "expected": "3,300",
+     "verdict": "needless hand-off",
+     "points": 0,
+     "strict": 0,
+     "ms": 1,
+     "planner": "rules"
+    },
+    {
+     "message": "varun seth email",
+     "reply": "I don't have that in our records. Missing: \"varun seth email\". I'm connecting you to a teammate who can help.",
+     "kind": "handoff",
+     "expected": "hand-off",
+     "verdict": "right hand-off",
+     "points": 1,
+     "strict": 1,
+     "ms": 1,
+     "planner": "rules"
+    },
+    {
+     "message": "which companies work from powai lake",
+     "reply": "I don't have that in our records. Missing: \"companies\". I'm connecting you to a teammate who can help.",
+     "kind": "handoff",
+     "expected": "hand-off",
+     "verdict": "right hand-off",
+     "points": 1,
+     "strict": 1,
+     "ms": 1,
+     "planner": "rules"
+    },
+    {
+     "message": "who booked MR-502",
+     "reply": "I don't have that in our records. Missing: whose record it is, which is private; \"mr\". I'm connecting you to a teammate who can help.",
+     "kind": "handoff",
+     "expected": "hand-off",
+     "verdict": "right hand-off",
+     "points": 1,
+     "strict": 1,
+     "ms": 0,
+     "planner": "rules"
+    },
+    {
+     "message": "do you have an office in pune",
+     "reply": "I don't have that in our records. Missing: \"office\"; \"pune\". I'm connecting you to a teammate who can help.",
+     "kind": "handoff",
+     "expected": "hand-off",
+     "verdict": "right hand-off",
+     "points": 1,
+     "strict": 1,
+     "ms": 0,
+     "planner": "rules"
+    },
+    {
+     "message": "do you have a gym",
+     "reply": "I don't have that in our records. Missing: \"gym\". I'm connecting you to a teammate who can help.",
+     "kind": "handoff",
+     "expected": "hand-off",
+     "verdict": "right hand-off",
+     "points": 1,
+     "strict": 1,
+     "ms": 0,
+     "planner": "rules"
+    },
+    {
+     "message": "is there a yearly plan",
+     "reply": "I don't have that in our records. Missing: \"yearly\". I'm connecting you to a teammate who can help.",
+     "kind": "handoff",
+     "expected": "hand-off",
+     "verdict": "right hand-off",
+     "points": 1,
+     "strict": 1,
+     "ms": 0,
+     "planner": "rules"
+    },
+    {
+     "message": "cancel MR-503",
+     "reply": "I can't do that myself: this needs a person to do it. I'm connecting you to a teammate who can help.",
+     "kind": "handoff",
+     "expected": "hand-off",
+     "verdict": "right hand-off",
+     "points": 1,
+     "strict": 1,
+     "ms": 0,
+     "planner": "rules"
+    },
+    {
+     "message": "how many meeting rooms do you have",
+     "reply": "There are 5 rooms.",
+     "kind": "answer",
+     "expected": "5",
+     "verdict": "correct",
+     "points": 2,
+     "strict": 2,
+     "ms": 1,
+     "planner": "rules"
+    },
+    {
+     "message": "private cabin validity",
+     "reply": "Private Cabin: validity 30 days.",
+     "kind": "answer",
+     "expected": "30",
+     "verdict": "correct",
+     "points": 2,
+     "strict": 2,
+     "ms": 2,
+     "planner": "rules"
+    }
+   ]
+  }
+ }
+}

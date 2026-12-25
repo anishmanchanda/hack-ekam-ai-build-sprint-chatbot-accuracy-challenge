@@ -8,7 +8,7 @@ from fastapi import APIRouter, HTTPException
 
 from bot import profile
 
-from .businesses import DEV, FIRST_CHECK, HELD_OUT
+from .businesses import DEV, FIFTH, FINAL, FIRST_CHECK, FOURTH, HELD_OUT, SIXTH
 
 router = APIRouter(prefix="/demo")
 BASE = os.environ["DEMO_PG"]
@@ -26,17 +26,25 @@ TRY = {
     "electronics": ["sabse sasta phone", "warranty on laptops", "where is order SO-4007", "battery life of nimbus x2"],
     "library": ["books by kavita rau", "student membership fee", "next event", "do you have harry potter"],
     "carrental": ["honda city ka rent per day", "diesel suv hai kya", "fuel policy kya hai", "do you have a convertible"],
+    "vetcare": ["dog vaccination price", "which vet comes on saturday", "Rohit Shah phone number", "do you deliver medicines", "boarding charges"],
+    "diner": ["veg starters", "do you deliver to viman nagar", "do you deliver to Delhi", "does butter chicken have nuts", "which outlet has parking"],
+    "realty": ["2bhk in baner", "cheapest villa", "landlord ka phone number", "notice period kitna hai", "does metro studio have a lift"],
+    "busline": ["pune to goa bus fare", "how many seats left", "are pets allowed", "do you have a bus to delhi"],
+    "cinema": ["iron harbour ke shows kab hai", "seats left for chhota jasoos", "outside food allowed?", "large popcorn price"],
+    "laundry": ["saree dry cleaning ka rate", "and for a shirt?", "do you deliver to warje", "order 8805 ready hai kya"],
+    "nursery": ["cheapest indoor plant", "is money plant pet safe", "hibiscus ko kitna paani chahiye", "do you ship to delhi"],
+    "coworking": ["dedicated desk ka price", "meeting room for 10 people", "free coffee hai kya", "varun seth email"],
     "salon": ["who does bridal makeup", "gold facial aur classic facial me price ka farak", "which stylists offer home service", "do you do tattoo removal"],
 }
 
 
 def names():
-    return DEV + FIRST_CHECK + HELD_OUT
+    return DEV + FIRST_CHECK + HELD_OUT + FOURTH + FIFTH + SIXTH + FINAL
 
 
 @router.get("/databases")
 def databases():
-    return [{"name": n, "url": f"{BASE}/{n}", "try": TRY.get(n, []), "set": "development" if n in DEV else "first check" if n in FIRST_CHECK else "held-out"} for n in names()]
+    return [{"name": n, "url": f"{BASE}/{n}", "try": TRY.get(n, []), "set": "development" if n in DEV else "first check" if n in FIRST_CHECK else "held-out" if n in HELD_OUT else "fourth pair" if n in FOURTH else "fifth pair" if n in FIFTH else "sixth pair" if n in SIXTH else "seventh pair"} for n in names()]
 
 
 @router.post("/scratch/{name}/{action}")
@@ -63,7 +71,7 @@ def scratch(name: str, action: str):
 @router.get("/results")
 def results():
     out = {}
-    for k in ("results", "held_out_first_run", "held_out_second_run", "held_out_final_run"):
+    for k in ("results", "held_out_first_run", "held_out_second_run", "held_out_final_run", "held_out_fourth_run", "held_out_fifth_run", "held_out_sixth_run", "held_out_seventh_run"):
         f = ROOT / "evaluation" / f"{k}.json"
         if f.exists():
             out[k] = json.loads(f.read_text(encoding="utf8"))

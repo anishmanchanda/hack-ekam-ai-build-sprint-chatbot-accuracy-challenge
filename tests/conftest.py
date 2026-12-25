@@ -12,6 +12,7 @@ ROOT = Path(__file__).resolve().parent.parent
 def free_port():
     for p in range(int(os.getenv("TEST_PORT_FROM", "13782")), 65000):
         with socket.socket() as s:
+            s.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEADDR, 1)  # a port that is only closing down is free
             try:
                 s.bind(("127.0.0.1", p))
                 return p

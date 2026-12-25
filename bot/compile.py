@@ -37,7 +37,7 @@ class Compiler:
     def expr(self, c: Column, alias: str) -> str:
         e = f"{alias}.{q(c.name)}"
         if c.storage == "text_number":
-            return f"NULLIF(regexp_replace({e}, '[^0-9.-]', '', 'g'), '')::numeric"
+            return f"replace(substring({e}, '-?[0-9][0-9,]*(?:[.][0-9]+)?'), ',', '')::numeric"  # 'Rs. 1,250' is 1250, not .1250
         if c.kind == "date" and c.storage != "native":
             return f"to_date({e}, '{c.storage}')"
         return e
@@ -211,8 +211,10 @@ class Compiler:
                 pick = [c for c in t.columns.values() if c.kind in ("time", "date")][:2]
             extra = pick
         outs = [o for o in outs if o.role == "label" or o.column.key not in {c.key for c in extra}] + [Out("ask", c) for c in extra if c.key not in {o.column.key for o in outs if o.role == "label"}]
+        if p.times > 1 and p.op == "lookup":  # three of them cost three times the stored price
+            outs += [Out("times", o.column, str(p.times)) for o in outs if o.role == "ask" and o.column.kind == "number" and "price" in o.column.concepts]
         alias, body = self.body(anchor, [o.column.table for o in outs], p.filters)
-        cols = [f"{self.expr(o.column, alias[o.column.table])} AS c{i}" for i, o in enumerate(outs)]
+        cols = [f"{self.expr(o.column, alias[o.column.table])}{f' * {int(p.times)}' if o.role == 'times' else ''} AS c{i}" for i, o in enumerate(outs)]
         names = ", ".join(f"c{i}" for i in range(len(outs)))
         if p.op == "rank":
             oc = s.col(p.order_by)
@@ -221,7 +223,9 @@ class Compiler:
                 raise CannotCompile("how to order that")
             e, way = self.expr(oc, oa), "DESC" if p.descending else "ASC"
             body += (" AND " if " WHERE " in body else " WHERE ") + f"{e} IS NOT NULL"
-            inner = f"SELECT {', '.join(cols)}, rank() OVER (ORDER BY {e} {way}) AS r {body}"
+            inner = f"SELECT {', '.join(cols)}, {'dense_rank' if p.position > 1 else 'rank'}() OVER (ORDER BY {e} {way}) AS r {body}"
+            if p.position > 1:  # 'second cheapest'
+                return self.finish(f"SELECT DISTINCT {names}, r FROM ({inner}) x WHERE r = %s ORDER BY r, {names} LIMIT 50", self.params + [p.position], outs)
             return self.finish(f"SELECT DISTINCT {names}, r FROM ({inner}) x WHERE r <= %s ORDER BY r, {names} LIMIT 50", self.params + [p.limit], outs)
         if p.op == "difference":
             i = next(k for k, o in enumerate(outs) if o.role == "ask")

@@ -8,7 +8,7 @@ from dataclasses import dataclass, field
 from . import db, planner_llm, profile, reply
 from .compile import CannotCompile, Compiler
 from .plan import Filter, Plan
-from .planner_rules import Reader, merge
+from .planner_rules import Reader, elliptical, guard, merge
 
 log = logging.getLogger("bot")
 HANDOFF = "I'm connecting you to a teammate who can help."
@@ -73,22 +73,36 @@ def answer(dsn: str, message: str, conversation: str | None = None) -> Answer:
 
 def _answer(dsn, message, key) -> Answer:
     schema = profile.get(dsn)
-    state = memory.get(key) if key else None
-    prev, item = state if state else (None, None)
-    plan = Reader(schema, message, prev).read()
-    if prev:
-        plan = merge(schema, prev, plan, message, item) or plan
-    if planner_llm.enabled() and (plan.missing or plan.op == "clarify"):
-        better = planner_llm.plan(schema, message, prev)
+    prev, item, waiting = (memory.get(key) if key else None) or (None, None, None)
+    reader = Reader(schema, message)
+    alone = plan = reader.read()
+    linked = bool(prev) and elliptical(schema, prev, alone, message, reader.hint)
+    if linked:
+        plan = merge(schema, prev, Reader(schema, message, prev).read(), message, item)
+        if plan.missing and not alone.missing and alone.op != "clarify":
+            plan, linked = alone, False  # it makes sense on its own and not as a follow-up
+    elif waiting and not alone.missing and not alone.asks and alone.filters and all(schema.col(f.column).is_id for f in alone.filters):
+        plan.asks, plan.op = waiting, "lookup"  # the order number we asked for
+    if planner_llm.enabled() and (plan.missing or plan.op == "clarify") and not plan.unsupported:
+        better = planner_llm.plan(schema, message, prev if linked else None)
         if better:
             plan = better
+    asked = list(plan.asks)
     result = execute(dsn, schema, plan, message)
-    if key and result.kind in ("answer", "none") and plan.op != "text":
-        memory.put(key, (plan, single_item(schema, result)))
+    if key and result.kind != "smalltalk":
+        if result.kind in ("answer", "none") and plan.op != "text":
+            memory.put(key, (plan, single_item(schema, result), None))
+        else:  # nothing was answered: 'it' may still mean the last item, but its conditions must not leak into the next question
+            own_subject = plan.op != "text" and any(k.role in ("table", "condition") and k.said != "(earlier message)" for k in alone.links)
+            keep = item if item and not own_subject else None
+            memory.put(key, (Plan(op="details", entity=keep.column.rpartition(".")[0], filters=[keep]) if keep else None, keep,
+                             asked if result.kind == "clarify" and plan.reason else None))
     return result
 
 
 def execute(dsn, schema, plan: Plan, message) -> Answer:
+    if plan.op not in ("smalltalk", "handoff", "text"):
+        guard(schema, plan)
     if plan.op == "smalltalk":
         return Answer("smalltalk", "Hello! Ask me about anything in our records and I'll look it up.", plan=plan)
     if plan.op == "handoff":
@@ -112,7 +126,7 @@ def execute(dsn, schema, plan: Plan, message) -> Answer:
             if rows2:
                 query, rows, plan = q2, rows2, fact
                 kind, parts = reply.build(schema, fact, q2, rows2)
-                parts = [reply.say("No. On record: ")] + parts
+                parts = [reply.say("Not according to our records. On record: ")] + parts
     text = reply.verify(parts, rows, plan, message)
     if kind == "handoff":
         text += " " + HANDOFF
