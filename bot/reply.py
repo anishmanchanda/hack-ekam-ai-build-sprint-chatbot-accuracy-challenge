@@ -19,7 +19,7 @@ def cell(value, out: Out):
     c = out.column
     text = show(value)
     if c is not None and value is not None and c.kind == "number":
-        if "year" in c.tokens and 1000 <= value <= 2999:
+        if "year" in c.tokens and 1000 <= value <= 2999 or c.contact:
             text = str(value)
         elif c.unit in ("₹", "$"):
             text = c.unit + text
@@ -28,6 +28,8 @@ def cell(value, out: Out):
         elif c.unit and out.role != "count":
             text += f" {c.unit[:-1] if value == 1 and c.unit.endswith('s') else c.unit}"
     where = c.key if c is not None else "rows"
+    if c is not None and c.scale and value is not None:
+        where += " ÷ 100" if c.scale == "0.01" else f" × {int(c.scale):,}"
     if out.role == "times":
         where = f"{out.title} x {where}"
     if out.role in ("total", "sum", "avg", "count", "difference", "rows"):
@@ -49,11 +51,16 @@ def plural(n, noun):
     return noun[:-1] + "ies" if noun.endswith("y") and noun[-2:-1] not in "aeiou" else noun + ("es" if noun.endswith(("s", "x", "ch", "sh")) else "s")
 
 
+DEFAULT = "(still offered)"  # added by the engine, not said by the customer
+
+
 def conditions(schema, plan: Plan):
     """Repeat the conditions that were applied, so the customer sees what was understood."""
     bits = []
     for f in plan.filters:
         c = schema.col(f.column)
+        if f.said == DEFAULT:
+            continue
         if f.said in ("in stock", "out of stock"):
             bits.append(f.said)
         elif c.kind == "time":
@@ -177,7 +184,9 @@ def build(schema: Schema, plan: Plan, query: Query, rows: list, today=None) -> t
         lead = [say(f"{first} {o.title}{tail}: ")] if o.kind == "number" else [say(f"{'Latest' if plan.descending else 'Earliest'}{tail}: ")]
         return "answer", lead + join([row_parts(r, outs) for r in rows[:12]], "; ") + [say(".")]
     if len(rows) == 1:
-        lead = [say("Yes. ")] if plan.op == "list" and plan.filters else []
+        sale = schema.tables[plan.entity].on_sale if plan.entity in schema.tables else None
+        gone = sale and any(o.column is not None and o.column.key == f"{plan.entity}.{sale[0]}" and v is (not sale[1]) for v, o in zip(rows[0], outs))
+        lead = [say("Not right now. " if gone else "Yes. ")] if plan.op == "list" and any(f.said != DEFAULT for f in plan.filters) else []
         return "answer", lead + row_parts(rows[0], outs) + [say(f"{extra_conditions(schema, plan, outs[0].column.key)}" if plan.op != "details" else ".")]
     limit = 12
     if not plan.asks and plan.op == "list" and not any(o.role == "ask" for o in outs):

@@ -4,6 +4,7 @@ Each database uses its own naming style on purpose. Some leave out foreign keys,
 or dates as text, because data loaded from spreadsheets often looks like that.
 DEV databases were used while building the bot. FIRST_CHECK databases were
 unseen for the first held-out run and then used for fixes. HELD_OUT databases were written after that.
+The later pairs follow the same pattern. GAPS databases reproduce faults a reviewer reported.
 """
 import datetime as dt
 import random
@@ -16,6 +17,9 @@ FOURTH = ["vetcare", "diner"]  # written after the follow-up, privacy and delive
 FIFTH = ["realty", "busline"]  # written after the fourth pair was fixed; first run saved in evaluation/held_out_fifth_run.json
 SIXTH = ["cinema", "laundry"]  # written after the fifth pair was fixed; first run saved in evaluation/held_out_sixth_run.json
 FINAL = ["nursery", "coworking"]  # written last; first run saved in evaluation/held_out_seventh_run.json
+NINTH = ["pharmacy", "homestay"]  # written after the eighth pair was fixed; first run saved in evaluation/held_out_ninth_run.json
+EIGHTH = ["toystore", "eventhall"]  # written after the reported faults were fixed; first run saved in evaluation/held_out_eighth_run.json
+GAPS = ["bakery", "sweetshop"]  # built to reproduce faults a reviewer reported: paise, grams, yes/no flags, withdrawn items and a generic noun inside names
 FIRST = "Aarav Diya Kabir Meera Rohan Isha Vikram Anaya Nikhil Tara Farhan Zoya Dev Leela Arjun Sana".split()
 LAST = "Sharma Iyer Khan Reddy Das Mehta Nair Gill Bose Patil Joshi Rao".split()
 
@@ -476,11 +480,95 @@ def coworking(r):  # seventh pair: locations, desk plans, meeting rooms priced b
             + table("community_events", "event_id int primary key, event_name text, site_id int references sites, event_date date, entry_fee int", ev) + table("faqs", "question text, answer text", fq))
 
 
+def bakery(r):  # reproduces reported faults: prices in paise, weights in grams, flags, withdrawn cakes, 'cake' in only some cake names
+    ck = [(1, "Chocolate Truffle", "Chocolate", 65000, 500, True, 24, True), (2, "Pineapple Cake", "Fruit", 48000, 500, True, 12, True), (3, "Red Velvet Cake", "Cream", 89950, 1000, False, 24, True),
+          (4, "Blueberry Cheesecake", "Cheese", 120000, 1000, False, 48, True), (5, "Vanilla Tea Cake", "Tea Time", 22000, 300, True, 4, True), (6, "Mango Delight", "Fruit", 15000, 500, True, 12, False),
+          (7, "Black Forest", "Chocolate", 99900, 1500, False, 24, True), (8, "Rum Ball Box", "Chocolate", 18000, 250, False, 6, True)]
+    ol = [(1, "Kothrud Outlet", "Pune", "14 Paud Road", "02041110022", "08:00", "22:00", True, True), (2, "Camp Corner", "Pune", "3 East Street", "02041110033", "09:00", "21:00", False, True),
+          (3, "Bandra Outlet", "Mumbai", "22 Hill Road", "02241110044", "08:30", "23:00", True, True), (4, "Thane Outlet", "Thane", "9 Gokhale Road", "02241110055", "09:00", "21:00", False, False)]
+    st = [(c[0], o, r.choice([0, 2, 5, 9])) for c in ck for o in (1, 2, 3)]
+    ws = [(1, "Cake Decorating Basics", 150000, 3, dt.date(2027, 1, 9)), (2, "Sourdough Weekend", 320000, 8, dt.date(2027, 1, 16))]
+    od = [(6100 + i, r.randint(1, 8), r.randint(1, 3), r.choice(["Asha Pillai", "Kiran Rao"]), f"97{r.randrange(10**8):08d}", r.choice([48000, 65000, 130000]), r.choice(["Baking", "Ready", "Collected"]), dt.date(2026, 12, 26) + dt.timedelta(days=r.randrange(5))) for i in range(1, 13)]
+    nt = [("Custom message", "A name or short message on a cake is free."), ("Cancellation", "Cancel 24 hours before pickup for a full refund.")]
+    return (table("cakes", "cake_id int primary key, cake_name text, flavour_group text, price_paise int, weight_grams int, is_eggless boolean, lead_time_hours int, active boolean", ck)
+            + table("outlets", "outlet_id int primary key, outlet_name text, city text, street_address text, contact_no text, opens_at time, closes_at time, has_seating boolean, is_open boolean", ol)
+            + table("cake_stock", "cake_id int references cakes, outlet_id int references outlets, pieces_left int", st) + table("workshops", "workshop_id int primary key, workshop_name text, fee_paise int, duration_hours int, held_on date", ws)
+            + table("cake_orders", "order_no int primary key, cake_id int references cakes, outlet_id int references outlets, customer_name text, customer_phone text, amount_paise int, order_status text, pickup_date date", od)
+            + table("house_notes", "topic text, note text", nt))
+
+
+def sweetshop(r):  # the same faults in another shape: 0/1 and Y/N flags, a status word, sizes as text, phones as numbers, 'cake' as a category and inside names
+    it = [(1, "Chocolate Cake", "Cakes", "500 g", 45000, 0, "Y", "active"), (2, "Chocolate Fudge Cake", "Cakes", "1 kg", 98000, 1, "Y", "active"), (3, "Chocolate Hazelnut Gateau", "Cakes", "1 kg", 39900, 0, "Y", "active"),
+          (4, "Cake Rusk", "Biscuits", "250 g", 9000, 1, "Y", "active"), (5, "Kaju Katli", "Sweets", "250 g", 32000, 1, "Y", "active"), (6, "Gulab Jamun", "Sweets", "1 kg", 36000, 1, "N", "active"),
+          (7, "Motichoor Laddu", "Sweets", "500 g", 21000, 1, "Y", "discontinued"), (8, "Mutton Puff", "Snacks", "100 g", 6000, 0, "Y", "active"), (9, "Paneer Puff", "Snacks", "100 g", 4500, 1, "N", "active")]
+    sh = [(1, "Main Store", "Jaipur", 9829011122, 1), (2, "Station Store", "Jaipur", 9829011133, 0), (3, "Lake Store", "Udaipur", 9829011144, 1)]
+    hp = [("Gift Box", "Cake", 4000), ("Candles", "Cake", 2500), ("Greeting Card", "Card", 5000)]
+    od = [(f"SW-{300+i}", r.randint(1, 9), r.randint(1, 3), f"94{r.randrange(10**8):08d}", r.choice(["Placed", "Packed", "Delivered"]), r.randint(0, 1)) for i in range(1, 11)]
+    return (table("menu_items", "item_id int, item_name text, section text, pack_size text, price_in_paise int, is_veg int, in_stock text, item_status text", it) + table("stores", "store_id int, store_name text, city text, contact_no bigint, has_parking int", sh)
+            + table("extras", "extra_name text, goes_with text, price_in_paise int", hp) + table("shop_orders", "order_ref text, item_id int, store_id int, customer_mobile text, order_status text, is_paid int", od))
+
+
+def toystore(r):  # eighth pair: age ranges, battery flag, brands in their own table, sale percentages, withdrawn toys
+    br = [(1, "Brickly", "Denmark"), (2, "Zoomo", "India"), (3, "Cuddlekins", "India"), (4, "Mindspark", "Germany")]
+    to = [(1, "City Fire Station", 1, "Building Sets", 6, 12, 329900, False, 10, True), (2, "Starter Brick Bucket", 1, "Building Sets", 3, 8, 149900, False, 0, True), (3, "Turbo Racer RC Car", 2, "Remote Control", 8, 14, 219900, True, 20, True),
+          (4, "Sky Hopper Drone", 2, "Remote Control", 12, 99, 449900, True, 0, True), (5, "Sleepy Bear", 3, "Soft Toys", 0, 6, 79900, False, 0, True), (6, "Giggling Bunny", 3, "Soft Toys", 1, 5, 99900, True, 15, True),
+          (7, "Junior Chemistry Lab", 4, "Learning", 10, 16, 189900, False, 0, True), (8, "World Map Puzzle", 4, "Puzzles", 5, 10, 59900, False, 5, True), (9, "Dino Dig Kit", 4, "Learning", 6, 12, 69900, False, 0, False)]
+    sh = [(1, "Indiranagar", "Bengaluru", "112 100 Feet Road", "10:00", "21:00", "08045120011", True), (2, "Phoenix Mall", "Chennai", "Velachery Main Road", "11:00", "22:00", "04445120022", False), (3, "Jubilee Hills", "Hyderabad", "Road No. 36", "10:30", "21:30", "04045120033", True)]
+    st = [(t[0], s, r.choice([0, 1, 4, 8, 15])) for t in to for s in (1, 2, 3)]
+    ev = [(1, "Brick Building Day", 1, dt.date(2027, 1, 10), "11:00", 0), (2, "Chess for Beginners", 3, dt.date(2027, 1, 17), "16:00", 29900)]
+    od = [(20450 + i, r.choice(["Ira Kapoor", "Joseph Mathew", "Nida Ansari"]), f"93{r.randrange(10**8):08d}", r.randint(1, 8), r.randint(1, 3), r.choice(["Confirmed", "Shipped", "Delivered", "Returned"]), dt.date(2026, 12, 12) + dt.timedelta(days=r.randrange(12)), dt.date(2026, 12, 27) + dt.timedelta(days=r.randrange(6))) for i in range(1, 15)]
+    hp = [("Can I return an opened toy?", "Opened toys can be returned within 7 days only if they are faulty."), ("Do you gift wrap?", "Gift wrapping is free on orders above 999. Otherwise it costs 49."), ("Are batteries included?", "Batteries are not included with any toy. We sell AA and AAA packs at the counter."), ("Do you deliver?", "We deliver in Bengaluru, Chennai and Hyderabad within 2 days for 79.")]
+    return (table("brands", "brand_id int primary key, brand_name text, country text", br) + table("toys", "toy_id int primary key, toy_name text, brand_id int references brands, toy_type text, min_age int, max_age int, price_paise int, needs_battery boolean, discount_pct int, is_active boolean", to)
+            + table("shops", "shop_id int primary key, area text, city text, address text, open_time time, close_time time, contact_no text, play_zone boolean", sh) + table("shop_stock", "toy_id int references toys, shop_id int references shops, on_hand int", st)
+            + table("events", "event_id int primary key, title text, shop_id int references shops, event_date date, start_time time, fee_paise int", ev)
+            + table("orders", "order_id int primary key, customer_name text, customer_mobile text, toy_id int references toys, qty int, status text, ordered_on date, delivery_by date", od) + table("help_topics", "question text, answer text", hp))
+
+
+def eventhall(r):  # eighth pair: halls hired by the day, food packages per plate, decor add-ons, camel case and no declared keys
+    ha = [(1, "Emerald Ballroom", 1, 600, 8500, 185000, "Yes", "Yes"), (2, "Pearl Banquet", 1, 250, 3600, 95000, "Yes", "No"), (3, "Garden Lawn", 2, 1000, 20000, 140000, "No", "Yes"), (4, "Sapphire Room", 2, 80, 1100, 32000, "Yes", "No")]
+    si = [(1, "Whitefield Campus", "Bengaluru", "080-41200101", "Metro Gate 2, ITPL Road"), (2, "Hebbal Campus", "Bengaluru", "080-41200102", "Outer Ring Road")]
+    me = [(1, "Silver Veg", "Veg", 650, 50), (2, "Gold Veg", "Veg", 950, 100), (3, "Silver Non Veg", "Non Veg", 850, 50), (4, "Royal Non Veg", "Non Veg", 1400, 100)]
+    ad = [(1, "Floral Stage", "Decor", 45000), (2, "LED Wall", "Technical", 28000), (3, "DJ Console", "Technical", 18000), (4, "Balloon Arch", "Decor", 7500), (5, "Valet Parking", "Service", 12000)]
+    bo = [(f"EV{900+i}", r.randint(1, 4), r.choice(["Wedding", "Birthday", "Conference"]), dt.date(2027, 1, 3) + dt.timedelta(days=i * 3), r.choice(["Harini Rao", "Dilip Shetty"]), f"92{r.randrange(10**8):08d}", r.choice(["Tentative", "Confirmed", "Cancelled"]), r.choice([25000, 50000])) for i in range(1, 12)]
+    te = [("Advance", "Pay 25 percent of the hall rent to confirm a date."), ("Cancellation", "Cancel 30 days before the event for a full refund of the advance. After that the advance is not returned."), ("Outside catering", "Outside caterers are not allowed in the ballroom. They are allowed on the lawn for a fee of 20000."), ("Music", "Loud music must stop at 10 PM."), ("Alcohol", "Alcohol is allowed only with a one-day licence arranged by the host.")]
+    return (table('"Halls"', '"HallId" int, "HallName" text, "CampusId" int, "MaxGuests" int, "AreaSqft" int, "DayRent" int, "AirConditioned" text, "StageIncluded" text', ha) + table('"Campuses"', '"CampusId" int, "CampusName" text, "City" text, "Telephone" text, "Address" text', si)
+            + table('"FoodPackages"', '"PackageId" int, "PackageName" text, "Diet" text, "PricePerPlate" int, "MinPlates" int', me) + table('"AddOns"', '"AddOnId" int, "AddOnName" text, "Kind" text, "Charge" int', ad)
+            + table('"HallBookings"', '"BookingRef" text, "HallId" int, "EventType" text, "EventDate" date, "HostName" text, "HostPhone" text, "BookingStatus" text, "AdvancePaid" int', bo) + table('"HouseTerms"', '"Topic" text, "Detail" text', te))
+
+
+def pharmacy(r):  # ninth pair: medicines with a prescription flag, strips and stock per branch, lab tests, a generic noun inside brand names
+    me = [(1, "Dolomed 650 Tablet", "Paracetamol", "Fever and Pain", "Strip of 15", 3250, False, True), (2, "Cofrelief Syrup", "Dextromethorphan", "Cough and Cold", "100 ml", 11800, False, True), (3, "Amoxiclear 500 Capsule", "Amoxicillin", "Antibiotic", "Strip of 10", 9640, True, True),
+          (4, "Gluconil 500 Tablet", "Metformin", "Diabetes", "Strip of 20", 4400, True, True), (5, "Vitasun D3 Sachet", "Vitamin D3", "Vitamins", "Pack of 4", 14000, False, True), (6, "Acidease Gel", "Antacid", "Digestion", "200 ml", 13500, False, True),
+          (7, "Painoff Spray", "Diclofenac", "Fever and Pain", "50 g", 18900, False, False), (8, "Babysoft Lotion", "Moisturiser", "Baby Care", "200 ml", 22500, False, True)]
+    br = [(1, "Koramangala Pharmacy", "Bengaluru", "80 Feet Road", "08040007001", "07:00", "23:00", True), (2, "Salt Lake Pharmacy", "Kolkata", "Sector V", "03340007002", "08:00", "22:00", False), (3, "Anna Nagar Pharmacy", "Chennai", "2nd Avenue", "04440007003", "00:00", "23:59", True)]
+    st = [(m[0], b, r.choice([0, 6, 18, 40])) for m in me for b in (1, 2, 3)]
+    te = [(1, "Thyroid Profile", 45000, False, 24), (2, "Fasting Sugar", 9000, True, 6), (3, "Full Body Checkup", 199900, True, 48), (4, "Vitamin B12", 85000, False, 24)]
+    od = [(f"RX{7000+i}", r.choice(["Gopal Hegde", "Mary Dsouza"]), f"91{r.randrange(10**8):08d}", r.randint(1, 8), r.randint(1, 3), r.choice(["Packed", "Out for Delivery", "Delivered"]), dt.date(2026, 12, 20) + dt.timedelta(days=r.randrange(5)), dt.date(2026, 12, 26) + dt.timedelta(days=r.randrange(4))) for i in range(1, 13)]
+    fq = [("Prescription", "Upload a valid prescription for medicines that need one. Our pharmacist checks it before dispatch."), ("Returns", "Unopened medicines can be returned within 5 days. Cold-chain items cannot be returned."), ("Delivery", "Delivery within the city takes 3 hours and is free above 499. Below that it costs 35."), ("Sample collection", "A technician collects lab samples from home between 6 AM and 11 AM at no charge.")]
+    return (table("medicines", "med_id int primary key, med_name text, salt text, used_for text, pack text, mrp_paise int, rx_required boolean, is_active boolean", me) + table("branches", "branch_id int primary key, branch_name text, city text, address text, contact_no text, opens time, closes time, home_delivery boolean", br)
+            + table("branch_stock", "med_id int references medicines, branch_id int references branches, packs_left int", st) + table("lab_tests", "test_id int primary key, test_name text, price_paise int, fasting_needed boolean, report_hours int", te)
+            + table("medicine_orders", "order_code text primary key, patient_name text, patient_phone text, med_id int references medicines, branch_id int references branches, order_status text, ordered_on date, expected_on date", od) + table("store_policies", "topic text, details text", fq))
+
+
+def homestay(r):  # ninth pair: cottages with 0/1 flags, meals, activities with minimum ages, no declared keys
+    co = [(1, "Cedar Cottage", "Manali", 2, 4, 5200, 1, 1, 0, "active"), (2, "River Hut", "Manali", 1, 2, 3400, 0, 1, 1, "active"), (3, "Pine Loft", "Kasol", 1, 3, 2900, 1, 0, 1, "active"), (4, "Orchard Villa", "Jibhi", 4, 10, 14500, 1, 1, 1, "active"), (5, "Stone House", "Jibhi", 2, 5, 4800, 0, 0, 0, "inactive")]
+    ac = [(1, "River Rafting", "Manali", 1500, 14, 2), (2, "Village Walk", "Jibhi", 300, 0, 3), (3, "Paragliding", "Manali", 3200, 16, 1), (4, "Bonfire Night", "Kasol", 500, 0, 2)]
+    ml = [("Breakfast", "Veg", 250), ("Lunch Thali", "Veg", 400), ("Trout Dinner", "Non Veg", 750), ("Dinner Thali", "Veg", 450)]
+    ho = [("Manali", "Tashi Negi", 9805001101, "Old Manali Road"), ("Kasol", "Reema Thakur", 9805001102, "Near Parvati Bridge"), ("Jibhi", "Hari Chauhan", 9805001103, "Tirthan Road")]
+    bk = [(5500 + i, r.randint(1, 4), r.choice(["Sonal Jain", "Peter Paul"]), f"90{r.randrange(10**8):08d}", dt.date(2026, 12, 27) + dt.timedelta(days=i), r.randint(1, 5), r.choice(["Confirmed", "Pending", "Cancelled"]), r.randint(0, 1)) for i in range(1, 11)]
+    ru = [("Check-in and check-out", "Check in from 1 PM. Check out by 10 AM."), ("Cancellation", "Free cancellation up to 7 days before arrival. After that one night is charged."), ("Extra bed", "An extra mattress costs 600 a night."), ("Road access", "The last 300 metres to River Hut are on foot. Roads can close for snow in January.")]
+    return (table("cottages", "cottage_id int, cottage_name text, village text, bedrooms int, sleeps int, rate_per_night int, has_wifi int, has_kitchen int, pets_allowed int, listing_status text", co) + table("activities", "activity_id int, activity_name text, village text, price_per_person int, min_age int, duration_hrs int", ac)
+            + table("meals", "meal_name text, diet text, price int", ml) + table("village_offices", "village text, host_name text, contact_no bigint, address text", ho) + table("stays", "stay_no int, cottage_id int, guest_name text, guest_phone text, arrival_date date, nights int, stay_status text, paid int", bk) + table("guest_info", "heading text, info text", ru))
+
+
+ALL = DEV + FIRST_CHECK + HELD_OUT + FOURTH + FIFTH + SIXTH + FINAL + GAPS + EIGHTH + NINTH
+
+
 def build(out: Path):
     out.mkdir(parents=True, exist_ok=True)
-    for name in DEV + FIRST_CHECK + HELD_OUT + FOURTH + FIFTH + SIXTH + FINAL:
+    for name in ALL:
         (out / f"{name}.sql").write_text(globals()[name](random.Random(f"seed-{name}")), encoding="utf8")
-    return DEV + FIRST_CHECK + HELD_OUT + FOURTH + FIFTH + SIXTH + FINAL
+    return ALL
 
 
 if __name__ == "__main__":

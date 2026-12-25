@@ -2,10 +2,10 @@
 import pytest
 
 from bot import engine
-from evaluation.cases import CASES, FIFTH, FINAL, FIRST_CHECK, FOURTH, HELD_OUT, SIXTH
+from evaluation.cases import CASES, EIGHTH, FIFTH, FINAL, FIRST_CHECK, FOURTH, GAPS, HELD_OUT, NINTH, SIXTH
 from evaluation.run import run
 
-ALL = CASES | FIRST_CHECK | HELD_OUT | FOURTH | FIFTH | SIXTH
+ALL = CASES | FIRST_CHECK | HELD_OUT | FOURTH | FIFTH | SIXTH | GAPS | EIGHTH | NINTH
 FOLLOW_UP = {"how many seats left on it"}  # marked '|' in the set, but it does lean on the message before
 
 

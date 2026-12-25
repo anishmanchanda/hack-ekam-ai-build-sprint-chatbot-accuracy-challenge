@@ -121,3 +121,75 @@ def test_second_cheapest_and_price_times_quantity(ask):
     a = ask("vetcare", "deworming syrup ke 3 bottle kitne ke")
     assert "480" in a.facts and verify(a.parts, [tuple(r) for r in a.rows] and [(160, 480, "Deworming Syrup")], a.plan, "3") == a.text
     assert json.dumps(a.plan.model_dump(mode="json"))
+
+
+# ---- second review: units, flags, withdrawn items, contact numbers
+def test_paise_are_shown_and_compared_as_rupees(server, ask):
+    c = profile.get(f"{server}/bakery").col("cakes.price_paise")
+    assert (c.unit, c.scale, c.title) == ("₹", "0.01", "price")
+    a = ask("bakery", "red velvet price")
+    assert "₹899.50" in a.text and any("÷ 100" in p.get("source", "") for p in a.parts)
+    assert "₹960" in ask("bakery", "price of 2 pineapple cakes").text
+
+
+# Each row changes how the same facts are kept. The questions and the right answers stay the same.
+KEPT_AS = {
+    "as given": "",
+    "yes/no text": "ALTER TABLE cakes ALTER is_eggless TYPE text USING CASE WHEN is_eggless THEN 'Yes' ELSE 'No' END; ALTER TABLE cakes RENAME is_eggless TO eggless",
+    "0/1 numbers": "ALTER TABLE cakes ALTER is_eggless TYPE int USING is_eggless::int, ALTER active TYPE int USING active::int",
+    "opposite flags": "ALTER TABLE cakes ADD contains_egg boolean, ADD is_discontinued boolean; UPDATE cakes SET contains_egg = NOT is_eggless, is_discontinued = NOT active; ALTER TABLE cakes DROP is_eggless, DROP active",
+    "a status word": "ALTER TABLE cakes ADD item_status text; UPDATE cakes SET item_status = CASE WHEN active THEN 'Active' ELSE 'Discontinued' END; ALTER TABLE cakes DROP active",
+    "kilos and rupees": "ALTER TABLE cakes ADD weight_kg numeric(5,2), ADD price_inr numeric(8,2); UPDATE cakes SET weight_kg = weight_grams / 1000.0, price_inr = price_paise / 100.0; ALTER TABLE cakes DROP weight_grams, DROP price_paise",
+    "sizes as text": "ALTER TABLE cakes ADD pack text; UPDATE cakes SET pack = CASE WHEN weight_grams >= 1000 THEN round(weight_grams / 1000.0, 1)::text || ' kg' ELSE weight_grams::text || ' g' END; ALTER TABLE cakes DROP weight_grams",
+    "other phone names": "ALTER TABLE outlets RENAME contact_no TO reach_us",
+    "phones as numbers": "ALTER TABLE outlets ALTER contact_no TYPE bigint USING contact_no::bigint + 90000000000",
+}
+
+
+@pytest.mark.parametrize("way", KEPT_AS)
+def test_the_same_facts_kept_another_way(server, ask, way):
+    from demo.routes import scratch
+    scratch("bakery", "restore")
+    with psycopg.connect(f"{server}/bakery__scratch", autocommit=True, prepare_threshold=None) as c:
+        if KEPT_AS[way]:
+            c.execute(KEPT_AS[way])
+        phone = str(c.execute("SELECT * FROM outlets WHERE outlet_id = 1").fetchone()[4])
+    profile.forget(f"{server}/bakery__scratch")
+    go = lambda q: ask("bakery__scratch", q)
+    eggless, above, kilo = go("do you have eggless cakes"), go("cakes above 500g"), go("1kg cake price")
+    names = lambda a: {x for x in a.facts if x in ("Chocolate Truffle", "Pineapple Cake", "Red Velvet Cake", "Blueberry Cheesecake", "Vanilla Tea Cake", "Mango Delight", "Black Forest", "Rum Ball Box")}
+    assert names(eggless) == {"Chocolate Truffle", "Pineapple Cake", "Vanilla Tea Cake"}, eggless.text
+    assert names(above) == {"Red Velvet Cake", "Blueberry Cheesecake", "Black Forest"}, above.text
+    assert names(kilo) == {"Red Velvet Cake", "Blueberry Cheesecake"} and {"899.50", "1,200"} <= set(kilo.facts), kilo.text
+    assert names(go("cheapest cake")) == {"Rum Ball Box"}
+    assert "7" in go("how many cakes do you have").facts
+    gone = go("do you have mango delight")
+    assert gone.kind == "none" and "no longer offered" in gone.text
+    assert "no longer offered" in go("mango delight price").text
+    assert phone in go("kothrud outlet phone number").text
+
+
+def test_available_flag_is_read(ask):
+    assert "in stock no" in ask("sweetshop", "is gulab jamun available").text
+    assert ask("sweetshop", "do you have gulab jamun").text.startswith("Not right now.")
+    assert "Gulab Jamun" not in ask("sweetshop", "which sweets are available").text
+
+
+def test_generic_noun_is_not_a_name(ask):
+    assert "Chocolate Hazelnut Gateau" in ask("sweetshop", "cheapest chocolate cake").text  # not only the item stored as 'Chocolate Cake'
+    assert ask("sweetshop", "how many cakes do you have").facts == ["3"]  # 'Cake Rusk' is a biscuit
+    assert "fee" in ask("bakery", "cake workshop fee").text
+    assert "Thane Outlet" in ask("bakery", "do you have an outlet in thane").text
+
+
+@pytest.mark.parametrize("name,q", [("petshop", "puppies for sale"), ("furniture", "how many days for delivery"), ("diner", "is the paneer tikka gluten free"), ("vetcare", "how much is a checkup"), ("tours", "can i cancel my booking"),
+                                    ("sweetshop", "customer number of SW-303"), ("realty", "houses for sale"), ("bakery", "phone number of asha pillai")])
+def test_near_misses_hand_off(ask, name, q):
+    a = ask(name, q)
+    assert a.kind in ("handoff", "clarify") and not a.facts, a.text
+
+
+def test_do_not_have_and_do_i_need(ask):
+    assert "River Hut" in ask("homestay", "which cottages do not have wifi").text and "Cedar" not in ask("homestay", "which cottages do not have wifi").text
+    _, a = ask("pharmacy", "price of dolomed 650", "do i need a prescription for it")
+    assert a.kind == "answer" and "prescription" in a.text and "no" in a.facts

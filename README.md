@@ -30,7 +30,7 @@ The first run installs packages into `.venv` and `node_modules` in this folder. 
 
 | Step | File | What happens |
 |---|---|---|
-| Learn the database | `bot/profile.py` | Reads tables, types and keys. Works out missing joins from matching values. Recognises numbers and dates stored as text, units, policy tables and private columns. |
+| Learn the database | `bot/profile.py` | Reads tables, types and keys. Works out missing joins from matching values. Recognises numbers and dates stored as text, units (a `price_paise` column is compared and shown in rupees, and "1 kg" finds 1,000 in `weight_grams`), yes/no flags kept as booleans, 0/1 or Y/N, withdrawn items, policy tables and private columns. |
 | Plan | `bot/planner_rules.py` | Ties each word to an operation, table, column or stored value, or marks it as small talk. Handles typos and common Hinglish. A message uses the one before it only if it is incomplete without it, such as "and in blue?". A delivery, rental, repair or similar question needs a column or policy on that subject. The result is a typed plan (`bot/plan.py`), never SQL. |
 | Coverage check | `bot/planner_rules.py` | A word that fits nowhere goes to `missing`, and the bot hands off. |
 | Privacy guard | `guard` in `bot/planner_rules.py` | Checks every plan just before it runs, whether it came from the rules, a follow-up or a model. |
@@ -41,7 +41,7 @@ The first run installs packages into `.venv` and `node_modules` in this folder. 
 ### Privacy
 
 - Orders, bookings and similar records are shown only to someone who gives that record's number. This also holds in the middle of a conversation. Anyone who knows a number can see that record's status and dates, but not whose it is.
-- Contact details are recognised by column name and by what is stored (phone numbers, email addresses). They count as private unless the table describes a place of business, such as a branch.
+- Contact details are recognised by column name and by what is stored (phone numbers, email addresses). They count as private unless the table describes a place of business. A table counts as one if its name says so (`outlets`, `branches`, `village_offices`) or if it holds opening hours. A table of places with another name and no hours has its numbers withheld.
 - `tests/test_gaps.py` renames the people table and its columns seven ways, down to `tbl_7(a, b)`, and checks that no name, phone or address comes out.
 - Not covered: a table of customers' names with no contact column and an unusual name can still be taken for ordinary data.
 
@@ -51,11 +51,13 @@ Contest scoring: correct +2, right hand-off +1, wrong or vague 0, made-up −3. 
 
 **These are our own measurements on generated data, not official scores.** The databases, messages and reference SQL in `demo/` and `evaluation/` were written for this project, by the same author as the bot.
 
-Each pair of databases was written, scored once, and only then used to fix faults. The first runs are saved unedited in `evaluation/held_out_*_run.json`.
+Each pair of databases was written, scored once, and then used to fix faults. Each first run is saved in `evaluation/held_out_*_run.json`. The order of work is our own account: the commit history is too coarse to prove it.
 
 | First run on two new databases | Messages | Points | Correct | Right hand-off | Needless hand-off or vague | Wrong | Made up |
 |---|---|---|---|---|---|---|---|
-| 7: plant nursery, coworking (newest) | 50 | **63 / 87** | 25 | 13 | 7 | 5 | 0 |
+| 9: pharmacy, homestay (newest) | 56 | **75 / 99** | 31 | 13 | 6 | 6 | 0 |
+| 8: toy store, event halls | 55 | 71 / 98 | 30 | 11 | 10 | 4 | 0 |
+| 7: plant nursery, coworking | 50 | 63 / 87 | 25 | 13 | 7 | 5 | 0 |
 | 6: cinema, laundry | 49 | 57 / 85 | 24 | 12 | 7 | 5 | 1 |
 | 5: home rentals, buses | 50 | 38 / 88 | 15 | 11 | 20 | 3 | 1 |
 | 4: vet hospital, restaurant | 56 | 69 / 98 | 28 | 13 | 9 | 6 | 0 |
@@ -63,11 +65,13 @@ Each pair of databases was written, scored once, and only then used to fix fault
 | 2: electronics, salon | 50 | 58 / 92 | 25 | 8 | 9 | 8 | 0 |
 | 1: tours, pet shop | 50 | 67 / 91 | 31 | 8 | 8 | 2 | 1 |
 
-So on a database it has never seen, expect roughly 43% to 85% of the points. The newest pair is the best single guide, at 72%. If a wrong answer to an answerable question also costs 3 points, that run scores 48 of 87.
+So on a database it has never seen, expect roughly 43% to 85% of the points. The newest pair is the best single guide, at 76%. If a wrong answer to an answerable question also costs 3 points, that run scores 57 of 99.
 
-With the current code all 21 databases together score 879 of 888 on 493 messages. Every one of those sets has been used to find faults, so that figure says little about new data.
+With the current code all 27 databases together score 1,150 of 1,159 on 643 messages. Every one of those sets has been used to find faults, so that figure says little about new data.
 
-Unrelated questions are also asked inside one long conversation, forwards and backwards, and each must give the same reply as when asked alone. Before this was fixed, 23 of 552 replies changed. Now none do, leaving out one message that really is a follow-up (`tests/test_sets.py`).
+`bakery` and `sweetshop` rebuild faults a reviewer reported: prices in paise, weights in grams, flags, withdrawn items, outlet phone numbers and "cake" as both a noun and part of a name. The bot was changed to pass them, so they are regression tests and not evidence of accuracy. `tests/test_gaps.py` also keeps the same bakery facts nine different ways and expects the same answers each time.
+
+Unrelated questions are also asked inside one long conversation, forwards and backwards, and each must give the same reply as when asked alone. Now no reply changes, leaving out one message that really is a follow-up (`tests/test_sets.py`).
 
 ## API
 
@@ -116,6 +120,8 @@ There is no live endpoint and no video yet. The contest requires both.
 ## Known limits
 
 - The rules know a fixed vocabulary, so unusual wording ("my plant died after 3 days") causes needless hand-offs. This is the largest source of lost points on new databases.
+- An item marked inactive or discontinued is left out of lists, counts and "cheapest". If it is asked for by name, the reply says it is no longer offered.
+- Where only item names hold a word (no category column), "cheapest cake" covers only items with "cake" in the name.
 - Not supported: comparing with another item's price ("cheaper than the Oslo"), clock times ("after 6 pm") and room availability by date.
 - Questions that need an opinion hand off, unless a rating column exists.
 - A customer with no order number is asked for one, even if the database could identify them another way.

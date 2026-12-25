@@ -22,10 +22,14 @@ def stem(w: str) -> str:
         return w[:-3] + "y"
     if w.endswith(("ches", "shes", "xes", "sses", "zes")):
         return w[:-2]
+    if w.endswith(("ses", "oes")) and zipf_frequency(w[:-2], "en") > zipf_frequency(w[:-1], "en"):  # campuses, lenses, potatoes, but not houses or shoes
+        return w[:-2]
     return w[:-1] if w.endswith("s") else w
 
 
 def words(text: str) -> list[str]:
+    text = re.sub(r"\ba/c\b", "ac", text.lower())
+    text = re.sub(r"\bcheck[- ]?(in|out)(s?)\b", r"check \1", text)
     text = re.sub(r"\b(wi|x|e|t)[- ](fi|ray|mail|shirt|book)", r"\1\2", text.lower())  # Wi-Fi, wi fi and wifi are one word
     return re.findall(r"\d+(?:\.\d+)?|[^\W\d_]+", text.replace("'s", "").replace("’s", "").replace("'", "").replace("’", ""))
 
@@ -64,11 +68,11 @@ CONCEPTS = {
     "address": "address location located kahan kaha pata where area",
     "city": "city town shehar place",
     "language": "language bhasha speak",
-    "capacity": "capacity guest seat seater people person occupancy accommodate",
+    "capacity": "capacity guest seat seater people person occupancy accommodate sleep",
     "floor area": "sqft sqm acreage", "level": "level difficulty", "mode": "mode format",
     "experience": "experience experienced anubhav",
     "age": "age umar old", "expiry": "expiry expire validity valid",
-    "delivery": "delivery deliver delivered shipping ship dispatch arrive arrival reach expected eta",
+    "delivery": "delivery deliver delivered shipping ship dispatch arrive arrival reach expected eta aayega aayegi ayega ayegi aaega pahunchega pahuchega",
     "check in": "checkin", "check out": "checkout",
     "floor": "floor manzil", "gender": "gender", "description": "description detail about spec specification feature info information",
     "pincode": "pincode pin zip postal", "model": "model", "sku": "sku", "id": "id number no code ref reference",
@@ -82,7 +86,7 @@ for _c, _ws in CONCEPTS.items():
 NOUN_GROUPS = [set(g.split()) for g in (
     "store branch outlet shop showroom location centre center warehouse dukan gym clinic hospital restaurant salon academy institute office hotel", "customer client buyer guest patient member student user",
     "product item good merchandise article", "trainer coach instructor teacher tutor teach teache", "doctor doc physician dr daktar",
-    "class session workshop", "plan membership subscription package", "tour trip package", "order purchase", "booking reservation appointment appt",
+    "class session workshop batch", "plan membership subscription package", "tour trip package", "order purchase", "booking reservation appointment appt",
     "category department dept", "part spare component", "vehicle car gaadi gadi", "course program programme", "batch intake", "amenity facility",
     "policy rule term", "author writer wrote written", "service treatment", "staff employee", "menu dish food", "medicine drug dawai", "test diagnostic",
     "destination place", "guide escort", "departure", "area zone locality", "property home house ghar flat apartment listing makaan makan residence", "bus coach", "film movie picture", "room", "breed", "faq question")]
@@ -91,7 +95,7 @@ SYNONYMS = [set(g.split()) for g in (
     "sofa couch settee", "wardrobe almirah almari cupboard", "chair kursi", "bed palang", "table mez", "television tv", "bike motorcycle",
     "fridge refrigerator", "red lal laal", "blue neela neeli nila", "black kala kaala kali", "white safed", "green hara hari", "yellow peela peeli",
     "pink gulabi", "grey gray", "milk doodh dudh", "rice chawal", "egg anda ande", "chicken murga", "flour atta", "mobile phone smartphone",
-    "headphone earphone", "kid child pediatric paediatric bachcha bachche bacha", "skin dermatology dermatologist", "heart cardiology cardiologist dil",
+    "headphone earphone", "kid child children pediatric paediatric bachcha bachche bacche bacha bachon bachchon bacchon", "skin dermatology dermatologist", "heart cardiology cardiologist dil",
     "bone orthopedic orthopaedic ortho haddi", "tooth dental dentist dentistry daant dant", "eye ophthalmology ophthalmologist aankh",
     "veg vegetarian", "nonveg nonvegetarian", "ac airconditioned", "yearly annual annually saalana", "monday mon somvar", "tuesday tue mangalvar", "wednesday wed budhvar",
     "thursday thu guruvar", "friday fri shukravar", "saturday sat shanivar", "sunday sun ravivar", "return returned refund exchange wapas",
@@ -135,26 +139,57 @@ PERSON = re.compile(r"\b(talk|speak|connect|baat|transfer|chat|call me|call back
 _NOT_A_REQUEST = r"(?!\s*(policy|policies|charge|charges|status|rule|rules|period|window|number|id|fee|fees|no\b|details|date|amount|total|value))"
 ACTION = re.compile(
     r"\b(please|pls|plz|want to|wanna|need to|like to|help me|can you|could you|have to|me|mujhe|and|to)\s+(cancel|refund|return|exchange|replace|reschedule|book|reserve|change|update|modify|delete|remove|place|pay|register|enroll|enrol|unsubscribe|upgrade|order)\b" + _NOT_A_REQUEST +
-    r"|^(cancel|refund|return|exchange|replace|reschedule|book|reserve|change|update|modify|delete|remove|place|register|enroll|enrol|unsubscribe|upgrade|schedule|arrange)\s+(my|me|this|it|the|a|an|one|order|booking|appointment|visit|meri|mera|[a-z]{0,5}\s?\d+)\b"
+    r"|^(cancel|refund|return|exchange|replace|reschedule|book|reserve|change|update|modify|delete|remove|place|register|enroll|enrol|unsubscribe|upgrade|schedule|arrange)\s+(my|me|this|it|the|a|an|one|order|booking|appointment|visit|meri|mera|(?!for|with|in|on|to|at|near)[a-z]{0,5}\s?\d+)\b"
     r"|\b(cancel|refund|return|book|replace|exchange|order|reschedule)\s+(kar|karo|karna|karni|krna|karwana|karao|kardo|krdo|please)\b"
     r"|\b(complaint|complain|shikayat|damaged|broken|defective|not working|wrong item|stolen|lawyer|legal|kharab)\b")
 PERMISSION = re.compile(r"\b(do i (?:have|need) to|should i|can i|can we|could i|may i|kya main|kya hum|do you|is it possible|if i|how (do|can|to)|what if|when can|how (long|many) .*to|kaise)\b")
 
 NUM = r"(?:rs\.?|inr|₹|\$|usd|rupees)?\s*(\d[\d,]*(?:\.\d+)?)\s*(k\b|thousand\b|hazaar\b|hazar\b|lakh\b|lac\b)?"
-UNIT_AFTER = r"(?:\s*(rs|rupees|rupaye|inr|dollars?|usd|stars?|days?|weeks?|months?|mins?|minutes?|hours?|years?|percent|%|kg|km|cm))?"
+UNIT_AFTER = r"(?:\s*(rs|rupees|rupaye|inr|dollars?|usd|stars?|days?|weeks?|months?|mins?|minutes?|hours?|years?|hrs?|percent|%|kgs?|kilos?|km|cm|mm|gms?|grams?|g|ml|litres?|liters?|ltrs?|inch(?:es)?|feet|ft|gb|tb))?"
 LT = r"(?:under|below|less than|lower than|fewer than|cheaper than|within|not more than|no more than|at most|up ?to|upto|max(?:imum)?(?: of)?|budget(?: is| of)?|shorter than|before)"
 GT = r"(?:over|above|more than|greater than|higher than|costlier than|at ?least|minimum(?: of)?|min|starting from|longer than|exceeding|from)"
 SUPERLATIVE = [  # pattern, direction, implied concept (None: use the concept or column named next to it)
     (r"cheapest|least expensive|most affordable|lowest priced?|(?:sab ?se )?(?:sasta|sasti|saste)|lowest cost|low budget|most economical", "min", "price"),
     (r"most expensive|costliest|priciest|(?:sab ?se )?(?:mehnga|mehngi|mehenga|mahanga|mehnge)|dearest|highest priced?", "max", "price"),
     (r"(?:best|top|highest|most highly)[ -]?rated|best reviewed|best rating|best|sabse accha|sabse acchi", "max", "rating"),
-    (r"most experienced", "max", "experience"),
+    (r"most experienced|senior ?most|most senior", "max", "experience"),
     (r"newest|latest|most recent|recent", "max", "date"), (r"oldest", "min", "date"),
     (r"next|earliest|soonest|upcoming", "next", "date"),
     (r"longest|lamba", "max", "duration"), (r"shortest|quickest|fastest", "min", "duration"),
     (r"heaviest", "max", "weight"), (r"lightest", "min", "weight"), (r"tallest", "max", "height"), (r"widest", "max", "width"),
     (r"(?:sab ?se )?(?:zyada|jyada)|highest|maximum|max|most|largest|biggest|greatest", "max", None),
     (r"(?:sab ?se )?kam|lowest|minimum|least|smallest|fewest|min", "min", None)]
+
+
+HALVES = [(r"half (?:an? )?|aadha |aadhi |adha ", "0.5 "), (r"one and (?:a )?half |dedh ", "1.5 "), (r"quarter (?:of an? )?|pav |paav ", "0.25 ")]
+SMALL = {"one": 1, "ek": 1, "two": 2, "do": 2, "three": 3, "teen": 3, "four": 4, "char": 4, "chaar": 4, "five": 5, "paanch": 5, "panch": 5, "six": 6, "seven": 7, "eight": 8, "nine": 9, "ten": 10, "das": 10, "twelve": 12, "twenty": 20}
+MEASURES = r"(?:kgs?|kilos?|kilograms?|gms?|grams?|litres?|liters?|hours?|hrs?|minutes?|mins?|days?|weeks?|months?|years?|people|persons?|adults?|guests?|log|logon|ghante|din)"
+
+
+def numerals(text: str) -> str:
+    """'half kg' and 'two people' as digits. Only in front of a measure, so 'one' and the Hindi 'do' keep their other uses."""
+    for pat, n in HALVES:
+        text = re.sub(rf"\b(?:{pat})(?={MEASURES}\b)", n, text)
+    return re.sub(rf"\b({'|'.join(SMALL)}) (?={MEASURES}\b)", lambda m: f"{SMALL[m[1]]} ", text)
+
+
+SUFFIXES = ("ations", "ation", "ating", "ative", "ings", "ing", "ments", "ment", "ers", "er", "ors", "or", "ed", "ion", "ist", "ly", "al", "es", "s", "y", "e", "n")
+
+
+@lru_cache(50_000)
+def root(w: str) -> str:
+    """'opening' and 'opened' -> 'open', 'decoration' -> 'decor'. Only for comparing two words, never shown."""
+    for x in SUFFIXES:
+        if w.endswith(x) and len(w) - len(x) >= 4:
+            w = w[:-len(x)]
+            return w[:-1] if len(w) > 4 and w[-1] == w[-2] and w[-1] not in "ls" else w
+    return w
+
+
+_KIN = r"(?:son|daughter|wife|husband|mother|father|mom|mum|dad|brother|sister|friend|friends|family|parents|kid|kids|baby|niece|nephew|boss|team|girlfriend|boyfriend|fiance|living room|house|home|new home|new house|grandmother|grandfather|beti|beta|biwi|pati|maa|papa|dost|bhai|behen|office)"
+_DAY = r"(?:birthday|bday|anniversary|wedding|shaadi|janamdin|graduation|party|marriage)"
+CONTEXT = re.compile(rf"\b(?:for|as a gift for) (?:my|our|his|her|a) {_KIN}(?: ?s)?(?: {_DAY})?\b|\bfor (?:my|our|his|her) {_DAY}\b|\b(?:mere|meri|mera|apni|apne) {_KIN} (?:ke|ki|ka) (?:liye|{_DAY} (?:ke|ka) liye)\b"
+                     rf"|\b(?:my|our) {_KIN} (?:wants?|needs?|is looking for|loves?|likes?)\b|\b(?:as soon as possible|asap|urgently|urgent|if possible|by any chance|quick question|just curious|just wondering|i was wondering if|i am looking for|im looking for)\b", re.I)
 
 
 def _known(w):
@@ -164,7 +199,7 @@ def _known(w):
 GENERAL = FILLER | set(WORD_CONCEPTS) | set(SYN) | MEANINGFUL | COLORS | set(
     """cheapest expensive lowest highest maximum minimum average total difference between under below above less greater without latest newest oldest
     cheaper sasta sabse mehnga farak kitne kitna zyada andar niche upar tak difference compare order booking appointment policy warranty delivery
-    rupees rating return refund exchange payment""".split())
+    rupees rating return refund exchange payment bina dont doesnt""".split())
 
 
 # Every word used in the patterns above is known, so it is never "repaired" into something else.
@@ -188,6 +223,8 @@ def repair(token: str, vocab: set[str], common: set[str] = GENERAL) -> str | Non
             if len(v) < 3 or abs(len(v) - len(token)) > limit or not v.isalpha() or (len(token) == 3 and (len(v) != 4 or v[0] != token[0] or bonus)):
                 continue
             d = min(DamerauLevenshtein.distance(token, v, score_cutoff=limit), DamerauLevenshtein.distance(stem(token), v, score_cutoff=limit))
+            if d > 1 and v in FILLER:
+                continue  # 'checkup' must not turn into the small word 'check' and disappear
             if d <= limit:
                 best.append((d + bonus + (0.5 if v[0] != token[0] else 0), -zipf_frequency(v, "en"), v))
     return min(best)[2] if best else None

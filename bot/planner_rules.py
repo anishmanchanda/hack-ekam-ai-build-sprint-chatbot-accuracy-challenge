@@ -11,10 +11,10 @@ from itertools import combinations, product
 from rapidfuzz.distance import DamerauLevenshtein
 from wordfreq import zipf_frequency
 
-from .lexicon import (ACTION, COLORS, CONCEPTS, FILLER, GT, LT, MEANINGFUL, NOUN_GROUPS, NUM, PERMISSION, PERSON, QUALIFIERS, SERVICE_OF, SHORT, SMALLTALK, SUPERLATIVE, SYN,
-                      UNIT_AFTER, VALUE_SYN, WORD_CONCEPTS, repair, stem, words)
+from .lexicon import (ACTION, COLORS, CONCEPTS, CONTEXT, FILLER, GT, LT, MEANINGFUL, NOUN_GROUPS, NUM, PERMISSION, PERSON, QUALIFIERS, SERVICE_OF, SHORT, SMALLTALK, SUPERLATIVE, SYN,
+                      UNIT_AFTER, VALUE_SYN, WORD_CONCEPTS, numerals, repair, root, stem, words)
 from .plan import Filter, Link, Plan
-from .profile import ATTRIBUTES, PLACES, RECORDS, STAFF, Column, Schema
+from .profile import ATTRIBUTES, AUX, PEOPLE, PLACES, RECORDS, STAFF, Column, Schema
 
 NOUNS = {}
 for _g in NOUN_GROUPS:
@@ -22,7 +22,13 @@ for _g in NOUN_GROUPS:
         NOUNS.setdefault(stem(_w), set()).update(stem(x) for x in _g)
 MONTHS = "jan feb mar apr may jun jul aug sep oct nov dec".split()
 TRANSACTION = RECORDS
-UNIT_WORDS = {"minute": "minutes", "min": "minutes", "hour": "hours", "day": "days", "week": "weeks", "month": "months", "year": "years", "percent": "%", "kg": "kg", "km": "km", "cm": "cm"}
+UNIT_WORDS = {"minute": "minutes", "min": "minutes", "hour": "hours", "day": "days", "week": "weeks", "month": "months", "year": "years", "percent": "%", "kg": "kg", "km": "km", "cm": "cm", "hr": "hours", "ghante": "hours", "din": "days",
+              "kilo": "kg", "kilogram": "kg", "g": "g", "gm": "g", "gram": "g", "ml": "ml", "litre": "litres", "liter": "litres", "ltr": "litres", "mm": "mm", "inch": "inches", "inche": "inches", "feet": "ft", "foot": "ft", "ft": "ft", "gb": "gb", "tb": "tb", "l": "litres"}
+FAMILIES = [{"g": 1, "kg": 1000}, {"ml": 1, "litres": 1000}, {"months": 1, "years": 12}, {"gb": 1, "tb": 1024}, {"mm": 1, "cm": 10, "inches": 25.4, "ft": 304.8}, {"minutes": 1, "hours": 60, "days": 1440, "weeks": 10080}]
+EXACT_FAMILIES = 4  # 'a 1 kg cake' is a 1000 g cake, but '1 day' is not a promise of exactly 24 hours
+NEGATORS = {"not", "without", "no", "non", "bina"}
+HOLDS = {"have", "has", "allow", "need", "include", "offer", "require", "provide", "accept"}
+NEGATED_AFTER = {"nahi", "nahin", "nhi"}
 STOCK_WORDS = {"stock", "left", "remaining", "bacha", "bache", "bachi", "available", "inventory", "availability", "vacant", "vacancy"}
 PRONOUN = re.compile(r"\b(it|its|this|that|that one|this one|these|those|them|they|iska|iski|iske|uska|uski|uske|usme|isme|wahi|same)\b")
 STARTER = re.compile(r"^(and|aur|or|also|then|ok and|what about|how about|what if|only)\b")
@@ -30,8 +36,9 @@ YESNO = re.compile(r"\b(do you|do u|have you|is there|are there|is it|got any|an
 WHO = {"who", "kaun", "kisne"}
 ORIGIN, TARGET = {"origin", "source", "from", "boarding"}, {"destination", "to", "drop", "target"}
 KIND_OF = {"dog": "pet", "cat": "pet", "puppy": "pet", "kitten": "pet"}  # used for policies only
-SOFT_TEXT = {"carry", "bring", "time", "timing", "long", "fee", "charge", "cost", "price", "policy", "rule", "term", "day", "allow", "allowed", "free", "option", "facility", "possible"}
+SOFT_TEXT = {"after", "before", "once", "later", "carry", "bring", "time", "timing", "long", "fee", "charge", "cost", "price", "policy", "rule", "term", "day", "allow", "allowed", "free", "option", "facility", "possible", "pay", "accept", "accepted"}
 USE = set("borrow pick collect join attend eat drink stay visit learn study watch read ride drive enroll enrol avail reach choose spend expect".split())
+ANYTHING = {"place", "product", "item", "article", "option", "thing", "model"}
 PACKS = {"piece", "pc", "pcs", "bottle", "packet", "pack", "box", "unit", "nos", "plate", "copy", "ticket", "strip"}
 PERIOD = {"day": "daily", "month": "monthly", "week": "weekly", "night": "nightly", "year": "annual", "hour": "hourly"}
 TIMEY = {"opening", "closing", "start", "end", "time"}
@@ -90,7 +97,7 @@ def index(s: Schema) -> Index:
             # A priced list with unique names is what the business offers, even when each row points at a person such as a landlord.
             offer = t.label and t.columns[t.label].unique and any(c.kind == "number" and not c.is_id and "price" in c.concepts for c in t.columns.values())
             timed = any(c.kind == "date" or "status" in c.concepts for c in t.columns.values())
-            named = set(t.tokens) & TRANSACTION and not (offer and not timed and not any(s.tables[p].person for p, _, up in s.near[name] if up))  # ticket_classes is a price list
+            named = (t.record or set(t.tokens) & TRANSACTION) and not (offer and not timed and not any(s.tables[p].person for p, _, up in s.near[name] if up))  # ticket_classes is a price list
             if named or not offer and any(s.tables[p].person for p, _, up in s.near[name] if up):
                 s._transaction.add(name)
         grew = True
@@ -103,30 +110,51 @@ def index(s: Schema) -> Index:
 
 def close(a, b):
     """Same word in another form: charged / charge, membership / member."""
-    return a == b or (min(len(a), len(b)) >= 5 and (a.startswith(b[:-1]) or b.startswith(a[:-1]))) or a in VALUE_SYN.get(b, ())
+    return a == b or (min(len(a), len(b)) >= 5 and (a.startswith(b[:-1]) or b.startswith(a[:-1]) or root(a) == root(b))) or a in VALUE_SYN.get(b, ())
 
 
 class Reader:
     def __init__(self, schema: Schema, message: str, prev: Plan | None = None, today: dt.date | None = None):
         self.s, self.ix, self.prev = schema, index(schema), prev
         self.today = today or dt.date.today()
-        self.dates = []
+        self.dates, self.context, self.ranges = [], [], []
         raw = re.sub(r"(?i)₹|\brs\.?(?=\s*\d)", " rs ", message).replace("%", " percent ").lower()
         raw = re.sub(r"\bkitne baje\b", "what time", raw)
+        # Who it is for is not a condition on the data, unless the data speaks of it ('kids').
+        raw = CONTEXT.sub(lambda m: m[0] if any(stem(w) in self.ix.vocab for w in words(m[0]) if w not in FILLER) else self.context.append(m[0].strip()) or " ", raw)
+        if "seater" in self.ix.vocab:
+            raw = re.sub(r"\bseats? (\d+)\b", r"\1 seater", raw)
+        if re.search(r"\b(open|khula|khuli|khule|khulta|khulti)\b", raw) and any(c.concepts & {"closing"} for c in schema.columns()):
+            raw = re.sub(r"\b(?:(?:till|until|upto|up to) (?:what time|when)|kab tak|(?:what time|kitne baje) tak)\b", "closing time", raw)
+        if re.search(r"\d{3}", raw):  # 'my order 1005 hasn't arrived yet'
+            raw = re.sub(r"\b(?:has ?n[o']?t|have ?n[o']?t|did ?n[o']?t|is not|not|abhi tak nahi|nahi) (?:been |yet )?(?:arrived?|reached|delivered|come|received?|aaya|aayi|mila|pahuncha)(?: yet| abhi tak)?(?: hai)?", " status ", raw)
+        near = r"\b(?:around|approx(?:imately)?|about|roughly|close to|near|lagbhag|kareeb|karib) (?:rs\.? *|₹ *|inr )?(\d[\d,]*(?:\.\d+)?) *(k|lakh)?\b(?! *(?:min|hour|hr|day|week|month|year|km|kg|g))"
+        raw = re.sub(near, lambda m: "between {} and {}".format(*(f"{round(self.number(m[1], m[2]) * x, 2):g}" if self.number(m[1], m[2]) < 1e5 else str(int(self.number(m[1], m[2]) * x)) for x in (0.8, 1.2))), raw)
         raw = re.sub(r"(\d+)\s*\+", r"at least \1 ", raw)
-        raw = self._dates(raw)
+        raw = self._dates(numerals(raw))
+        raw = self._ranges(raw)
+        prices = [c for c in schema.columns() if c.kind == "number" and "price" in c.concepts and c.table not in schema._transaction]
+        if not (prices and all({"rent", "rental"} & set(c.tokens) for c in prices)):
+            raw = re.sub(r"\bfor sale\b", " ", raw)
+        if "home" not in self.ix.vocab:
+            raw = re.sub(r"\b(?:home|ghar) (?:pe |par )?(deliver\w*)", r"\1", raw)
         self.toks = []
         held = {x for t in schema.tables.values() for c in t.columns.values() for x in c.tokens}
         for w in words(raw):
+            if stem(w) in KIND_OF and stem(w) not in self.ix.vocab and KIND_OF[stem(w)] in held:
+                w = KIND_OF[stem(w)]  # 'safe for cats' and a column called pet_safe
             if w == "bhk" and "bedroom" in held:
                 w = "bedroom"
             if w.endswith("y") and stem(w) not in self.ix.vocab and len(w) > 4:  # 'is it spicy' asks about spice_level
                 w = next((x for x in (w[:-1] + "e", w[:-1]) if x in held), w)
-            if len(w) > 3 and stem(w) not in self.ix.vocab and w + "ing" in held:  # 'how often do I water it' and a column called watering
+            if len(w) > 3 and stem(w) not in self.ix.vocab and w + "ing" in held and w + "ing" not in RECORDS:  # 'how often do I water it' and a column called watering
                 w += "ing"
             after_number = self.toks and self.toks[-1].text[:1].isdigit()
             if w in SHORT and stem(w) not in self.ix.vocab and not after_number:
                 w = SHORT[w]
+            if len(w) > 5 and stem(w) not in self.ix.vocab and w not in FILLER and stem(w) not in WORD_CONCEPTS and stem(w) not in NOUNS and w not in SERVICE_OF:
+                kin = [v for v in self.ix.vocab if len(v) > 3 and v[:4] == w[:4] and root(v) == root(w)]  # 'decoration' for a stored 'Decor'
+                w = min(kin, key=len) if kin else w
             fixed = repair(w, self.ix.vocab)
             if fixed and stem(fixed) not in self.ix.vocab and self.toks and self.toks[-1].text in ("to", "in", "at", "from", "near", "of", "any", "have", "sell"):
                 fixed = None  # 'deliver to Thane': an unknown name is not a misspelt small word
@@ -152,6 +180,25 @@ class Reader:
         mon = r"(jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z]*"
         raw = re.sub(rf"\b(\d\d?)(?:st|nd|rd|th)?\s+(?:of\s+)?{mon}(?:\s+(\d{{4}}))?\b", lambda m: sub(m, lambda m: dt.date(int(m[3] or year(MONTHS.index(m[2]) + 1, int(m[1]))), MONTHS.index(m[2]) + 1, int(m[1]))), raw)
         raw = re.sub(rf"\b{mon}\s+(\d\d?)(?:st|nd|rd|th)?(?:,?\s+(\d{{4}}))?\b", lambda m: sub(m, lambda m: dt.date(int(m[3] or year(MONTHS.index(m[1]) + 1, int(m[2]))), MONTHS.index(m[1]) + 1, int(m[2]))), raw)
+        return raw
+
+    def _ranges(self, raw):
+        """'In January', 'this week' and 'next month' as first and last day."""
+        day, one = self.today, dt.timedelta(days=1)
+        first = lambda y, m: dt.date(y + (m - 1) // 12, (m - 1) % 12 + 1, 1)
+        def put(a, b):
+            self.ranges.append((a, b))
+            return f" rangeq{'abcdef'[len(self.ranges) - 1]} "
+        def month(m):
+            k = MONTHS.index(m[1][:3]) + 1
+            y = day.year + (k < day.month)
+            return put(first(y, k), first(y, k + 1) - one)
+        raw = re.sub(r"\b(?:in |for |during |of )?(january|february|march|april|june|july|august|september|october|november|december)\b", month, raw, count=2)
+        raw = re.sub(r"\b(?:in|during|for) (jan|feb|mar|apr|may|jun|jul|aug|sept?|oct|nov|dec)\b", month, raw, count=2)
+        monday = day - dt.timedelta(days=day.weekday())
+        for pat, a, b in ((r"this week|is hafte", day, monday + 6 * one), (r"next week|agle hafte", monday + 7 * one, monday + 13 * one), (r"this month|is mahine", day, first(day.year, day.month + 1) - one),
+                          (r"next month|agle mahine", first(day.year, day.month + 1), first(day.year, day.month + 2) - one), (r"this weekend", monday + 5 * one, monday + 6 * one)):
+            raw = re.sub(rf"\b(?:{pat})\b", lambda m: put(a, b), raw)
         return raw
 
     def free(self, i):
@@ -204,14 +251,22 @@ class Reader:
         counting = re.search(r"\b(?:how many|kitne|kitni|number of) (\w+)", self.text)
         state = any(self.s.col(c).table in self.s._transaction for t in self.toks for c, _ in self.ix.exact.get((t.stem,), []))
         mine = state and re.search(r"\b(?:my|mera|meri|mere) (?:\w+ )?(?:order|booking|appointment|reservation|visit|parcel)", self.text)  # 'is my order delivered'
-        quoted = None if mine or counting and self.table_for(stem(counting[1])) else self.policy(strict=True)
+        quoted = None if mine or self.about_flag() or counting and self.table_for(stem(counting[1])) else self.policy(strict=True)
         if quoted:
             return quoted
         self.nouns()
         self.services()
         self.operations()
         self.yes_no_columns()
+        self.ages()
         self.values()
+        tabs = {f.column.rpartition(".")[0] for f in self.plan.filters}
+        if self.hint and tabs and all(self.s.distance(self.hint, t) >= 99 for t in tabs) and not any(h and h[1] == self.hint and self.toks[i].stem not in ANYTHING for i, h in self.noun_at.items()):
+            self.hint = None  # 'decor options': a word like 'options' does not choose the table
+            self.noun_at = {i: None if h and self.toks[i].stem in ANYTHING else h for i, h in self.noun_at.items()}
+            for i, t in enumerate(self.toks):
+                if self.free(i) and t.stem in ANYTHING:
+                    self.take(i, i + 1, "small talk")
         self.many()
         self.comparisons()
         self.columns()
@@ -234,16 +289,28 @@ class Reader:
         for t in self.toks:
             if t.link and not any(t.link is x for x in seen):
                 seen.append(t.link)
-        self.plan.links = seen
+        self.plan.links = seen + [Link(said=x, role="small talk") for x in self.context]
         return self.plan
+
+    def about_flag(self):
+        """'Which medicines need a prescription' reads the yes/no column of each medicine, not the general rule on prescriptions."""
+        for i, t in enumerate(self.toks):
+            hit = self.boolean(i)
+            if hit and hit[0].table not in self.s._transaction:
+                label = self.s.tables[hit[0].table].label
+                named = any(f"{hit[0].table}.{label}" in self.ix.lookup(x.stem) for k, x in enumerate(self.toks) if not i <= k < hit[1] and x.text not in FILLER and not self.table_for(x.stem))
+                if named or PRONOUN.search(self.text) or re.search(r"\b(which|kaun\w*|kon\w*|list|show|how many|kitn[ei])\b", self.text) and any((self.table_for(x.stem) or (0, ""))[1] == hit[0].table for x in self.toks):
+                    return True
+        return False
 
     # ---- policies and FAQ rows
     def policy(self, strict):
-        content = [t for i, t in enumerate(self.toks) if (t.text not in FILLER and t.stem not in FILLER) or t.text == "not" or (t.text == "check" and self.after(i) in ("in", "out"))]
+        content = [t for i, t in enumerate(self.toks) if (t.text not in FILLER and t.stem not in FILLER) or t.text == "not" or (t.text == "name" and self.after(i) == "on") or (t.text == "check" and self.after(i) in ("in", "out"))]
         if not content:
             return None
         n = len(self.toks)
         label_named = any(self.is_label(c) for i in range(n) for j in range(i + 2, min(n, i + 6) + 1) for c, _ in self.ix.exact.get(tuple(t.stem for t in self.toks[i:j]), []))
+        blocked, goods = False, self.catalog()
         best, bringing = None, re.search(r"\b(allow|allowed|carry|bring|take|come|stay|travel|enter)\b", self.text)
         for t in self.s.tables.values():
             if not t.text_pair:
@@ -263,8 +330,8 @@ class Reader:
                         pass
                     elif tok.stem in SOFT_TEXT and (re.search(r"\d|free|not|no ", body, re.I)):
                         pass
-                    elif tok.stem in set(t.tokens) | {"policy", "rule", "term"}:
-                        pass
+                    elif tok.stem in set(t.tokens) | ANYTHING | {"policy", "rule", "term"} or goods and tok.stem == self.s.tables[goods].noun and not re.search(r"\b(which|kaun\w*|kon\w*|how many|kitn\w+|list|show)\b", self.text):
+                        pass  # 'how do I return a product'
                     else:
                         extra.append(tok)
                 if not top and body_hits < 2:
@@ -274,6 +341,7 @@ class Reader:
                 if not top and label_named:
                     continue  # 'day pass timings' is about the Day Pass, not about a rule that happens to mention it
                 if not self.speaks_to(topic, body):
+                    blocked = blocked or bool(top and not extra)
                     continue
                 if any(_place(self.s, k) for x in extra for k in self.ix.lookup(x.stem)):
                     continue  # a general delivery rule does not say whether this city is served
@@ -284,10 +352,10 @@ class Reader:
                     continue
                 score = top * 2 + body_hits - 1.5 * len(extra) + top / (1 + len(tw))
                 if best is None or score > best[0]:
-                    best = (score, t, topic, extra)
-        if not best or best[0] <= 0:
+                    best = (score, t, topic, extra, top)
+        if not best or best[0] <= 0 or blocked and not best[4]:  # the delivery rule gives no time, so a returns rule that mentions delivery days may not stand in
             return None
-        _, t, topic, extra = best
+        _, t, topic, extra, _ = best
         for x in self.toks:
             x.link = None
         for i, x in enumerate(self.toks):
@@ -346,7 +414,7 @@ class Reader:
 
     def spelled_out(self, c):
         """A yes/no column such as home_service is only meant when all of its words are used, not just 'service'."""
-        core = [x for x in c.tokens if x not in ("is", "has", "include", "included", "allowed", "available", "required", "require", "in", "flag", "ha", "friendly", "allow", "point", "facility")]
+        core = [x for x in c.tokens if x not in AUX]
         said = [x for x in core if any(close(y.stem, stem(x)) for y in self.toks)]
         return bool(core) and (len(said) == len(core) or any(zipf_frequency(x, "en") < 3.8 for x in said))  # 'dolby' alone names dolby_sound
 
@@ -366,12 +434,22 @@ class Reader:
             people = [t.name for t in self.s.tables.values() if set(t.tokens) & STAFF and t.label and t.name not in self.s._transaction]
             if len(people) == 1:
                 best = (2.4, people[0])
-        if not best and w in ("product", "item", "article", "option", "thing", "model") and self.catalog():
+        if not best:  # 'which screens have dolby' where most halls are called 'Screen n' and nothing in that table is for sale
+            for t in self.s.tables.values():
+                c = t.columns[t.label] if t.label else None
+                hits = self.ix.word.get(w, {}).get(c.key, ()) if c else ()
+                if len(hits) >= 2 and 2 * len(hits) >= len(c.values) and not t.person and t.name not in self.s._transaction and not any("price" in x.concepts for x in t.columns.values()):
+                    best = (2.55, t.name)
+        if not best and w in ANYTHING and self.catalog():
             best = (2.6, self.catalog())
         return best
 
     def nouns(self):
         self.noun_at = {i: self.table_for(t.stem) for i, t in enumerate(self.toks)}
+        for i in range(len(self.toks) - 1):  # 'cake workshop fee' asks about workshops; 'cake' only describes them
+            a, b = self.noun_at[i], self.noun_at[i + 1]
+            if a and b and a[0] > 2.5 and b[0] > 3 and a[1] != b[1] and any(k.startswith(b[1] + ".") for k in self.ix.lookup(self.toks[i].stem)):
+                self.noun_at[i] = None
         hits = [(h[0], -i, h[1]) for i, h in self.noun_at.items() if h and not self.exact_value(i)
                 and not (i and self.toks[i - 1].text.isdigit() and "capacity" in WORD_CONCEPTS.get(self.toks[i].stem, []))]  # 'for 4 guests' is a size
         if hits:
@@ -453,8 +531,28 @@ class Reader:
                 return
 
     def exact_value(self, i):
-        w = self.toks[i].stem
-        return any((x,) in self.ix.exact for x in {w} | VALUE_SYN.get(w, set()))
+        """Is this word a whole stored value? 'Cake' kept as an add-on type does not stop 'cake' from naming the table of cakes."""
+        w, home = self.toks[i].stem, self.noun_at.get(i)
+        cols = {k.rpartition(".")[0] for x in {w} | VALUE_SYN.get(w, set()) for k, _ in self.ix.exact.get((x,), [])}
+        return bool(cols) and not (home and home[0] > 3 and not cols & {home[1], *self.s.parents(home[1])})
+
+    def generic(self, k, table):
+        """A word that names the kind of thing a table holds, by the table's name or by a category."""
+        t = self.toks[k]
+        home = self.noun_at.get(k)
+        return bool(home and home[0] > 2.4 and home[1] == table) or any(not self.is_label(c) and c.rpartition(".")[0] in [table] + self.s.parents(table) for c, _ in self.ix.exact.get((t.stem,), []))
+
+    def narrowed(self, i, j, col, ids):
+        """'Cheapest chocolate cake' means every chocolate cake, not the one item stored as 'Chocolate Cake'."""
+        table = col.rpartition(".")[0]
+        if j - i < 2 or not self.is_label(col) or any(t.text.isdigit() for t in self.toks):
+            return False
+        rest = [k for k in range(i, j) if not self.generic(k, table)]
+        if not rest or len(rest) == j - i or not (self.sup or self.count or self.toks[j - 1].text != self.toks[j - 1].stem):
+            return False
+        wide = set.intersection(*(self.ix.lookup(self.toks[k].stem).get(col, set()) for k in rest))
+        kinds = any(not self.is_label(c) and c.rpartition(".")[0] in [table] + self.s.parents(table) for c, _ in self.ix.exact.get(tuple(self.toks[k].stem for k in rest), []))
+        return kinds or wide > ids
 
     # ---- operations
     def operations(self):
@@ -464,13 +562,18 @@ class Reader:
         for i, j, _ in self.find(r"difference(?: between)?|differ|farak|fark|how much (?:more|less|cheaper|costlier)(?: expensive)?(?: is)?|kitna (?:mehnga|sasta)"):
             self.diff = True
             self.take(i, j, "operation", "difference")
-        for i, j, m in self.find(r"kitne (?:ka|ki|ke|me|mein|rupaye|paise)|kitna (?:ka|padega|lagega|hai|cost)|kitni (?:ki)|kya (?:rate|price|bhav)|how much(?: is| are| does| do| for| will| would)*"):
+        for i, j, m in self.find(r"kitne (?:ka|ki|ke|me|mein|rupaye|paise)|kitna (?:ka|padega|padta|lagega|hoga|hua|hai|cost|charge)|kitni (?:ki)|kya (?:rate|price|bhav)|how much(?: is| are| does| do| for| will| would)*"):
             self.how_much = True
             self.take(i, j, "operation", "how much")
         for i, j, _ in self.find(r"how many|kitne|kitni|kitna|(?<!phone )(?<!mobile )(?<!contact )(?<!order )number of|no of|count of|count"):
+            if self.toks[i].text == "number" and i and self.toks[i - 1].stem in PEOPLE | PLACES | STAFF:
+                continue  # 'customer number of SW-303' asks for a phone number
             self.count = True
             self.take(i, j, "operation", "count")
         for i, j, _ in self.find(r"(?:in |for )?(?:each|every|per|har)(?= \w)"):
+            if j < len(self.toks) and self.toks[j].stem in PERIOD and any(c.kind == "number" and "price" in c.concepts and {self.toks[j].stem, PERIOD[self.toks[j].stem]} & set(c.tokens) for c in self.s.columns()):
+                self.take(i, j + 1, "small talk")  # 'cheapest car per day' and a column called daily_rate
+                continue
             self.per = True
             self.take(i, j, "operation", "group")
             self.per_at = j
@@ -490,7 +593,7 @@ class Reader:
             for i, j, m in list(self.find(pat)):
                 g = [x for x in m.groups()]
                 after = self.toks[j].stem if self.free(j) else ""
-                if after and not any((after,) == k for k in self.ix.exact) and any(
+                if after and after not in UNIT_WORDS and not any((after,) == k for k in self.ix.exact) and any(
                         c.kind == "text" and re.search(rf"\d\s*{re.escape(after)}\b", v, re.I) for c in self.s.columns() for v in c.values[:200]):
                     link = self.take(i, j + 1, "missing", "a size kept as text cannot be compared")  # 'more than 128 gb' is not a price
                     p.missing.append(f'"{link.said}"')
@@ -518,7 +621,8 @@ class Reader:
                     self.clock = clock
                     self.sup = (i, j, "min" if m[1] in ("first", "pehli", "pehla") else "max", "clock")
                     self.take(i, j, "operation", "earliest" if self.sup[2] == "min" else "latest")
-        for pat, way, concept in SUPERLATIVE:
+        versus = [(r"cheaper|sasta|sasti|less expensive", "min", "price"), (r"costlier|more expensive|pricier|mehnga|mehngi", "max", "price"), (r"heavier", "max", "weight"), (r"lighter", "min", "weight"), (r"better rated|better", "max", "rating"), (r"longer", "max", "duration"), (r"shorter|quicker|faster", "min", "duration")]
+        for pat, way, concept in (versus if re.search(r"\b(or|vs|versus|ya)\b", self.text) and not re.search(r"\bthan\b", self.text) else []) + SUPERLATIVE:
             for i, j, m in self.find(pat):
                 if self.sup and self.sup[3] is None and concept:
                     self.sup = None
@@ -567,6 +671,10 @@ class Reader:
                 continue
             if skip(t) or t.text.isdigit() and not (i + 1 < n and self.free(i + 1)):
                 continue
+            if t.stem in UNIT_WORDS and i and self.toks[i - 1].text[:1].isdigit():
+                continue  # the 'kg' of '2 kg' is not every size sold by the kg
+            if t.stem in PERIOD.keys() | PACKS and i and self.toks[i - 1].text[:1].isdigit():
+                continue  # '3 nights' is not the 'Bonfire Night', and '3 strips' is not the pack 'Strip of 15'
             for col, ids in self.ix.lookup(t.stem).items():  # part of a stored value
                 c, j, cur = self.s.col(col), i + 1, set(ids)
                 got = 1
@@ -584,16 +692,33 @@ class Reader:
                     continue
                 if self.noun_at.get(i) and self.noun_at[i][0] > 2.4 or (WORD_CONCEPTS.get(t.stem) and not self.is_label(col)):
                     continue
+                if self.is_label(col) and t.text != t.stem:  # 'laptops' are not a 'Laptop Stand', and 'puppies' are not 'Puppy Kibble'
+                    names = {v: [stem(w) for w in words(re.split(r"\(|,| - | with | for | in ", c.values[v])[0]) if not w[:1].isdigit()] for v in ids}
+                    same = {t.stem} | VALUE_SYN.get(t.stem, set())
+                    heads = {v for v, ws in names.items() if ws and (ws[-1] in same or len(ws) > 1 and ws[-2] in same and (len(ws[-1]) < 4 or ws[-1] in PACKS | {"panel", "set", "pair", "combo", "kit", "double", "single", "large", "small", "regular"}))}
+                    ids = heads or (ids if len(ids) > 1 else ())
+                    if not ids:
+                        continue
                 cands.append((i, i + 1, 2 if self.is_label(col) else 1.2, col, set(ids)))
         if re.search(r"\b(time|timings?|schedule|samay|baje|when|kab)\b", self.text):  # 'yoga timing': the thing that has a time of its own
             timed = {c.table for c in self.s.columns() if c.kind == "time" and "start" in c.concepts}
             cands = [(i, j, sc + 3 * (col.rpartition(".")[0] in timed and self.is_label(col)), col, ids) for i, j, sc, col, ids in cands]
-        cands = [c for c in cands if self.right_way(c[0], c[1], c[3])]
+        cands = [c for c in cands if self.right_way(c[0], c[1], c[3]) and not self.narrowed(c[0], c[1], c[3], c[4])]
+        cands = [c for c in cands if not (c[1] - c[0] == 1 and self.noun_at.get(c[0]) and self.noun_at[c[0]][0] > 3 and not self.exact_value(c[0]))]
+        named = {k for i, j, _, col, _ in cands if self.is_label(col) for k in range(i, j) if self.toks[k].stem not in PACKS}
+        cands = [c for c in cands if not (c[1] - c[0] == 1 and self.toks[c[0]].stem in PACKS and named)]  # 'how many pieces of X' is not about '3 Piece Suit'
         cands = [c for c in (self.unqualified(*c) for c in cands) if c]
-        records = self.hint in self.s._transaction or any(t.text[:1].isdigit() for t in self.toks) or bool(self.prev and self.prev.entity in self.s._transaction)
+        records = self.hint in self.s._transaction or any(self.free(i) and t.text[:1].isdigit() and not (i + 1 < n and self.toks[i + 1].stem in UNIT_WORDS) for i, t in enumerate(self.toks)) or bool(self.prev and self.prev.entity in self.s._transaction)
         cands = [c for c in cands if records or c[3].rpartition(".")[0] not in self.s._transaction]  # someone's order status says nothing about the shop
         if getattr(self, "delivers", None):
             cands = [c for c in cands if not _place(self.s, c[3]) or c[3].rpartition(".")[0] in self.delivers]
+        flagged = {(k, c.table) for k in range(n) if self.free(k) for c in self.s.columns() if c.kind == "bool" and c.table not in self.s._transaction and [stem(x) for x in c.tokens if x not in AUX] == [self.toks[k].stem]}
+        others = {c[3].rpartition(".")[0] for c in cands if self.is_label(c[3]) and (c[0], c[3].rpartition(".")[0]) not in flagged}
+        cands = [c for c in cands if not (c[1] - c[0] == 1 and any(k == c[0] and tab in others | {self.hint} and c[3].rpartition(".")[0] != tab for k, tab in flagged))]  # 'does the Pearl Banquet have a stage' reads its yes/no column, not an add-on called Stage
+        cands = [c for c in cands if not (c[1] - c[0] == 1 and (c[0], c[3].rpartition(".")[0]) in flagged and any(o[3] == c[3] and not o[0] <= c[0] < o[1] for o in cands))]  # 'fasting for lipid profile' is not a second test
+        columns = {(k, c.table) for k in range(n) for c in self.s.columns() if c.tokens == [self.toks[k].stem] and not c.is_id}
+        cands = [c for c in cands if not (c[1] - c[0] == 1 and len(self.toks) > 1 and any(k == c[0] and tab != c[3].rpartition(".")[0] and any(o[3].rpartition(".")[0] == tab and self.is_label(o[3]) and not o[0] <= k < o[1] for o in cands) for k, tab in columns)
+                 and not any((x,) in self.ix.exact for x in {self.toks[c[0]].stem}))]  # 'the salt in Acidease' is a column of medicines, not the Salt Lake branch
         play, goods = self.tables_in_play(), self.catalog()
         scored, whole = [], [(i, j, sc, col) for i, j, sc, col, _ in cands]
         for i, j, sc, col, ids in cands:
@@ -693,7 +818,11 @@ class Reader:
             if unit in ("star",):
                 col = self.pick("rating", number=True)
             elif unit and not money:
-                col = self.pick(None, unit=UNIT_WORDS.get(unit, unit), number=True)
+                col, nums = self.measured(UNIT_WORDS.get(unit, unit), nums)
+                if not col and (sizes := self.stored_sizes(UNIT_WORDS.get(unit, unit), op, nums)):
+                    p.filters.append(Filter(column=sizes[0], op="in", values=sizes[1], said=" ".join(t.text for t in self.toks[i:j])))
+                    self.take(i, j, "condition", f"{sizes[0]} = {', '.join(sizes[1][:3])}")
+                    continue
             if not col and not unit:
                 for k in near:
                     concepts = [c for c in WORD_CONCEPTS.get(self.toks[k].stem, []) if c not in ("id", "stock", "date", "delivery")]
@@ -713,6 +842,11 @@ class Reader:
             self.take(i, j, "condition", f"{col.key} {op} {' and '.join(map(str, nums))}")
         for i, t in enumerate(self.toks):
             if not self.free(i):
+                continue
+            if t.text.startswith("rangeq") and (col := self.pick("date", dates=True)) and not any("birth" in x for x in col.tokens):
+                a, b = self.ranges["abcdef".index(t.text[-1])]
+                p.filters.append(Filter(column=col.key, op="between", values=[a.isoformat(), b.isoformat()], said=f"{a} to {b}"))
+                self.take(i, i + 1, "condition", f"{col.key} from {a} to {b}")
                 continue
             if t.text in ("today", "tomorrow", "aaj", "kal") or t.text.startswith("dateq"):
                 day = self.dates["abcdef".index(t.text[-1])] if t.text.startswith("dateq") else self.today + dt.timedelta(days=t.text in ("tomorrow", "kal"))
@@ -735,10 +869,14 @@ class Reader:
             nxt = self.toks[i + 1].stem if i + 1 < n else ""
             prevs = [self.toks[k] for k in range(max(0, i - 3), i)]
             if nxt in UNIT_WORDS and self.free(i + 1):
-                col = self.pick(None, unit=UNIT_WORDS[nxt], number=True)
+                col, same = self.measured(UNIT_WORDS[nxt], [num], exact=True)
                 if col:
-                    p.filters.append(Filter(column=col.key, op="eq", values=[num], said=f"{t.text} {nxt}"))
-                    self.take(i, i + 2, "condition", f"{col.key} = {num}")
+                    p.filters.append(Filter(column=col.key, op="eq", values=same, said=f"{t.text} {nxt}"))
+                    self.take(i, i + 2, "condition", f"{col.key} = {same[0]}")
+                    continue
+                if sizes := self.stored_sizes(UNIT_WORDS[nxt], "eq", [num]):
+                    p.filters.append(Filter(column=sizes[0], op="in", values=sizes[1], said=f"{t.text} {nxt}"))
+                    self.take(i, i + 2, "condition", f"{sizes[0]} = {', '.join(sizes[1][:3])}")
                     continue
             if "capacity" in WORD_CONCEPTS.get(nxt, []) and self.free(i + 1):
                 col = self.pick("capacity", number=True)
@@ -771,6 +909,54 @@ class Reader:
                 p.filters.append(Filter(column=col.key, op="eq", values=[num], said=t.text))
                 self.hint = self.hint or col.table
                 self.take(i, i + 1, "condition", f"{col.key} = {num}")
+
+    def measured(self, unit, nums, exact=False):
+        """The column kept in this unit, or in another unit of the same kind with the numbers converted to it."""
+        col = self.pick(None, unit=unit, number=True)
+        if col:
+            return col, nums
+        for family in FAMILIES[:EXACT_FAMILIES] if exact else FAMILIES:
+            for other, size in family.items() if unit in family else ():
+                col = self.pick(None, unit=other, number=True) if other != unit else None
+                if col:
+                    out = [round(v * family[unit] / size, 4) for v in nums]
+                    return col, [int(v) if v == int(v) else v for v in out]
+        return None, nums
+
+    def ages(self):
+        """'Toys for a 4 year old': the age has to lie between the lowest and highest age kept for the item."""
+        for i, j, m in self.find(r"(?:age[ds]? )?(\d+) (?:years?|yrs?|saal|sal)(?: old| olds| ke| ki| ka)?(?: (?:kid|kids|child|children|bacche|bachche|bachchon|boy|girl|baby)(?: ke liye)?)?|(?:age[ds]?|umar) (\d+)"):
+            if not re.search(r"old|sa+l|age|umar|kid|child|bac+h|boy|girl|baby", m[0]):
+                continue
+            age, best = int(m[1] or m[2]), {}
+            for c in self.s.columns():
+                if "age" in c.tokens and c.kind == "number" and c.table not in self.s._transaction and not self.s.tables[c.table].person:
+                    side = "gte" if set(c.tokens) & {"max", "maximum", "to", "upto", "end", "high"} else "lte" if set(c.tokens) & {"min", "minimum", "from", "start", "low"} else None
+                    if side:
+                        best.setdefault(c.table, []).append((c, side))
+            if not best:
+                continue
+            play = self.tables_in_play()
+            table = min(best, key=lambda t: min((self.s.distance(p, t) for p in play), default=0))
+            for c, side in best[table]:
+                self.plan.filters.append(Filter(column=c.key, op=side, values=[age], said=m[0]))
+            self.take(i, j, "condition", f"{' and '.join(c.key for c, _ in best[table])} around {age}")
+
+    def stored_sizes(self, unit, op, nums):
+        """Sizes kept as text, such as '500 g' next to '1 kg': pick the stored values that satisfy the comparison."""
+        family = next((f for f in FAMILIES if unit in f), None)
+        ok = {"eq": lambda v: v == nums[0], "lt": lambda v: v < nums[0], "lte": lambda v: v <= nums[0], "gt": lambda v: v > nums[0], "gte": lambda v: v >= nums[0], "between": lambda v: nums[0] <= v <= nums[-1]}[op]
+        best = None
+        for c in self.s.columns() if family else ():
+            if c.kind != "text" or c.private or c.long_text or c.table in self.s._transaction or not c.values:
+                continue
+            read = {v: re.fullmatch(r"\s*(\d+(?:\.\d+)?)\s*([a-z]+)\s*", v.lower()) for v in c.values}
+            sizes = {v: float(m[1]) * family[u] / family[unit] for v, m in read.items() if m and (u := UNIT_WORDS.get(stem(m[2]))) in family}
+            d = min((self.s.distance(p, c.table) for p in self.tables_in_play()), default=0)
+            hit = [v for v, x in sizes.items() if ok(x)]
+            if len(sizes) >= 0.6 * len(c.values) and hit and d < 4 and (best is None or d < best[0]):
+                best = (d, c.key, hit)
+        return best[1:] if best else None
 
     # ---- columns
     def pick(self, concept, *, word=None, number=False, dates=False, unit=None, after=None, text=False) -> Column | None:
@@ -829,10 +1015,11 @@ class Reader:
         self.flags = []
         for i in range(len(self.toks) - 1):
             for c in self.s.columns():
-                if c.kind == "bool" and self.free(i) and self.free(i + 1) and self.toks[i].text not in FILLER and {self.toks[i].stem, self.toks[i + 1].stem} <= set(c.tokens):
-                    self.plan.filters.append(Filter(column=c.key, op="is", values=[True], said=f"{self.toks[i].text} {self.toks[i + 1].text}"))
+                if c.kind == "bool" and self.free(i) and self.free(i + 1) and self.toks[i].text not in FILLER and self.toks[i].stem != self.toks[i + 1].stem and {self.toks[i].stem, self.toks[i + 1].stem} <= set(c.tokens):
+                    neg = i > 0 and self.free(i - 1) and self.toks[i - 1].text in NEGATORS
+                    self.plan.filters.append(Filter(column=c.key, op="is", values=[not neg], said=f"{self.toks[i].text} {self.toks[i + 1].text}"))
                     self.flags.append(c)
-                    self.take(i, i + 2, "condition", f"{c.key} = yes")
+                    self.take(i - neg, i + 2, "condition", f"{c.key} = {'no' if neg else 'yes'}")
 
     def columns(self):
         self.asked: list[Column] = []
@@ -846,14 +1033,19 @@ class Reader:
                 continue
             boolean = self.boolean(i)
             if boolean:
-                c, j = boolean
-                neg = i > 0 and self.toks[i - 1].text in ("not", "without", "no", "non") and self.free(i - 1)
+                c, j, yes = boolean
+                neg = i > 0 and self.toks[i - 1].text in NEGATORS and self.free(i - 1)
+                if i > 1 and self.toks[i - 1].stem in HOLDS and self.free(i - 1) and self.free(i - 2) and self.toks[i - 2].text in ("not", "dont", "doesnt"):
+                    neg = 2  # 'do not have wifi'
+                if self.free(j) and self.toks[j].text in NEGATED_AFTER:
+                    neg, j = False, j + 1
+                    yes = not yes
                 if c in self.flags:  # 'safe for pets' is one yes/no column, said in two words
                     self.take(i, j, "condition", f"{c.key} = yes")
                     continue
-                self.plan.filters.append(Filter(column=c.key, op="is", values=[not neg], said=" ".join(x.text for x in self.toks[i:j])))
+                self.plan.filters.append(Filter(column=c.key, op="is", values=[yes != bool(neg)], said=" ".join(x.text for x in self.toks[i:j])))
                 self.flags.append(c)
-                self.take(i - neg, j, "condition", f"{c.key} = {'no' if neg else 'yes'}")
+                self.take(i - neg, j, "condition", f"{c.key} = {'yes' if yes != bool(neg) else 'no'}")
                 continue
             if self.count and i and self.toks[i - 1].link and self.toks[i - 1].link.to == "count" and (t.stem in UNIT_WORDS or t.text in ("din", "mahine", "ghante", "hafte", "saal")):
                 unit = UNIT_WORDS.get(t.stem) or {"din": "days", "mahine": "months", "ghante": "hours", "hafte": "weeks", "saal": "years"}[t.text]
@@ -868,6 +1060,13 @@ class Reader:
                 continue
             if t.stem in STOCK_WORDS:
                 col = self.pick("stock", number=True)
+                sale = self.sale_flag(col)
+                if sale:  # a yes/no column says whether it can be had now
+                    if not any(f.column == sale[0].key for f in self.plan.filters):
+                        self.plan.filters.append(Filter(column=sale[0].key, op="is", values=[sale[1]], said=t.text))
+                        self.flags.append(sale[0])
+                    self.take(i, i + 1, "condition", f"{sale[0].key} = {'yes' if sale[1] else 'no'}")
+                    continue
                 if col or t.text != "available":
                     self.soft_stock = True
                     if col:
@@ -908,6 +1107,24 @@ class Reader:
                     self.asked += [c for c in got if c not in self.asked]
                     self.take(i, i + 1, "asked", ", ".join(c.key for c in got))
                     continue
+            if t.stem in ("day", "din", "weekday") and not self.count:  # 'zumba class days'
+                play = self.tables_in_play()
+                week = [c for c in self.s.columns() if c.kind == "text" and c.values and c.table not in self.s._transaction and all(re.match(r"(?i)(mon|tue|wed|thu|fri|sat|sun|daily|week|all)", v) for v in c.values)
+                        and play and min(self.s.distance(p, c.table) for p in play) < 3]
+                if week:
+                    self.asked.append(min(week, key=lambda c: min(self.s.distance(p, c.table) for p in play)))
+                    self.take(i, i + 1, "asked", self.asked[-1].key)
+                    continue
+            if t.text in ("free", "muft") and (not i or self.toks[i - 1].text in FILLER or (k := self.toks[i - 1].link) and (k.role == "table" or (n := self.s.col(k.to.split(" = ")[0])) and self.is_label(n.key) and any("price" in c.concepts for c in self.s.tables[n.table].columns.values()))) and (nxt is None or self.toks[i + 1].text in FILLER or self.noun_at.get(i + 1)):
+                col = self.pick("price", number=True)
+                if col and self.tables_in_play():
+                    if any(f.op == "in" and self.is_label(f.column) for f in self.plan.filters):
+                        self.asked.append(col)  # 'is the workshop free': show what it costs
+                        self.take(i, i + 1, "asked", col.key)
+                    else:
+                        self.plan.filters.append(Filter(column=col.key, op="eq", values=[0], said=t.text))
+                        self.take(i, i + 1, "condition", f"{col.key} = 0")
+                    continue
             if t.stem == "number" and not self.count:  # a shop's number is its phone number
                 phone = self.pick("phone")
                 if phone and not phone.private and (not self.hint or self.s.distance(self.hint, phone.table) < 2):
@@ -923,36 +1140,80 @@ class Reader:
             if direct:
                 col = self.pick(None, word=t.stem, after=nxt)
             for con in WORD_CONCEPTS.get(t.stem, []) if not col else []:
-                col = col or self.pick(con, after=nxt)
+                found = None if col else self.pick(con, after=nxt)
+                if found and con == "duration" and t.stem in UNIT_WORDS and found.unit and found.unit != UNIT_WORDS[t.stem] and not any(found.unit in f and UNIT_WORDS[t.stem] in f and t.stem in ("hour", "hr") for f in FAMILIES):
+                    found = None  # minutes are no answer to 'which days'
+                col = col or found
+            if not col and t.stem in ("open", "opening", "close", "closing", "khulta", "khula", "khulti", "khulega", "timing") and re.search(r"\b(when|what time|timings?|kab|baje|hours|till|until)\b", self.text) and self.hint not in self.s._transaction:
+                self.lack(i, "opening hours")
+                continue
             if col:
                 j = i + 2 if nxt and nxt in col.tokens and nxt != t.stem else i + 1
                 self.take(i, j, "asked", col.key)
                 if col not in self.asked:
                     self.asked.append(col)
+                if col.kind == "number" and "discount" in col.concepts and not self.sup and not any(f.op == "in" and self.is_label(f.column) for f in self.plan.filters):
+                    self.plan.filters.append(Filter(column=col.key, op="gt", values=[0], said=t.text))  # 'toys on discount'
+
+    def sale_flag(self, stock):
+        """The nearest 'is_available' or 'in_stock' column, unless a stock count is at least as near."""
+        play = self.tables_in_play() or [self.catalog()]
+        near = [(min(self.s.distance(p, t.name) for p in play), t) for t in self.s.tables.values() if t.on_sale and t.name not in self.s._transaction]
+        near = [x for x in near if x[0] < 3 and (not stock or x[0] < min(self.s.distance(p, stock.table) for p in play))]
+        t = min(near, key=lambda x: x[0])[1] if near else None
+        return (t.columns[t.on_sale[0]], t.on_sale[1]) if t else None
 
     def lack(self, i, name):
         self.take(i, i + 1, "missing", name)
         self.plan.missing.append(name)
 
     def boolean(self, i):
+        """The yes/no column named at word i: (column, end, the value the words mean), or None."""
         t = self.toks[i]
-        if t.text in FILLER or len(t.text) < 3:
+        if t.text in FILLER or len(t.text) < 3 and t.stem not in VALUE_SYN:
             return None
-        play = self.tables_in_play()
+        play, best = self.tables_in_play(), None
         for c in self.s.columns():
-            yes_no = c.kind == "bool" or (c.kind == "text" and c.values and {v.lower() for v in c.values} <= {"yes", "no", "y", "n", "true", "false"})
-            core = [x for x in c.tokens if x not in ("is", "has", "include", "included", "allowed", "available", "required", "require", "in", "flag", "ha", "friendly", "allow", "point", "facility")]
-            if not yes_no or not core or not any(close(t.stem, stem(x)) for x in core):
+            if c.kind != "bool" or c.private or c.table in self.s._transaction and self.hint not in self.s._transaction:
                 continue
-            if not self.spelled_out(c):
-                continue
-            if play and min(self.s.distance(p, c.table) for p in play) > 3:
-                continue
-            j = i + 1
-            while self.free(j) and any(close(self.toks[j].stem, stem(x)) for x in c.tokens):
-                j += 1
-            return c, j
-        return None
+            d = min((self.s.distance(p, c.table) for p in play), default=0)
+            got = self.says_flag(c, i) if d <= 3 else None
+            if got and (best is None or d < best[0]):
+                best = (d, c, *got)
+        return best[1:] if best else None
+
+    def says_flag(self, c, i):
+        core, sign = [stem(x) for x in c.tokens if x not in AUX], True
+        if not core:
+            return None
+        if core[0] in NEGATORS and len(core) > 1:  # is_non_veg: 'veg' means no
+            core, sign = core[1:], False
+            if self.toks[i].text in NEGATORS:
+                return None
+        if self.toks[i].stem != "".join(core) and "".join(core) in VALUE_SYN.get(self.toks[i].stem, ()):
+            return i + 1, sign  # 'ac' for AirConditioned
+        for n in (3, 2, 1):  # 'sugarfree', 'sugar free' and is_sugar_free are the same words
+            if all(self.free(k) for k in range(i, i + n)) and "".join(x.stem for x in self.toks[i:i + n]) == "".join(core):
+                return i + n, sign
+        # A column about absence (eggless, gluten_free) also answers the opposite question.
+        gone = core[0][:-4] if len(core) == 1 and core[0].endswith("less") and len(core[0]) > 6 else core[0] if len(core) == 2 and core[1] in ("free", "less") else None
+        if gone:
+            if not close(self.toks[i].stem, gone):
+                return None
+            after = self.free(i + 1) and self.toks[i + 1].text in ("free", "less")
+            return i + 1 + after, sign == bool(after)
+        if len(core) == 1:  # contains_egg also answers 'eggless' and 'egg free'
+            w = self.toks[i].stem
+            if w.endswith("less") and close(w[:-4], core[0]):
+                return i + 1, not sign
+            if close(w, core[0]) and self.free(i + 1) and self.toks[i + 1].text == "free":
+                return i + 2, not sign
+        if not any(close(self.toks[i].stem, x) for x in core) or not self.spelled_out(c):
+            return None
+        j = i + 1
+        while self.free(j) and any(close(self.toks[j].stem, stem(x)) for x in c.tokens):
+            j += 1
+        return j, sign
 
     def time_columns(self, w):
         play = self.tables_in_play()
@@ -974,6 +1235,10 @@ class Reader:
         if p.times > 1:
             p.op, p.entity, p.asks = "lookup", self.times_col.table, [self.times_col.key]
             return
+        aged = [f for f in p.filters if "age" in s.col(f.column).tokens and f.op in ("lte", "gte")]
+        if aged and any(f.op == "in" and self.is_label(f.column) and len(f.values) == 1 and f.column.rpartition(".")[0] == s.col(aged[0].column).table for f in p.filters):
+            p.filters = [f for f in p.filters if f not in aged]  # 'can a 12 year old do the rafting': show the age limit of that item
+            self.asked += [s.col(f.column) for f in aged]
         texts = {t.text for t in self.toks}
         stock = self.stock_col
         value_tables = [f.column.rpartition(".")[0] for f in p.filters if f.op in ("in", "not_in")]
@@ -1093,12 +1358,17 @@ class Reader:
         if not entity and value_tables:
             labelled = [t for t in value_tables if s.tables[t].label and t not in s._transaction]
             entity = labelled[0] if labelled else value_tables[0]
+        if entity and not self.hint and not asked_tables and not any("price" in c.concepts for c in s.tables[entity].columns.values()):
+            whole = [t for t in dict.fromkeys(f.column.rpartition(".")[0] for f in p.filters) if t != entity and t in s.parents(entity) and t == self.catalog() and all(self.is_label(f.column) for f in p.filters if f.column.startswith(entity + "."))]
+            entity = whole[0] if whole else entity  # '3 bhk with gym' asks for homes, not for the gym row
         if entity and value_tables and not self.hint and not asked_tables:
             entity = self.items_table(entity)
         if not entity and stock:
             entity = stock.table
         if not entity and self.flags:
             entity = self.flags[0].table
+        if not entity and p.filters and s.tables[p.filters[0].column.rpartition(".")[0]].label:  # 'something under 10000'
+            entity = p.filters[0].column.rpartition(".")[0]
         p.entity = entity
         p.asks = [c.key for c in self.asked]
         if self.diff:
@@ -1138,6 +1408,11 @@ class Reader:
                 return
         if self.out_of_stock:
             col = stock or self.pick("stock", number=True)
+            sale = self.sale_flag(col)
+            if sale and entity:
+                p.filters.append(Filter(column=sale[0].key, op="is", values=[not sale[1]], said="out of stock"))
+                p.op = "count" if self.count else "list"
+                return
             near = [t for t in value_tables if col and t != entity and t in s.parents(col.table)] or any(col and t == col.table for t in value_tables)
             if not col or not entity or (col.table != entity and not near):
                 p.missing.append("stock levels for that")
@@ -1159,6 +1434,13 @@ class Reader:
         if self.total and numeric:
             exact = [c for c in numeric if "total" in c.tokens] or numeric
             p.op, p.asks = ("lookup" if any(f.op == "eq" and s.col(f.column).is_id for f in p.filters) else "sum"), [exact[0].key]
+            return
+        if self.count and re.search(r"\bhow many \w+ (?:can|could|may|am) (?:i|we|one|a)\b", self.text) and not stock and not numeric:  # 'how many books can I take' is about a limit, never the size of the catalogue
+            cap = [c for c in s.columns() if c.kind == "number" and self.hint and s.tables[self.hint].noun in c.tokens and set(c.tokens) & {"max", "maximum", "limit", "allowed"} and c.table not in s._transaction]
+            if cap:
+                p.op, p.asks, p.entity = "lookup", [cap[0].key], cap[0].table
+            else:
+                p.missing.append("a limit for that")
             return
         if self.count and self.hint:  # 'how many books on the family plan' is a limit kept with the plan, not a count of rows
             limit = next((c for f in p.filters if f.op == "in" for c in s.tables[f.column.rpartition(".")[0]].columns.values()
@@ -1191,7 +1473,8 @@ class Reader:
         elif p.filters or self.hint:
             p.op = "list"
             self.flag_question()
-            col = next((c for c in s.columns() if entity and c.kind == "number" and "stock" in c.concepts and c.table not in s._transaction and not c.is_id
+            shop = entity and not set(s.tables[entity].tokens) & PLACES  # 'do you have an outlet in Thane' is not about stock
+            col = next((c for c in s.columns() if shop and c.kind == "number" and "stock" in c.concepts and c.table not in s._transaction and not c.is_id
                         and (c.table == entity or entity in s.parents(c.table))), None)
             if col and value_tables and YESNO.search(self.text) and not self.flags:
                 p.op, p.asks, p.entity, p.group_by = "sum", [col.key], col.table, entity
@@ -1201,6 +1484,16 @@ class Reader:
 
     def scope(self):
         """Ask back when nothing was named, and never list other people's orders to someone who gave no number."""
+        plan = self.plan
+        if plan.entity in self.s._transaction and not any(self.s.col(f.column).is_id for f in plan.filters):
+            if re.search(r"\b(cancel|refund|return|exchange|reschedule|change|modify|postpone)\b", self.text):
+                plan.missing.append("a rule about changing or cancelling")  # no policy speaks of it, and a record number would not help
+            elif re.search(r"\b(?:do|will|must|should) (?:i|we) (?:need|have|require|book|take)\b|\bis (?:an? |prior )?\w+ (?:needed|required|necessary|compulsory|mandatory)\b|\bzaroori\b", self.text):
+                plan.missing.append(f"whether you need one")
+        # A business with a few branches can simply list their addresses, numbers or hours.
+        few = [self.s.tables[k.rpartition(".")[0]] for k in self.plan.asks]
+        if few and all(t.rows <= 12 and set(t.tokens) & PLACES and not t.person for t in few):
+            return
         if guard(self.s, self.plan).op == "lookup" and not self.plan.filters and not self.hint:
             self.plan.op = "clarify"
 
@@ -1274,6 +1567,16 @@ class Reader:
                 self.take(i, i + 1, "small talk")
             elif t.stem == "ticket" and any("fare" in self.s.col(k).tokens for k in self.plan.asks):
                 self.take(i, i + 1, "small talk")
+            elif t.stem in ("ready", "prepare", "prepared", "taiyar", "advance", "notice") and any(self.s.col(k) and self.s.col(k).concepts & {"duration"} for k in self.plan.asks + [f.column for f in self.plan.filters]):
+                self.take(i, i + 1, "small talk")
+            elif t.stem == "size" and i and self.toks[i - 1].link and self.toks[i - 1].link.role == "condition":
+                self.take(i, i + 1, "small talk")  # 'king size beds'
+            elif len(t.stem) > 3 and i and self.toks[i - 1].link and self.toks[i - 1].link.role == "condition" and any(x.endswith(t.stem) for f in self.plan.filters for x in self.s.col(f.column).tokens):
+                self.take(i, i + 1, "small talk")  # 'low light' and a column called sunlight
+            elif t.stem in PLACES and not self.noun_at.get(i) and (i and self.toks[i - 1].text in ("the", "your", "ur", "aapka", "aapki", "aapke") or self.after(i) in ("me", "mein", "mai", "main")):
+                self.take(i, i + 1, "small talk")  # 'when does the clinic open': the business itself
+            elif t.stem in ("contain", "contains", "bina", "free", "before", "after") and self.flags:
+                self.take(i, i + 1, "small talk")
             elif t.stem in ("allow", "allowed", "friendly", "permit", "permitted") and self.flags:
                 self.take(i, i + 1, "small talk")  # the yes/no column already says so
             elif t.text == "between" and len(self.plan.filters) > 1:
@@ -1284,7 +1587,7 @@ class Reader:
                 j = i + 1
                 while self.free(j) and self.toks[j].text not in FILLER:
                     j += 1
-                said = " ".join(str(self.dates["abcdef".index(x.text[-1])]) if x.text.startswith("dateq") else x.text for x in self.toks[i:j])
+                said = " ".join(str(self.dates["abcdef".index(x.text[-1])]) if x.text.startswith("dateq") else "to".join(f" {d} " for d in self.ranges["abcdef".index(x.text[-1])]).strip() if x.text.startswith("rangeq") else x.text for x in self.toks[i:j])
                 self.take(i, j, "missing", "nothing in the data matches this")
                 self.plan.missing.append(f'"{said}"')
 
@@ -1333,11 +1636,13 @@ def elliptical(schema: Schema, prev: Plan, alone: Plan, message: str, noun: str 
     complete = not alone.missing and alone.op != "clarify"
     starter = STARTER.match(text)
     rest = text[starter.end():] if starter else text
-    if by_number:
+    if by_number or re.match(r"(something|anything|any \w+|kuch) (for|to|with)\b", text) and not PRONOUN.search(text):
         return False
     if subject:
         if starter:
             return not (complete and SELF_CONTAINED.search(rest))
+        if re.match(r"(is|are|does|do|can)\b", text) or any(stem(w) in ANYTHING for w in text.split()):
+            return False  # 'is the Stone House available', 'decor options'
         content = [w for w in text.split() if w not in FILLER]
         # 'beds?' after a question about sofas; 'beds under 30k' is a question of its own
         return complete and len(alone.filters) == 1 and not alone.asks and alone.op in ("list", "sum") and len(content) <= 3 and not SELF_CONTAINED.search(rest) \
@@ -1346,10 +1651,13 @@ def elliptical(schema: Schema, prev: Plan, alone: Plan, message: str, noun: str 
         return True
     if alone.missing or complete and (len(alone.filters) > 1 or prev.entity in schema._transaction):
         return False  # two conditions, as in '2 bhk in Baner', make a question of their own
-    if complete and alone.asks and re.match(r"(which|where|who)\b", text):
+    bare = alone.op == "rank" and not alone.filters and re.match(r"(and )?(which|what|kaunsa|kaunsi)( one| wala| wali)?( is| are)?( the| sabse)? ", text)
+    if complete and alone.asks and re.match(r"(which|where|who)\b", text) and not bare:
         return False
     near = {prev.entity, *(f.column.rpartition(".")[0] for f in prev.filters), *(schema.parents(prev.entity) if prev.entity else [])}
     near |= {n for t in list(near) if t for n, _, up in schema.near.get(t, []) if not up and not _place(schema, f"{n}.{next(iter(schema.tables[n].columns))}")}
+    if bare:
+        return True  # 'which is the cheapest' means the cheapest of those just listed
     if alone.asks and any(k.rpartition(".")[0] not in near for k in alone.asks):
         return False  # 'what are your timings' after a question about a sofa
     if alone.asks and alone.filters and complete and {k.rpartition(".")[0] for k in alone.asks} == {f.column.rpartition(".")[0] for f in alone.filters} and _place(schema, alone.filters[0].column):

@@ -148,11 +148,12 @@ def test_api_and_page(server):
     from fastapi.testclient import TestClient
 
     from bot.app import app
+    from demo.businesses import ALL
     c = TestClient(app)
     r = c.post("/chat", json={"db_url": f"{server}/gym", "question": "annual elite plan fee", "session_id": "1"}).json()
     assert "16,999" in r["reply"] and r["handoff"] is False and "sql" not in r
     assert "No Cell, No Claim" in c.get("/").text
-    assert len(c.get("/demo/databases").json()) == 21
+    assert len(c.get("/demo/databases").json()) == len(ALL)
     assert "held_out_final_run" in c.get("/demo/results").json()
 
 
@@ -261,7 +262,8 @@ def test_run_script_serves_a_working_page():
 
 
 def test_faults_found_while_probing(ask):
-    assert ask("electronics", "which phones have more than 128 gb storage").handoff  # was read as a price
+    a = ask("electronics", "which phones have more than 128 gb storage")  # was read as a price
+    assert "256 GB" in a.facts and "128 GB" not in a.facts
     assert ask("furniture", "do you have offers on sofas").handoff  # 'offers' was skipped
     a = ask("furniture", "is my order 1005 delivered")
     assert a.kind == "answer" and "status" in a.text

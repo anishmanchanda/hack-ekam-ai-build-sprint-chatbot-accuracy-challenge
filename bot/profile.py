@@ -12,10 +12,19 @@ from .lexicon import CONCEPTS, SYN, WORD_CONCEPTS, stem, stems
 
 ABBREV = {"qty": "quantity", "dept": "department", "doc": "doctor", "appt": "appointment", "amt": "amount", "desc": "description", "addr": "address",
           "cust": "customer", "prod": "product", "num": "number", "no": "number", "pkg": "package", "cat": "category", "colour": "color", "dob": "birth",
-          "mins": "minute", "hrs": "hour", "yrs": "year", "exp": "experience", "wt": "weight", "disc": "discount", "emp": "employee", "ord": "order",
-          "inv": "inventory", "loc": "location", "pt": "patient", "mob": "mobile", "tel": "phone", "ph": "phone", "avail": "available", "dep": "departure", "arr": "arrival"}
+          "mins": "minute", "hrs": "hour", "hr": "hour", "gm": "gram", "gms": "gram", "grm": "gram", "kgs": "kg", "ltr": "litre", "ltrs": "litre", "liter": "litre", "yrs": "year", "exp": "experience", "wt": "weight", "disc": "discount", "emp": "employee", "ord": "order",
+          "inv": "inventory", "loc": "location", "pt": "patient", "rx": "prescription", "mob": "mobile", "tel": "phone", "ph": "phone", "avail": "available", "dep": "departure", "arr": "arrival"}
 UNITS = {"inr": "₹", "rs": "₹", "usd": "$", "rupee": "₹", "minute": "minutes", "min": "minutes", "hour": "hours", "day": "days", "week": "weeks",
-         "month": "months", "year": "years", "kg": "kg", "cm": "cm", "km": "km", "percent": "%", "pct": "%", "gram": "g", "inch": "inches", "litre": "litres", "sqft": "sq ft", "sqm": "sq m"}
+         "month": "months", "year": "years", "kg": "kg", "cm": "cm", "km": "km", "percent": "%", "pct": "%", "gram": "g", "inch": "inches", "litre": "litres", "g": "g", "ml": "ml", "mm": "mm", "ft": "ft", "sqft": "sq ft", "sqm": "sq m"}
+# Money kept in another size: the column is multiplied by this before anything is compared or shown.
+SCALES = {"paise": ("₹", "0.01"), "paisa": ("₹", "0.01"), "cent": ("$", "0.01"), "lakh": ("₹", "100000"), "lac": ("₹", "100000"), "crore": ("₹", "10000000")}
+YES, NO = {"yes", "y", "true", "t"}, {"no", "n", "false", "f"}
+FLAG_NAME = re.compile(r"^(is|has|can|allows?|accepts?|includes?)[_A-Z]|_(flag|yn|allowed|available|included|friendly|required|enabled)$|^(active|enabled|available|veg|discontinued|deleted)$", re.I)
+AUX = {"is", "has", "include", "included", "allowed", "available", "required", "require", "needed", "need", "mandatory", "compulsory", "in", "flag", "yn", "ha", "can", "contain", "contains", "friendly", "allow", "accept", "point", "facility"}
+# A yes/no or status column that says whether the business still offers the row at all.
+LIVE = {"active", "enabled", "live", "listed", "published", "visible", "current", "operational"}
+DEAD = {"inactive", "discontinued", "deleted", "archived", "hidden", "disabled", "retired", "withdrawn", "unlisted", "unpublished"}
+AVAILABLE, SOLD_OUT = {"available", "availability", "stock", "instock", "sellable", "orderable"}, {"unavailable", "soldout"}
 PEOPLE = {"customer", "client", "guest", "patient", "member", "student", "user", "subscriber", "buyer", "passenger", "tenant", "owner", "holder", "policyholder", "resident", "borrower",
           "applicant", "parent", "shopper", "traveller", "traveler", "participant", "attendee", "donor", "pupil", "learner", "renter", "person", "lead", "beneficiary", "householder", "homeowner", "visitor", "requester", "caller", "attendant"}
 PLACES = {"store", "branch", "outlet", "shop", "showroom", "location", "centre", "center", "warehouse", "clinic", "hospital", "restaurant", "salon", "gym", "library", "office", "hotel", "academy",
@@ -25,7 +34,7 @@ SECRET = {"password", "secret", "token", "hash", "otp", "pin_hash"}
 STAFF = {"doctor", "trainer", "coach", "instructor", "teacher", "guide", "staff", "employee", "tutor", "groomer", "physician", "stylist", "barber", "therapist", "driver", "agent", "chef", "mechanic", "photographer", "vet", "technician",
          "consultant", "advisor", "designer", "nurse", "artist", "expert", "specialist", "counsellor", "faculty", "author"}
 ATTRIBUTES = {"availability", "warranty", "guarantee", "price", "rate", "tariff", "fee", "stock", "inventory", "discount", "rating"}
-RECORDS = {"order", "booking", "appointment", "invoice", "payment", "sale", "transaction", "visit", "reservation", "purchase", "ticket", "rental", "shipment", "return", "loan"}
+RECORDS = {"order", "booking", "appointment", "invoice", "payment", "sale", "transaction", "visit", "reservation", "purchase", "ticket", "rental", "shipment", "return", "loan", "stay", "admission", "enrollment", "enrolment", "registration", "claim"}
 LABELS = ["name", "title", "label", "heading", "topic", "question", "clause", "subject"]
 SAMPLE = 20_000
 
@@ -38,7 +47,7 @@ def id_tokens(name: str) -> list[str]:
         if p in ABBREV:
             out.append(ABBREV[p])
             continue
-        if len(p) > 6 and zipf_frequency(p, "en") < 2.5:  # 'productname' -> product, name
+        if len(p) > 6 and zipf_frequency(p, "en") < 2.5 and not p.endswith("less"):  # 'eggless' is one word  # 'productname' -> product, name
             cuts = [(min(zipf_frequency(p[:i], "en"), zipf_frequency(p[i:], "en")), i) for i in range(3, len(p) - 2)]
             score, i = max(cuts)
             if score > 3.8:
@@ -54,7 +63,7 @@ class Column:
     name: str
     pgtype: str
     kind: str  # number, text, date, time, bool, other
-    storage: str = "native"  # native, text_number, text_time, or the to_date format of a text column
+    storage: str = "native"  # native, text_number, text_bool, int_bool, or the to_date format of a text column
     tokens: list = field(default_factory=list)
     values: list = field(default_factory=list)  # distinct stored values, text columns only
     distinct: int = 0
@@ -69,6 +78,8 @@ class Column:
     long_text: bool = False
     private: bool = False
     unit: str = ""
+    scale: str = ""  # a price in paise is shown and compared in rupees
+    contact: bool = False
     about: str = ""  # idea borrowed from the table name
     by_label: dict = field(default_factory=dict)  # long descriptions, by the item's name
 
@@ -84,9 +95,13 @@ class Column:
     def title(self):
         parts = [ABBREV.get(p.lower(), p.lower()) for p in re.findall(r"[A-Z]+(?![a-z])|[A-Z]?[a-z]+|\d+", self.name)]
         has_unit = self.unit not in ("", "₹", "$") and len(parts) > 1
-        kept = [p for p in parts if p not in ("inr", "rs", "usd") and not (has_unit and stem(p) in UNITS)]
+        if self.kind == "bool" and len(parts) > 1 and parts[0] in ("is", "has"):
+            parts = parts[1:]
+        kept = [p for p in parts if p not in ("inr", "rs", "usd") and not (self.scale and stem(p) in SCALES) and not (has_unit and stem(p) in UNITS)]
         if self.about and not kept or self.about and parts and stem(parts[0]) in UNITS:
             return self.about
+        if len(kept) > 1 and kept[-1] == "in":
+            kept = kept[:-1]  # price_in_paise
         return " ".join(kept or parts).replace("mrp", "MRP")
 
 
@@ -99,6 +114,9 @@ class Table:
     columns: dict = field(default_factory=dict)
     label: str | None = None
     person: bool = False
+    record: bool = False  # orders, bookings and the like: shown only to someone who has the number
+    live: tuple | None = None  # (column, True/False or the live status values): rows that fail it are no longer offered
+    on_sale: tuple | None = None  # (yes/no column, value that means it can be had now)
     text_pair: tuple | None = None  # (topic column, body column) of a policy or FAQ table
     pairs: list = field(default_factory=list)
 
@@ -248,6 +266,10 @@ def study(c: Column, vals: list, rows: int):
     uniq = dict.fromkeys(seen)
     c.distinct = len(uniq)
     c.unique = len(seen) == len(vals) and len(uniq) == len(vals) > 0
+    if c.kind == "number" and uniq and set(uniq) <= {0, 1} and FLAG_NAME.search(c.name) or c.kind == "text" and uniq and {str(v).strip().lower() for v in uniq} <= YES | NO:
+        c.storage = "int_bool" if c.kind == "number" else "text_bool"
+        c.kind = "bool"
+        return
     if c.kind == "text":
         texts = [str(v) for v in uniq]
         if texts:
@@ -287,6 +309,33 @@ def holds_contacts(c: Column) -> bool:
     return c.kind == "number" and not c.pk and c.low is not None and c.low == int(c.low) and c.low >= 6_000_000_000 and c.high < 1_000_000_000_000 and not set(c.tokens) & {"id", "sku", "barcode", "ean", "isbn", "code"}
 
 
+def looks_like_phones(c: Column) -> bool:
+    if c.kind == "number":
+        return True  # holds_contacts has already checked the range
+    look = c.values[:200]
+    return sum(8 <= len(re.sub(r"\D", "", v)) <= 13 for v in look) >= 0.8 * len(look)
+
+
+def flags(t: Table):
+    """Is there a column that says a row is withdrawn, or that it cannot be had right now?"""
+    for c in t.columns.values():
+        said = [x for x in c.tokens if x not in ("is", "flag", "yn", "for", "sale")]
+        if c.kind == "bool" and said:
+            if set(said) <= LIVE | {"status"} and set(said) & LIVE:
+                t.live = t.live or (c.name, True)
+            elif set(said) <= DEAD:
+                t.live = t.live or (c.name, False)
+            elif set(said) <= AVAILABLE | {"in"}:
+                t.on_sale = (c.name, True)
+            elif set(said) <= SOLD_OUT or said in (["sold", "out"], ["out", "of", "stock"]):
+                t.on_sale = (c.name, False)
+        elif c.kind == "text" and set(c.tokens) & {"status", "state"} and c.values:
+            low = {v.strip().lower() for v in c.values}
+            alive = LIVE | {"available", "in stock"}
+            if low <= alive | DEAD and low & DEAD and low & alive:
+                t.live = t.live or (c.name, [v for v in c.values if v.strip().lower() in alive])
+
+
 def describe(t: Table):
     noun = set(t.tokens)
     cols = list(t.columns.values())
@@ -296,24 +345,38 @@ def describe(t: Table):
     named_place = head in PLACES or head in set().union(*(SYN.get(p, set()) for p in ("store", "branch")))
     place = not noun & RECORDS and not head in PEOPLE | STAFF | {"manager"} and (named_place or any(c.kind != "date" and c.concepts & {"opening", "closing"} for c in cols))
     contacts = {c.name for c in cols if holds_contacts(c)}
+    t.record = bool(noun & RECORDS) or bool(contacts) and not noun & PEOPLE and any("status" in c.concepts for c in cols) and any(c.kind == "date" for c in cols)
     offered = noun & STAFF or any(c.kind == "number" and not c.is_id and c.name not in contacts and c.concepts & {"price", "rating", "experience", "stock"} for c in cols)
     t.person = bool(noun & PEOPLE) and not (noun & {"order", "booking", "review", "plan"})
-    if contacts and not place and not offered and not noun & RECORDS:
+    if contacts and not place and not offered and not t.record:
         t.person = True
     for c in cols:
         c.is_id = c.pk or bool(set(c.tokens) & {"id", "sku", "uuid", "code", "ref", "reference"}) or (c.tokens[-1:] == ["number"] and c.unique) or c.name.lower().endswith("_no")
-        c.is_id = c.is_id and not set(c.tokens) & {"pin", "zip"}
-        c.private = c.name in contacts and (t.person or not place) or bool(set(c.tokens) & SECRET)
-        if (t.person or noun & RECORDS) and set(c.tokens) & {"address", "street"}:
+        c.is_id = c.is_id and not set(c.tokens) & {"pin", "zip"} and c.name not in contacts  # contact_no is a phone number, not a record number
+        c.contact = c.name in contacts
+        if c.contact and c.kind in ("text", "number") and (c.values or c.kind == "number"):
+            if not looks_like_phones(c):
+                if not c.concepts & {"email"} and c.kind == "text" and "contact" in c.tokens:
+                    c.tokens = ["person"]  # contact_person holds a name
+                    c.private = True
+            elif "phone" not in c.concepts:
+                c.tokens.append("phone")
+        c.private = c.private or c.name in contacts and (t.person or not place) or bool(set(c.tokens) & SECRET)
+        if (t.person or t.record) and set(c.tokens) & {"address", "street"}:
             c.private = True
         if c.kind == "text" and set(c.tokens) & PEOPLE and set(c.tokens) <= PEOPLE | {"name", "full", "first", "last"}:
             c.private = True  # bookings.guest_name
-        if noun & RECORDS and c.kind == "text" and c.values and not c.is_id and not c.concepts and not any(x in SYN for x in c.tokens):
+        if t.record and c.kind == "text" and c.values and not c.is_id and not c.concepts and not any(x in SYN for x in c.tokens):
             # An unexplained column of personal-looking names in a table of records, such as raised_by: keep it private.
             c.private |= sum(bool(re.fullmatch(r"(?:[A-Z][a-z]+\.? ){1,2}[A-Z][a-z]+", v.strip())) for v in c.values[:200]) >= 0.8 * len(c.values[:200])
         for tok in c.tokens:
+            if tok == "min" and (c.tokens[0] == "min" and len(c.tokens) > 1 or c.concepts & {"price", "capacity"}):
+                continue  # MinPlates is a minimum, runtime_min is minutes
             if not c.unit and tok in UNITS and c.kind == "number":
                 c.unit = "" if c.low is not None and tok == "year" and c.low > 1000 else UNITS[tok]
+            if tok in SCALES and c.kind == "number" and not c.is_id:
+                c.unit, c.scale = SCALES[tok]
+    flags(t)
     # Without a declared key, the first unique id column is the table's own key.
     if not any(c.pk for c in cols):
         own = next((c for c in cols if c.is_id and c.unique), None)
@@ -338,6 +401,8 @@ def describe(t: Table):
     measures = [c for c in cols if c.kind in ("number", "date", "bool") and not c.is_id]
     asked = {x for c in cols for x in c.tokens}
     faq = noun & {"faq", "policy", "rule", "term", "question"} or asked & {"question", "answer"}  # short answers are still answers
+    if topic and body and len(cols) <= 3 and set(topic.tokens) & {"topic", "clause", "subject", "heading", "title"} and sum(len(v.split()) for v in body.values) >= 5 * len(body.values):
+        faq = True  # house_notes(topic, note): sentences filed under a heading
     if faq and topic and body is topic:
         body = None
     if body and topic and (body.long_text or faq and len(cols) <= 4) and not measures and not any(c.is_id and c.kind != "text" and not c.unique for c in cols):

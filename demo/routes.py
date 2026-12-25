@@ -8,7 +8,10 @@ from fastapi import APIRouter, HTTPException
 
 from bot import profile
 
-from .businesses import DEV, FIFTH, FINAL, FIRST_CHECK, FOURTH, HELD_OUT, SIXTH
+from .businesses import ALL, DEV, EIGHTH, FIFTH, FINAL, FIRST_CHECK, FOURTH, GAPS, HELD_OUT, NINTH, SIXTH
+
+SET = {n: title for title, names in (("development", DEV), ("first check", FIRST_CHECK), ("held-out", HELD_OUT), ("fourth pair", FOURTH), ("fifth pair", FIFTH), ("sixth pair", SIXTH),
+                                     ("seventh pair", FINAL), ("reported faults", GAPS), ("eighth pair", EIGHTH), ("ninth pair", NINTH)) for n in names}
 
 router = APIRouter(prefix="/demo")
 BASE = os.environ["DEMO_PG"]
@@ -34,17 +37,23 @@ TRY = {
     "laundry": ["saree dry cleaning ka rate", "and for a shirt?", "do you deliver to warje", "order 8805 ready hai kya"],
     "nursery": ["cheapest indoor plant", "is money plant pet safe", "hibiscus ko kitna paani chahiye", "do you ship to delhi"],
     "coworking": ["dedicated desk ka price", "meeting room for 10 people", "free coffee hai kya", "varun seth email"],
+    "bakery": ["cheapest eggless cake", "cakes above 500g", "do you have mango delight", "kothrud outlet phone number"],
+    "sweetshop": ["sabse sasta chocolate cake", "half kg cake", "do you have gulab jamun", "veg cakes"],
+    "toystore": ["toys for 4 year old", "which toys are on discount", "jubilee hills store ka number", "is sleepy bear machine washable"],
+    "eventhall": ["hall for 200 people", "gold veg for 150 plates kitna hoga", "can we bring our own caterer", "do you have a hall in mysore"],
+    "pharmacy": ["which medicines need a prescription", "3 strips of gluconil cost", "is painoff spray available", "side effects of amoxiclear"],
+    "homestay": ["cheapest cottage that allows pets", "orchard villa for 3 nights kitna padega", "which cottages do not have wifi", "sonal jain phone number"],
     "salon": ["who does bridal makeup", "gold facial aur classic facial me price ka farak", "which stylists offer home service", "do you do tattoo removal"],
 }
 
 
 def names():
-    return DEV + FIRST_CHECK + HELD_OUT + FOURTH + FIFTH + SIXTH + FINAL
+    return ALL
 
 
 @router.get("/databases")
 def databases():
-    return [{"name": n, "url": f"{BASE}/{n}", "try": TRY.get(n, []), "set": "development" if n in DEV else "first check" if n in FIRST_CHECK else "held-out" if n in HELD_OUT else "fourth pair" if n in FOURTH else "fifth pair" if n in FIFTH else "sixth pair" if n in SIXTH else "seventh pair"} for n in names()]
+    return [{"name": n, "url": f"{BASE}/{n}", "try": TRY.get(n, []), "set": SET[n]} for n in names()]
 
 
 @router.post("/scratch/{name}/{action}")
@@ -71,7 +80,7 @@ def scratch(name: str, action: str):
 @router.get("/results")
 def results():
     out = {}
-    for k in ("results", "held_out_first_run", "held_out_second_run", "held_out_final_run", "held_out_fourth_run", "held_out_fifth_run", "held_out_sixth_run", "held_out_seventh_run"):
+    for k in ("results", "held_out_first_run", "held_out_second_run", "held_out_final_run", "held_out_fourth_run", "held_out_fifth_run", "held_out_sixth_run", "held_out_seventh_run", "held_out_eighth_run", "held_out_ninth_run"):
         f = ROOT / "evaluation" / f"{k}.json"
         if f.exists():
             out[k] = json.loads(f.read_text(encoding="utf8"))

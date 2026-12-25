@@ -37,7 +37,13 @@ class Compiler:
     def expr(self, c: Column, alias: str) -> str:
         e = f"{alias}.{q(c.name)}"
         if c.storage == "text_number":
-            return f"replace(substring({e}, '-?[0-9][0-9,]*(?:[.][0-9]+)?'), ',', '')::numeric"  # 'Rs. 1,250' is 1250, not .1250
+            e = f"replace(substring({e}, '-?[0-9][0-9,]*(?:[.][0-9]+)?'), ',', '')::numeric"  # 'Rs. 1,250' is 1250, not .1250
+        if c.scale:
+            return f"round(({e})::numeric * {c.scale}, 2)"
+        if c.storage == "int_bool":
+            return f"({e} = 1)"
+        if c.storage == "text_bool":
+            return f"(lower(trim({e})) = ANY(ARRAY['yes','y','true','t']))"
         if c.kind == "date" and c.storage != "native":
             return f"to_date({e}, '{c.storage}')"
         return e
@@ -54,10 +60,7 @@ class Compiler:
         c = self.s.col(f.column)
         e = self.expr(c, alias)
         if f.op == "is":
-            if c.kind == "bool":
-                return f"{e} IS {'TRUE' if f.values[0] else 'FALSE'}"
-            self.params.append(["yes", "y", "true"] if f.values[0] else ["no", "n", "false"])
-            return f"lower({e}) = ANY(%s)"
+            return f"{e} IS {'TRUE' if f.values[0] else 'FALSE'}"
         if c.kind == "date" and c.storage == "native" and "timestamp" in c.pgtype:
             e = f"{e}::date"
         if f.op in ("in", "not_in"):
@@ -210,6 +213,8 @@ class Compiler:
             elif not pick and not t.label:
                 pick = [c for c in t.columns.values() if c.kind in ("time", "date")][:2]
             extra = pick
+        if p.op in ("list", "rank") and t.on_sale and anchor not in getattr(s, "_transaction", ()) and t.on_sale[0] not in [c.name for c in extra] and not any(f.column == f"{anchor}.{t.on_sale[0]}" for f in p.filters):
+            extra = extra + [t.columns[t.on_sale[0]]]  # say so when an item that fits cannot be had now
         outs = [o for o in outs if o.role == "label" or o.column.key not in {c.key for c in extra}] + [Out("ask", c) for c in extra if c.key not in {o.column.key for o in outs if o.role == "label"}]
         if p.times > 1 and p.op == "lookup":  # three of them cost three times the stored price
             outs += [Out("times", o.column, str(p.times)) for o in outs if o.role == "ask" and o.column.kind == "number" and "price" in o.column.concepts]

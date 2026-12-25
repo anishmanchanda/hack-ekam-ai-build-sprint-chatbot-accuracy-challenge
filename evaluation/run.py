@@ -8,7 +8,10 @@ from pathlib import Path
 from bot import db, engine, planner_llm
 from bot.reply import canon
 
-from .cases import CASES, FIFTH, FINAL, FIRST_CHECK, FOURTH, HANDOFF, HELD_OUT, NONE, SIXTH
+from .cases import CASES, EIGHTH, FIFTH, FINAL, FIRST_CHECK, FOURTH, GAPS, HANDOFF, HELD_OUT, NINTH, NONE, SIXTH
+
+SETS = {"dev": ("development", CASES), "first-check": ("first check", FIRST_CHECK), "held-out": ("held-out", HELD_OUT), "fourth": ("fourth pair", FOURTH), "fifth": ("fifth pair", FIFTH),
+        "sixth": ("sixth pair", SIXTH), "final": ("seventh pair", FINAL), "gaps": ("reported faults", GAPS), "eighth": ("eighth pair", EIGHTH), "ninth": ("ninth pair", NINTH)}
 
 
 def norm(v):
@@ -70,26 +73,15 @@ def planner_name():
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--base", default="postgresql://demo@127.0.0.1:13781")
-    ap.add_argument("--set", choices=["dev", "first-check", "held-out", "fourth", "fifth", "sixth", "final", "all"], default="all")
+    ap.add_argument("--set", choices=[*SETS, "all"], default="all")
     ap.add_argument("--only")
     ap.add_argument("--out")
     ap.add_argument("--quiet", action="store_true")
     o = ap.parse_args()
     res = {}
-    if o.set in ("dev", "all"):
-        res |= run(o.base, {k: v for k, v in CASES.items() if not o.only or k in o.only.split(",")}, "development")
-    if o.set in ("first-check", "all"):
-        res |= run(o.base, {k: v for k, v in FIRST_CHECK.items() if not o.only or k in o.only.split(",")}, "first check")
-    if o.set in ("held-out", "all"):
-        res |= run(o.base, {k: v for k, v in HELD_OUT.items() if not o.only or k in o.only.split(",")}, "held-out")
-    if o.set in ("fourth", "all"):
-        res |= run(o.base, {k: v for k, v in FOURTH.items() if not o.only or k in o.only.split(",")}, "fourth pair")
-    if o.set in ("fifth", "all"):
-        res |= run(o.base, {k: v for k, v in FIFTH.items() if not o.only or k in o.only.split(",")}, "fifth pair")
-    if o.set in ("sixth", "all"):
-        res |= run(o.base, {k: v for k, v in SIXTH.items() if not o.only or k in o.only.split(",")}, "sixth pair")
-    if o.set in ("final", "all"):
-        res |= run(o.base, {k: v for k, v in FINAL.items() if not o.only or k in o.only.split(",")}, "seventh pair")
+    for short, (title, sets) in SETS.items():
+        if o.set in (short, "all"):
+            res |= run(o.base, {k: v for k, v in sets.items() if not o.only or k in o.only.split(",")}, title)
     for name, r in res.items():
         print(f"{name:10} {r['set']:12} {r['points']:4}/{r['max']}  strict {r['strict']:4}  " + ", ".join(f"{k} {v}" for k, v in r["tally"].items() if v))
         for x in r["items"]:

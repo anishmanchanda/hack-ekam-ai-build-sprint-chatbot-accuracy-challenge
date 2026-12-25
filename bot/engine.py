@@ -7,7 +7,7 @@ from dataclasses import dataclass, field
 
 from . import db, planner_llm, profile, reply
 from .compile import CannotCompile, Compiler
-from .plan import Filter, Plan
+from .plan import Filter, Link, Plan
 from .planner_rules import Reader, elliptical, guard, merge
 
 log = logging.getLogger("bot")
@@ -111,6 +111,8 @@ def execute(dsn, schema, plan: Plan, message) -> Answer:
         return Answer("handoff", f"I don't have that in our records. Missing: {'; '.join(dict.fromkeys(plan.missing))}. {HANDOFF}", plan=plan)
     if plan.op == "clarify":
         return Answer("clarify", f"Please share your {plan.reason} number so I can look it up." if plan.reason else "Could you tell me which item or place you mean?", plan=plan)
+    asked = plan
+    plan = still_offered(schema, plan)
     try:
         query = Compiler(schema, plan).compile()
     except CannotCompile as e:
@@ -118,6 +120,20 @@ def execute(dsn, schema, plan: Plan, message) -> Answer:
         return Answer("handoff", f"I can't give you that from our records: {e}. {HANDOFF}", plan=plan)
     names, rows = db.run(dsn, query.sql, query.params)
     kind, parts = reply.build(schema, plan, query, rows)
+    if plan.op != "count" and len(plan.filters) > len(asked.filters) and (kind == reply.NONE or not rows):  # it exists, but the business has withdrawn it
+        names = [f for f in asked.filters if f.op == "in" and schema.tables[f.column.rpartition(".")[0]].label == f.column.rpartition(".")[2]]
+        if asked.op == "sum" and len(names) == 1:
+            asked = Plan(op="list", entity=names[0].column.rpartition(".")[0], filters=names, links=asked.links)
+        q2 = Compiler(schema, asked).compile()
+        _, rows2 = db.run(dsn, q2.sql, q2.params)
+        kind2, parts2 = reply.build(schema, asked, q2, rows2)
+        if kind2 == "answer":
+            query, rows, kind, parts, plan = q2, rows2, kind2, parts2, asked
+            if plan.op in ("lookup", "details"):
+                parts = parts + [reply.say(" Please note that our records mark this as no longer offered.")]
+            else:
+                kind = reply.NONE
+                parts = [reply.say("No, not at the moment. Our records mark it as no longer offered: ")] + [p for p in parts if p.get("text") != "Yes. "]
     if kind == reply.NONE or (kind == "handoff" and not rows):
         fact = instead(schema, plan)
         if fact:
@@ -133,13 +149,32 @@ def execute(dsn, schema, plan: Plan, message) -> Answer:
     return Answer(kind, text, parts, plan, query.sql, query.params, [o.column.key if o.column else o.role for o in query.outs], [[db.show(v) for v in r] for r in rows[:50]])
 
 
+def still_offered(schema, plan: Plan) -> Plan:
+    """Leave out rows that an 'active' or 'discontinued' column marks as withdrawn, unless the customer asked about that column."""
+    if plan.op in ("text", "difference") or plan.entity in schema._transaction:
+        return plan
+    keys = plan.asks + [f.column for f in plan.filters] + [plan.order_by or ""]
+    near = [plan.entity] + [k.rpartition(".")[0] for k in keys]
+    if any(t in schema._transaction for t in near):
+        return plan
+    out = plan.model_copy(deep=True)
+    for t in dict.fromkeys(x for n in near if n in schema.tables for x in [n] + schema.parents(n)):
+        live = schema.tables[t].live
+        if live and f"{t}.{live[0]}" not in keys:
+            flag = isinstance(live[1], bool)
+            out.filters.append(Filter(column=f"{t}.{live[0]}", op="is" if flag else "in", values=[live[1]] if flag else list(live[1]), said=reply.DEFAULT))
+            out.links.append(Link(said=reply.DEFAULT, role="condition", to=f"{t}.{live[0]} = {db.show(live[1]) if flag else ', '.join(live[1])}"))
+    return out
+
+
 def instead(schema, plan: Plan) -> Plan | None:
     """'Is the Beagle a large dog?' finds no row. Say what the record holds for that item rather than a bare no."""
     label = [f for f in plan.filters if f.op == "in" and len(f.values) == 1 and schema.tables[f.column.rpartition(".")[0]].label == f.column.rpartition(".")[2]]
     numbered = [f for f in plan.filters if f.op in ("in", "eq") and len(f.values) == 1 and schema.col(f.column).is_id]
     label = numbered or label
-    rest = [f for f in plan.filters if f.op in ("in", "is") and f not in label]
-    if len(label) != 1 or not rest or len(label) + len(rest) != len(plan.filters) or plan.op not in ("list", "lookup", "sum"):
+    said = [f for f in plan.filters if f.said != reply.DEFAULT]
+    rest = [f for f in said if f.op in ("in", "is") and f not in label]
+    if len(label) != 1 or not rest or len(label) + len(rest) != len(said) or plan.op not in ("list", "lookup", "sum"):
         return None
     home = label[0].column.rpartition(".")[0]
     if not numbered and any(f.column.rpartition(".")[0] in schema._transaction for f in rest):
