@@ -10,7 +10,7 @@ A support bot for any PostgreSQL database. It answers from the data or hands off
 2. **Plan.** The model sees that summary, the policy texts, the conversation and stored values close to the customer's words. It writes up to three SELECTs, or hands off.
 3. **Check the query.** Read-only, known tables, no private columns. Orders and bookings need the number the customer gave.
 4. **Word the reply** from the rows and policies only.
-5. **Check the reply.** Every number must come from a row, a policy, the customer, or simple arithmetic on them. Names are checked too, less strictly. One retry, then a hand-off.
+5. **Check the reply** (`bot/proof.py`). Every number must come from a row, a policy, the customer, or simple arithmetic on them. Names are checked too, less strictly. One retry, then a hand-off.
 
 If no model answers in time, a rule planner without a model takes over ([details](docs/RULE_PLANNER.md)). It is weaker.
 
@@ -26,7 +26,7 @@ cp .env.example .env    # any OpenAI-compatible provider
 
 ## Results and limits
 
-161 automated tests pass (`./test.sh`). The model path has only been tried on part of the official practice questions so far, so no accuracy figure is claimed yet.
+174 automated tests pass (`./test.sh`). The model path has only been tried on part of the official practice questions so far, so no accuracy figure is claimed yet.
 
 Free model limits slow it down under heavy load.
 
