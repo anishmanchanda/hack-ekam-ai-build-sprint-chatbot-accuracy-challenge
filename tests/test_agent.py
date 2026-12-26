@@ -281,3 +281,12 @@ def test_an_overloaded_model_is_left_alone_longer_each_time(monkeypatch):
         rests.append(agent.resting["a"] - time.monotonic())
     agent.resting.clear(), agent.failed.clear()
     assert rests[0] < 7 < rests[1] < 13 < rests[2]
+
+
+def test_one_call_is_enough_when_nothing_is_looked_up(shop, model):
+    dsn, _ = shop
+    left = model({"handoff": True, "why": "refund", "sql": [], "answer": "I can't refund that here. A team member will help you."}, {"answer": "unused"})
+    assert agent.answer(dsn, "refund me", "one")[:2] == ("I can't refund that here. A team member will help you.", True) and len(left) == 1
+    left = model({"handoff": False, "why": "", "sql": [], "answer": "Yes, we deliver for Rs 7,331."}, {"answer": "I can't confirm that. A team member will help.", "handoff": True})
+    text, off, _ = agent.answer(dsn, "do you deliver", "two")
+    assert off and "7,331" not in text and not left  # a figure from nowhere is not let through on the short path either
