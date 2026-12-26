@@ -225,3 +225,19 @@ def test_small_numbers_are_not_worked_out():
     bad = lambda a: agent.problems(a, rows, ["Returned within 10 days."], None)
     assert not bad("Saket has 14 and Baner has 3, so 17 in 2 stores. It is 20% off.")
     assert bad("Saket has 11 in stock.") == ["11"] and bad("We have 9 left at Baner.") == ["9"]
+
+
+def test_a_wrong_key_does_not_keep_customers_waiting(monkeypatch):
+    import time
+
+    class Refused:
+        status_code, text = 401, ""
+    for k, v in (("LLM_BASE_URL", "http://x"), ("LLM_API_KEY", "x"), ("LLM_MODEL", "a,b")):
+        monkeypatch.setenv(k, v)
+    monkeypatch.setattr(agent.client, "post", lambda *a, **k: Refused())
+    agent.resting.clear()
+    t = time.monotonic()
+    with pytest.raises(agent.NoModel):
+        agent.ask("s", "u", t + 20)
+    agent.resting.clear()
+    assert time.monotonic() - t < 1

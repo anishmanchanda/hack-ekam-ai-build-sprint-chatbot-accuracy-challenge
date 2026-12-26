@@ -62,6 +62,10 @@ def ask(system: str, user: str, until: float) -> dict:
                     resting[m] = time.monotonic() + (1800 if "PerDay" in r.text or "per day" in r.text else min(30, int(wait[1]) + 1) if wait else 8)
                     log.warning("model %s is at its limit", m)
                     continue
+                if r.status_code in (400, 401, 403, 404):  # a wrong key or model name won't mend itself during a chat
+                    resting[m] = time.monotonic() + 300
+                    log.warning("model %s refused the request: %s", m, r.status_code)
+                    continue
                 r.raise_for_status()
                 t = r.json()["choices"][0]["message"]["content"]
                 return json.loads(t[t.index("{"):t.rindex("}") + 1])
