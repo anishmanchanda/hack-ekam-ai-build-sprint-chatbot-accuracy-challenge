@@ -90,8 +90,8 @@ def connect(body: ConnectIn):
     reachable(dsn)
     try:
         agent.prepare(dsn)
-    except db.DatabaseUnavailable as e:
-        logging.getLogger("bot").warning("connect: %s", e)  # still answer: the first message tries again
+    except Exception as e:
+        logging.getLogger("bot").warning("connect: %s", e if isinstance(e, db.DatabaseUnavailable) else type(e).__name__)  # still answer: the first message tries again
     return {"source_id": SEAL.encrypt(dsn.encode()).decode()}
 
 

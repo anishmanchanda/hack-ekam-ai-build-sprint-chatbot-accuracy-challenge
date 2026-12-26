@@ -1,6 +1,7 @@
 """Database access: read-only, time limited, row limited. Connection strings never reach logs or replies."""
 import datetime as dt
 import hashlib
+import json
 import os
 import re
 from decimal import Decimal
@@ -13,6 +14,13 @@ MAX_ROWS = 200
 
 class DatabaseUnavailable(Exception):
     """Raised with a safe message that holds no connection details."""
+
+
+def flat(v):
+    """Lists and JSON become text, so every cell can be counted, compared and shown."""
+    if isinstance(v, (list, tuple)):
+        return ", ".join(str(flat(x)) for x in v)
+    return json.dumps(v, ensure_ascii=False) if isinstance(v, dict) else v
 
 
 def key(dsn: str) -> str:
@@ -34,7 +42,7 @@ def run(dsn: str, sql: str, params: list) -> tuple[list[str], list[tuple]]:
     conn = connect(dsn)
     try:
         cur = conn.execute(sql, params or None)
-        return [d.name for d in cur.description], cur.fetchmany(MAX_ROWS)
+        return [d.name for d in cur.description], [tuple(map(flat, r)) for r in cur.fetchmany(MAX_ROWS)]
     except psycopg.Error as e:
         raise DatabaseUnavailable(f"query failed ({type(e).__name__})") from None
     finally:

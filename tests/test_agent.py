@@ -113,3 +113,48 @@ def test_limits_make_it_wait_and_move_on(monkeypatch):
     assert agent.ask("s", "u", agent.time.monotonic() + 5) == {"ok": 1}
     assert seen == ["m1", "m2", "m2"]
     agent.resting.clear()
+
+
+def test_a_login_that_cannot_read_everything(server, monkeypatch):
+    """One closed table or column must cost only itself, not the whole database."""
+    import psycopg
+    from bot import db, profile
+    dsn = f"{server}/furniture"
+    with psycopg.connect(dsn, autocommit=True, prepare_threshold=None) as c:
+        c.execute("CREATE ROLE clerk")
+        c.execute("GRANT USAGE ON SCHEMA public TO clerk")
+        c.execute("GRANT SELECT ON products TO clerk")
+        c.execute("GRANT SELECT (full_name) ON customers TO clerk")
+        c.execute("CREATE VIEW broken AS SELECT 1 / (count(*) - count(*)) AS x FROM products")
+        c.execute("GRANT SELECT ON broken TO clerk")
+    real = db.connect
+
+    def as_clerk(d):
+        conn = real(d)
+        conn.execute("SET LOCAL ROLE clerk")
+        return conn
+    monkeypatch.setattr(db, "connect", as_clerk)
+    try:
+        s = profile.learn(dsn)
+        assert set(s.tables) == {"products", "customers"} and list(s.tables["customers"].columns) == ["full_name"] and s.tables["products"].rows
+    finally:
+        with psycopg.connect(dsn, autocommit=True, prepare_threshold=None) as c:
+            c.execute("DROP VIEW broken")
+            c.execute("DROP OWNED BY clerk")
+            c.execute("DROP ROLE clerk")
+
+
+def test_lists_and_json_in_cells(server):
+    import psycopg
+    from bot import db, profile
+    dsn = f"{server}/furniture"
+    with psycopg.connect(dsn, autocommit=True, prepare_threshold=None) as c:
+        c.execute("CREATE TABLE odd (id int, tags text[], sizes int[], extra jsonb, span int4range, lead interval, fee money)")
+        c.execute("""INSERT INTO odd VALUES (1, '{oak,teak}', '{1,2}', '{"warranty": "2 years"}', '[1,5)', '3 days', 1250), (2, NULL, NULL, '["a"]', NULL, NULL, NULL)""")
+    try:
+        s = profile.learn(dsn)
+        assert s.tables["odd"].rows == 2 and "products" in s.tables
+        assert db.run(dsn, "SELECT tags, extra FROM odd WHERE id = 1", [])[1] == [("oak, teak", '{"warranty": "2 years"}')]
+    finally:
+        with psycopg.connect(dsn, autocommit=True, prepare_threshold=None) as c:
+            c.execute("DROP TABLE odd")

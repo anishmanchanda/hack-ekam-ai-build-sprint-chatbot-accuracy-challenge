@@ -1,5 +1,6 @@
 """Learns an unknown database: tables, column meaning, stored values and how tables join."""
 import datetime as dt
+import logging
 import re
 import time
 from collections import deque
@@ -192,7 +193,8 @@ class Schema:
 CATALOG = """SELECT n.nspname, c.relname, a.attname, format_type(a.atttypid, a.atttypmod), c.relkind
 FROM pg_class c JOIN pg_namespace n ON n.oid = c.relnamespace JOIN pg_attribute a ON a.attrelid = c.oid
 WHERE c.relkind IN ('r','p','v','m','f') AND NOT c.relispartition AND a.attnum > 0 AND NOT a.attisdropped
-AND n.nspname NOT IN ('pg_catalog','information_schema') AND n.nspname NOT LIKE 'pg\\_%%' ORDER BY n.nspname, c.relname, a.attnum"""
+AND n.nspname NOT IN ('pg_catalog','information_schema') AND n.nspname NOT LIKE 'pg\\_%%'
+AND has_schema_privilege(n.oid, 'USAGE') AND has_column_privilege(c.oid, a.attnum, 'SELECT') ORDER BY n.nspname, c.relname, a.attnum"""
 KEYS = """SELECT con.contype, n.nspname, c.relname, (SELECT array_agg(a.attname::text ORDER BY k.i) FROM unnest(con.conkey) WITH ORDINALITY k(n, i)
   JOIN pg_attribute a ON a.attrelid = con.conrelid AND a.attnum = k.n), fn.nspname, f.relname,
  (SELECT array_agg(a.attname::text ORDER BY k.i) FROM unnest(con.confkey) WITH ORDINALITY k(n, i) JOIN pg_attribute a ON a.attrelid = con.confrelid AND a.attnum = k.n)
@@ -203,6 +205,25 @@ WHERE con.contype IN ('p','u','f') AND n.nspname NOT IN ('pg_catalog','informati
 
 def q(name):
     return '"' + name.replace('"', '""') + '"'
+
+
+def skip(tables, name, e):
+    logging.getLogger("bot").warning("skipped table %s: %s", name, type(e).__name__)
+    del tables[name]
+
+
+def read_table(conn, name, t, data, raw):
+    place, order = f"{q(t.schema)}.{q(t.name)}", list(t.columns)
+    rows = conn.execute(f"SELECT {', '.join(map(q, order))} FROM {place} LIMIT {SAMPLE}").fetchall()
+    rows = [tuple(map(db.flat, r)) for r in rows]
+    t.rows = len(rows) if len(rows) < SAMPLE else conn.execute(f"SELECT count(*) FROM {place}").fetchone()[0]
+    raw[name] = (order, rows)
+    for i, cname in enumerate(order):
+        c, vals = t.columns[cname], [r[i] for r in rows]
+        if t.rows > len(rows) and c.kind == "text":
+            vals = [db.flat(r[0]) for r in conn.execute(f"SELECT DISTINCT {q(cname)} FROM {place} LIMIT 50000").fetchall()]
+        study(c, vals, t.rows)
+        data[c.key] = {str(v) for v in vals if v is not None}
 
 
 def learn(dsn: str) -> Schema:
@@ -216,30 +237,33 @@ def learn(dsn: str) -> Schema:
         for sch, tab, col, typ, _ in cat:
             t = tables.setdefault(tid(sch, tab), Table(sch, tab, id_tokens(tab)))
             base = typ.split("(")[0]
-            kind = ("number" if re.match(r"(small|big)?int|numeric|real|double|money", base) else "bool" if base == "boolean" else
+            kind = ("text" if typ.endswith("[]") or base == "money" else "number" if re.match(r"smallint|bigint|integer|numeric|real|double", base) else "bool" if base == "boolean" else
                     "date" if base.startswith(("date", "timestamp")) else "time" if base.startswith("time") else
                     "text" if base.startswith(("character", "text", "citext", "USER-DEFINED")) or base == "uuid" else "other")
             t.columns[col] = Column(tid(sch, tab), col, typ, kind, tokens=id_tokens(col))
-        for name, t in tables.items():
-            cur = conn.execute(f"SELECT * FROM {q(t.schema)}.{q(t.name)} LIMIT {SAMPLE}")
-            order, rows = [d.name for d in cur.description], cur.fetchall()
-            t.rows = len(rows) if len(rows) < SAMPLE else conn.execute(f"SELECT count(*) FROM {q(t.schema)}.{q(t.name)}").fetchone()[0]
-            raw[name] = (order, rows)
-            for i, cname in enumerate(order):
-                c, vals = t.columns[cname], [r[i] for r in rows]
-                if t.rows > len(rows) and c.kind == "text":
-                    vals = [r[0] for r in conn.execute(f"SELECT DISTINCT {q(cname)} FROM {q(t.schema)}.{q(t.name)} LIMIT 50000").fetchall()]
-                study(c, vals, t.rows)
-                data[c.key] = {str(v) for v in vals if v is not None}
+        for name, t in list(tables.items()):
+            try:
+                with conn.transaction():        # a savepoint: a table that can't be read costs only itself
+                    read_table(conn, name, t, data, raw)
+            except db.psycopg.OperationalError as e:
+                if conn.closed:
+                    raise
+                skip(tables, name, e)
+            except Exception as e:             # an odd type or a broken view
+                skip(tables, name, e)
+        if cat and not tables:
+            raise db.DatabaseUnavailable("no table could be read")
         edges = []
         for typ, s, tab, cols, fs, ftab, fcols in keys:
             if tid(s, tab) not in tables:
                 continue
             t = tables[tid(s, tab)]
+            if not cols or any(c not in t.columns for c in cols):
+                continue        # a key over a column we may not read
             if typ in ("p", "u") and len(cols) == 1:
                 t.columns[cols[0]].unique = True
                 t.columns[cols[0]].pk |= typ == "p"
-            if typ == "f" and tid(fs, ftab) in tables:
+            if typ == "f" and tid(fs, ftab) in tables and all(c in tables[tid(fs, ftab)].columns for c in fcols):
                 edges.append(Edge(tid(s, tab), cols, tid(fs, ftab), fcols, True))
     except db.psycopg.Error as e:
         raise db.DatabaseUnavailable(f"could not read the schema ({type(e).__name__})") from None
