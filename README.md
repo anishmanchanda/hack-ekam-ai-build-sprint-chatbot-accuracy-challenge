@@ -2,7 +2,7 @@
 
 A support bot for any PostgreSQL database. It answers from the data or hands off to a person. A model writes the query and the wording. Code decides what may run and what may be said.
 
-**Live API:** being deployed · **Video:** to follow
+**Live API:** https://no-cell-no-claim.onrender.com · **Video:** to follow
 
 ## How a message is answered
 
