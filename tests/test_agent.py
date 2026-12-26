@@ -202,3 +202,26 @@ def test_policy_tables_of_any_shape_reach_the_model(server):
         with psycopg.connect(dsn, autocommit=True, prepare_threshold=None) as c:
             c.execute("DROP TABLE extra_policies")
             c.execute("DROP TABLE shipping_notes")
+
+
+def test_the_gate_on_customers_records(shop):
+    _, s = shop
+    t = s.tables["orders"]
+    key = next(c.name for c in t.columns.values() if c.pk or c.is_id)
+    who = next(c.name for c in t.columns.values() if "customer" in c.name and c.is_id)
+    said = "my order 1042, I am customer 3"
+    for good in (f"SELECT status FROM orders WHERE {key}::text = '1042'", f"SELECT avg({key}) FROM orders",
+                 f"WITH o AS (SELECT {key}, status FROM orders WHERE {key} = 1042) SELECT o.status, i.quantity FROM o JOIN order_items i ON i.order_id = o.{key}"):
+        assert agent.check(s, good, said)
+    for leak in (f"SELECT string_agg({key}::text, ',') FROM orders", f"SELECT array_agg({key}) FROM orders", f"SELECT max({key}) FROM orders", f"SELECT status FROM orders WHERE {who} = 3",
+                 f"SELECT count(*) FROM orders WHERE {who} = 3", "SELECT (SELECT string_agg(status, ',') FROM orders) FROM products",
+                 f"WITH o AS (SELECT {key} FROM orders) SELECT i.quantity FROM o JOIN order_items i ON i.order_id = o.{key}", "SELECT generate_series(1, 1000000000)"):
+        with pytest.raises(ValueError):
+            agent.check(s, leak, said)
+
+
+def test_small_numbers_are_not_worked_out():
+    rows = [("Saket", 14, 10079, 12599), ("Baner", 3, 10079, 12599)]
+    bad = lambda a: agent.problems(a, rows, ["Returned within 10 days."], None)
+    assert not bad("Saket has 14 and Baner has 3, so 17 in 2 stores. It is 20% off.")
+    assert bad("Saket has 11 in stock.") == ["11"] and bad("We have 9 left at Baner.") == ["9"]

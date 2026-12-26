@@ -166,6 +166,9 @@ def check(s: profile.Schema, sql: str, said: str) -> str:
         n = f.name if isinstance(f, exp.Anonymous) else f.sql_name()
         if BAD.match(n or ""):
             raise ValueError(f"function {n} is not allowed")
+    endless = re.search(r"\b(generate_series|repeat|lpad|rpad)\s*\(|\bwith recursive\b", tree.sql(dialect="postgres"), re.I)
+    if endless:
+        raise ValueError(f"{endless[0].strip(' (')} is not allowed")
     ctes, used = {c.alias.lower() for c in tree.find_all(exp.CTE)}, {}
     for t in tree.find_all(exp.Table):
         if t.name.lower() in ctes and not t.db:
@@ -183,15 +186,22 @@ def check(s: profile.Schema, sql: str, said: str) -> str:
                 if c.table or not any(c.name.lower() in map(str.lower, s.tables[o].columns) and not hidden(s.tables[o], next(v for k, v in s.tables[o].columns.items() if k.lower() == c.name.lower())) for o in used.values()):
                     raise ValueError(f"PRIVATE: {name}.{col.name} may not be used")
     said_numbers = set(re.findall(r"[a-z0-9][a-z0-9-]*\d[a-z0-9-]*|\d+", said.lower()))
-    for sel in tree.find_all(exp.Select):  # each part that reads customers' records must itself be tied to the number the customer gave
+    settled = set()  # WITH parts already held to the customer's number; what joins to them by a number column is held to it too
+    for sel in sorted(tree.find_all(exp.Select), key=lambda x: not isinstance(x.parent, exp.CTE)):  # each part that reads customers' records must itself be tied to the number the customer gave
         parts = [sel.args.get("from")] + (sel.args.get("joins") or [])
         here = {used.get((t.alias or t.name).lower()) for p in parts if p for t in [p.this] if isinstance(t, exp.Table)}
         if not here & s._records:
             continue
         where = sel.args.get("where")
-        tied = any(is_given_number(s, used, c, said_numbers) for c in (where.this.flatten() if where and isinstance(where.this, exp.And) else [where.this] if where else []))
+        joined = [j.args.get("on") for j in sel.args.get("joins") or [] if not j.side]
+        facts = [c for w in [where.this if where else None] + joined if w is not None for c in (w.flatten() if isinstance(w, exp.And) else [w])]
+        tied = any(is_given_number(s, used, c, said_numbers) or follows(s, used, c, settled) for c in facts)
+        if tied and isinstance(sel.parent, exp.CTE):
+            settled.add(sel.parent.alias.lower())
         shown = any(col_table(s, used, c) in s._records for x in sel.expressions for c in x.find_all(exp.Column) if not c.find_ancestor(exp.AggFunc))
-        if not tied and (shown or not any(x.find(exp.AggFunc) for x in sel.expressions)):
+        totals = all(isinstance(f, (exp.Count, exp.Sum, exp.Avg)) for f in sel.find_all(exp.AggFunc))  # string_agg or max would hand out single records
+        singled = any(col_table(s, used, c) in s._records and number_like(s, used, c) for c in (where.find_all(exp.Column) if where else []))
+        if not tied and (shown or singled or not totals or not any(x.find(exp.AggFunc) for x in sel.expressions)):
             raise ValueError("PRIVATE: customers' records need the order, booking or similar number the customer gave, matched with = and joined by AND")
     return tree.sql(dialect="postgres")
 
@@ -200,7 +210,29 @@ def is_given_number(s, used, e, numbers):
     """order_id = 1042, where the customer said 1042."""
     e = e.unnest()
     sides = [(e.this, [e.expression]), (e.expression, [e.this])] if isinstance(e, exp.EQ) else [(e.this, e.expressions)] if isinstance(e, exp.In) and e.expressions else []
+    sides = [(plain(c), [plain(v) for v in vals]) for c, vals in sides]
     return any(isinstance(c, exp.Column) and is_number_column(s, used, c) and all(isinstance(v, exp.Literal) and str(v.this).lower() in numbers for v in vals) for c, vals in sides)
+
+
+def plain(e):
+    """The column or value inside order_id::text or lower(ref)."""
+    while isinstance(e, (exp.Cast, exp.Lower, exp.Upper, exp.Trim, exp.Paren)):
+        e = e.this
+    return e
+
+
+def follows(s, used, e, settled):
+    """o.order_id = items.order_id, where o is a WITH part already held to the customer's number."""
+    e = e.unnest()
+    if not isinstance(e, exp.EQ):
+        return False
+    a, b = plain(e.this), plain(e.expression)
+    return any(isinstance(x, exp.Column) and isinstance(y, exp.Column) and x.table.lower() in settled and is_number_column(s, used, y) for x, y in ((a, b), (b, a)))
+
+
+def number_like(s, used, c):
+    col = next((v for k, v in s.tables[col_table(s, used, c)].columns.items() if k.lower() == c.name.lower()), None)
+    return bool(col and (col.is_id or col.pk))
 
 
 def col_table(s, used, c):
@@ -212,7 +244,9 @@ def col_table(s, used, c):
 def is_number_column(s, used, c):
     t = col_table(s, used, c)
     col = t in s._records and next((v for k, v in s.tables[t].columns.items() if k.lower() == c.name.lower()), None)
-    return bool(col and (col.is_id or col.unique or col.pk))
+    # order_items.order_id leads to one order; orders.customer_id leads to everything a person bought
+    up = next((e.parent for e in s.edges if col and e.child == t and e.child_cols == [col.name]), None)
+    return bool(col and (col.unique or col.pk or up in s._records and not s.tables[up].person))
 
 
 def run(dsn, sql):
@@ -262,10 +296,13 @@ def evidence(rows, texts):
         base |= {Decimal(d.day), Decimal(d.year), Decimal(d.month)}
     base |= {Decimal(abs((a - b).days)) for a in list(days)[:60] for b in [today]}
     pool = sorted(base)[:260]
-    made = {Decimal(len(rows)).normalize()}
+    made = set()
+    base.add(Decimal(len(rows)).normalize())
     for i in range(len(rows[0]) if rows else 0):
+        base.add(Decimal(len({r[i] for r in rows if r[i] is not None})).normalize())  # "5 stores have it"
         nums = [Decimal(str(r[i])) for r in rows if isinstance(r[i], (int, float, Decimal)) and not isinstance(r[i], bool)]
         if nums:
+            base.add(number(str(round(sum(nums), 2))))
             made |= {number(str(round(sum(nums), 2))), number(str(round(sum(nums) / len(nums), 0)))}
     for a in pool:
         for b in pool:
@@ -278,7 +315,15 @@ def evidence(rows, texts):
 
 def problems(answer, rows, texts, s):
     base, made = evidence(rows, texts)
-    bad = [n for n in NUM.findall(answer) if number(n) is not None and number(n) not in base and (number(n) not in made or number(n) == 0)]
+    bad = []
+    for m in NUM.finditer(answer):
+        n = number(m[0])
+        if n is None or n in base:
+            continue
+        # Sums over many figures reach almost any small number, so "14 left" must be in the data itself. Shares and spans of time may be worked out.
+        worked_out = n >= 100 or re.match(r"\s*(%|per ?cent|(calendar |working )?(day|week|month|year|night|hour|minute|hr|min)s?\b)", answer[m.end():], re.I)
+        if n == 0 or not worked_out or n not in made:
+            bad.append(m[0])
     known = " ".join([str(v) for r in rows for v in r] + texts).lower()
     for m in re.finditer(r"(?<=[a-z,;:)] )[A-Z][a-z]{2,}", answer):
         w = m[0].lower()
