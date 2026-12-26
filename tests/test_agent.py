@@ -326,3 +326,22 @@ def test_tables_that_only_sound_private_and_odd_databases(server):
         with psycopg.connect(dsn, autocommit=True, prepare_threshold=None) as c:
             for q in ("DROP TABLE rooms", "DROP TABLE payment_methods", "DROP TYPE mood", "DROP SCHEMA auth CASCADE"):
                 c.execute(q)
+
+
+def test_second_round_of_attacks_on_the_gate(shop):
+    _, s = shop
+    k = next(c.name for c in s.tables["orders"].columns.values() if c.pk)
+    for leak in ("SELECT schema_to_xml('public', true, false, '')::text",
+                 f"SELECT x.{k}, x.status FROM stores a JOIN (SELECT {k}, status, count(*) n FROM orders GROUP BY {k}, status) x ON true",
+                 f"WITH x AS (SELECT 1001 AS n) SELECT o.status FROM x JOIN orders o ON o.{k} = x.n",
+                 f"SELECT b.{k}, b.status FROM orders o JOIN stores a ON a.id = o.store_id JOIN orders b ON b.store_id = a.id WHERE o.{k} = 1042",
+                 'WITH z AS (SELECT 1 AS full_name) SELECT count(*), full_name FROM customers GROUP BY full_name',
+                 "SELECT sum(total_amount) OVER (ROWS BETWEEN CURRENT ROW AND CURRENT ROW) FROM orders",
+                 f"SELECT sum(CASE WHEN {k} = 1001 THEN total_amount END) FROM orders",
+                 "SELECT count(*) FROM customers JOIN (SELECT 'Tara Iyer' AS full_name) x USING (full_name)",
+                 "SELECT count(*) FROM customers NATURAL JOIN (SELECT 'Tara Iyer' AS full_name) x"):
+        with pytest.raises(ValueError):
+            agent.check(s, leak, "my order is 1042")
+    for good in ("SELECT name FROM stores WHERE id IN (SELECT store_id FROM inventory WHERE quantity > 0)",
+                 "SELECT p.name, x.n FROM products p CROSS JOIN LATERAL (SELECT count(*) AS n FROM product_variants v WHERE v.product_id = p.id) x ORDER BY x.n DESC"):
+        assert agent.check(s, good, "what do you have")
