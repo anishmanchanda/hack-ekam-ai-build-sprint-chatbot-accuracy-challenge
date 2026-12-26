@@ -259,3 +259,10 @@ def test_no_session_id_means_no_shared_memory(shop, model):
     before = len(agent.sessions.d)
     agent.answer(dsn, "hello", "")
     assert len(agent.sessions.d) == before
+
+
+def test_reads_the_json_a_model_ends_with():
+    assert agent.last_object('<thought>use {"sql": []} or {x}</thought>\n```json\n{"handoff": false, "sql": ["SELECT 1"]}\n```') == {"handoff": False, "sql": ["SELECT 1"]}
+    assert agent.last_object('Notes {a}. {"answer": "It is {open}.", "handoff": true}')["handoff"] is True
+    with pytest.raises(ValueError):
+        agent.last_object("sorry")

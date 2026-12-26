@@ -113,6 +113,14 @@ def chat(body: ChatIn):
     return {"answer": text, "handoff": bool(off)}
 
 
+@app.get("/try")
+def try_it():
+    return FileResponse(ROOT / "web" / "try.html")
+
+
+if not os.getenv("DEMO_PG"):
+    app.get("/")(try_it)
+
 if os.getenv("DEMO_PG"):
     from demo.routes import router
     app.include_router(router)

@@ -22,7 +22,7 @@ from . import db, engine, profile
 from .planner_rules import index
 
 log = logging.getLogger("bot")
-BUDGET = 26  # seconds for the whole reply; the contest allows 30
+BUDGET = 24  # seconds for the whole reply; the contest allows 30, and the network takes its share
 TEAM = "A team member will help you with this."
 IST = dt.timezone(dt.timedelta(hours=5, minutes=30))
 client = httpx.Client(timeout=15, limits=httpx.Limits(max_connections=40))
@@ -45,6 +45,20 @@ class NoModel(Exception):
     pass
 
 
+def last_object(text: str) -> dict:
+    """The JSON a model ends with. Some think aloud first, and their notes hold braces too."""
+    text, at, found = text.rpartition("</thought>")[2], 0, None
+    while (at := text.find("{", at)) >= 0:
+        try:
+            got, at = json.JSONDecoder().raw_decode(text, at)
+            found = got if isinstance(got, dict) else found
+        except ValueError:
+            at += 1
+    if found is None:
+        raise ValueError("no JSON in the reply")
+    return found
+
+
 def ask(system: str, user: str, until: float) -> dict:
     """First model that answers with JSON. One that is out of allowance or failing rests; if all rest, wait for the first to come back."""
     while enabled() and time.monotonic() < until:
@@ -56,7 +70,7 @@ def ask(system: str, user: str, until: float) -> dict:
                 continue
             try:
                 r = client.post(url + "/chat/completions", headers={"Authorization": f"Bearer {key}"}, timeout=min(11, left),
-                                json={"model": m, "temperature": 0, "response_format": {"type": "json_object"}, "messages": [{"role": "system", "content": system}, {"role": "user", "content": user}]})
+                                json={"model": m, "temperature": 0, **({"reasoning_effort": "none"} if m.startswith("gemma-4") else {}), "response_format": {"type": "json_object"}, "messages": [{"role": "system", "content": system}, {"role": "user", "content": user}]})
                 if r.status_code == 429:
                     wait = re.search(r"retry(?:Delay| in)\W+(\d+)", r.text)
                     resting[m] = time.monotonic() + (1800 if "PerDay" in r.text or "per day" in r.text else min(30, int(wait[1]) + 1) if wait else 8)
@@ -67,8 +81,7 @@ def ask(system: str, user: str, until: float) -> dict:
                     log.warning("model %s refused the request: %s", m, r.status_code)
                     continue
                 r.raise_for_status()
-                t = r.json()["choices"][0]["message"]["content"]
-                return json.loads(t[t.index("{"):t.rindex("}") + 1])
+                return last_object(r.json()["choices"][0]["message"]["content"])
             except (httpx.HTTPError, KeyError, ValueError, TypeError) as e:
                 log.warning("model %s failed: %s", m, type(e).__name__)
                 resting[m] = time.monotonic() + 5
