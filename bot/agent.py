@@ -416,7 +416,7 @@ def answer(dsn: str, message: str, session: str) -> tuple[str, bool, dict]:
     except (NoModel, db.DatabaseUnavailable) as e:
         trace["by"] = "rules"
         log.warning("fallback: %s", type(e).__name__)
-        a = engine.answer(dsn, message, session or None)
+        a = engine.answer(dsn, message, session or None, ai=False)  # the models were just found busy
         text, off, rows, past = a.text, a.handoff, [], []
     except Exception as e:  # never guess: any fault becomes a hand-off
         log.error("fault: %s", type(e).__name__)

@@ -56,11 +56,11 @@ class Memory:
 memory = Memory()
 
 
-def answer(dsn: str, message: str, conversation: str | None = None) -> Answer:
+def answer(dsn: str, message: str, conversation: str | None = None, ai: bool = True) -> Answer:
     t0 = time.perf_counter()
     key = (db.key(dsn), conversation)
     try:
-        out = _answer(dsn, message[:1000], key if conversation else None)
+        out = _answer(dsn, message[:1000], key if conversation else None, ai)
     except db.DatabaseUnavailable as e:
         log.warning("database: %s", e)
         out = Answer("handoff", f"I can't reach our records right now. {HANDOFF}")
@@ -71,7 +71,7 @@ def answer(dsn: str, message: str, conversation: str | None = None) -> Answer:
     return out
 
 
-def _answer(dsn, message, key) -> Answer:
+def _answer(dsn, message, key, ai=True) -> Answer:
     schema = profile.get(dsn)
     prev, item, waiting = (memory.get(key) if key else None) or (None, None, None)
     reader = Reader(schema, message)
@@ -83,7 +83,7 @@ def _answer(dsn, message, key) -> Answer:
             plan, linked = alone, False  # it makes sense on its own and not as a follow-up
     elif waiting and not alone.missing and not alone.asks and alone.filters and all(schema.col(f.column).is_id for f in alone.filters):
         plan.asks, plan.op = waiting, "lookup"  # the order number we asked for
-    if planner_llm.enabled() and (plan.missing or plan.op == "clarify") and not plan.unsupported:
+    if ai and planner_llm.enabled() and (plan.missing or plan.op == "clarify") and not plan.unsupported:
         better = planner_llm.plan(schema, message, prev if linked else None)
         if better:
             plan = better
