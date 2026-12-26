@@ -112,29 +112,12 @@ def card(s: profile.Schema) -> str:
     return s._card
 
 
-def records(s: profile.Schema) -> set:
-    """Tables of customers' own dealings: they point at a table of customers, or are named as orders or bookings and keep a status or date.
-    Their children (order lines) count too. A price list, a branch or a stock table is none of these."""
-    people = {n for n, t in s.tables.items() if t.person and set(t.tokens) & profile.PEOPLE and not t.text_pair}
-    own = set()
-    for n, t in s.tables.items():
-        tied = any(p in people for p, _, up in s.near[n] if up)
-        timed = any(c.kind == "date" or "status" in c.tokens for c in t.columns.values())
-        contacts = any(c.contact and c.private or set(c.tokens) & (profile.PEOPLE - {"parent", "lead", "person"}) for c in t.columns.values())
-        offer = t.text_pair or t.label and t.columns[t.label].unique and not contacts and any("price" in c.concepts for c in t.columns.values())
-        if n not in people and (tied or not offer and set(t.tokens) & {"order", "booking", "reservation", "appointment", "invoice", "payment"} or timed and not offer and (set(t.tokens) & (profile.RECORDS - {"stay", "ticket"}) or contacts)):
-            own.add(n)
-    while more := {n for n in s.tables if n not in own | people and any(up and p in own for p, _, up in s.near[n])}:
-        own |= more
-    return own | people
-
-
 def prepare(dsn):
     """Read the database once, when it is connected."""
     s = profile.get(dsn)
     index(s)  # also works out which tables look like customers' own records
     if not hasattr(s, "_records"):
-        s._records = records(s)
+        s._records = profile.records(s)
     card(s)
     return s
 
@@ -142,6 +125,7 @@ def prepare(dsn):
 def notes(s: profile.Schema) -> str:
     """Policy and FAQ rows, in full: they are what a clerk would have on the desk."""
     rows = [f"[{t.name}] {a}: {b}" for t in s.tables.values() for a, b in (getattr(t, "pairs", None) or [])]
+    rows += [f"[{t.name}] {r}" for t in s.tables.values() if t.name not in s._records and not t.person for r in (t.notices or [])]
     return "\n".join(rows)[:14000]
 
 

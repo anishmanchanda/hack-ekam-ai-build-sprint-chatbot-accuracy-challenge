@@ -23,6 +23,7 @@ YES, NO = {"yes", "y", "true", "t"}, {"no", "n", "false", "f"}
 FLAG_NAME = re.compile(r"^(is|has|can|allows?|accepts?|includes?)[_A-Z]|_(flag|yn|allowed|available|included|friendly|required|enabled)$|^(active|enabled|available|veg|discontinued|deleted)$", re.I)
 AUX = {"is", "has", "include", "included", "allowed", "available", "required", "require", "needed", "need", "mandatory", "compulsory", "in", "flag", "yn", "ha", "can", "contain", "contains", "friendly", "allow", "accept", "point", "facility"}
 # A yes/no or status column that says whether the business still offers the row at all.
+NOTICES = {stem(w) for w in "policy faq rule term info information help note notice guideline condition question announcement offer promotion warranty shipping return".split()}
 LIVE = {"active", "enabled", "live", "listed", "published", "visible", "current", "operational"}
 DEAD = {"inactive", "discontinued", "deleted", "archived", "hidden", "disabled", "retired", "withdrawn", "unlisted", "unpublished"}
 AVAILABLE, SOLD_OUT = {"available", "availability", "stock", "instock", "sellable", "orderable"}, {"unavailable", "soldout"}
@@ -117,6 +118,7 @@ class Table:
     person: bool = False
     record: bool = False  # orders, bookings and the like: shown only to someone who has the number
     live: tuple | None = None  # (column, True/False or the live status values): rows that fail it are no longer offered
+    notices: list | None = None  # rows of a policy-like table that is not a plain topic and text
     on_sale: tuple | None = None  # (yes/no column, value that means it can be had now)
     text_pair: tuple | None = None  # (topic column, body column) of a policy or FAQ table
     pairs: list = field(default_factory=list)
@@ -275,6 +277,8 @@ def learn(dsn: str) -> Schema:
         if t.text_pair:
             a, b = (order.index(x) for x in t.text_pair)
             t.pairs = [(str(r[a]), str(r[b])) for r in rows if r[a] is not None and r[b] is not None]
+        elif t.rows <= 80 and set(t.tokens) & NOTICES and any(c.kind == "text" for c in t.columns.values()):
+            t.notices = [" | ".join(f"{n}: {db.show(v)}" for n, v in zip(order, r) if v is not None and not t.columns[n].pk) for r in rows]
         elif t.label:
             for c in t.columns.values():
                 if c.long_text:
@@ -421,7 +425,9 @@ def describe(t: Table):
     body = max((c for c in cols if c.kind == "text"), key=lambda c: sum(map(len, c.values)) / max(1, len(c.values)), default=None)
     said = next((c for c in cols if c.kind == "text" and set(c.tokens) & {"answer", "reply", "response"}), None)
     body = said or body  # a question can be longer than its answer
-    topic = next((c for c in cols if c.kind == "text" and c is not body and c.unique and not c.is_id), None)
+    # 'policy_key' holds words such as 'returns', so it is a topic and not a number to look up.
+    worded = lambda c: not c.is_id or not any(ch.isdigit() for v in c.values for ch in v)
+    topic = next((c for c in cols if c.kind == "text" and c is not body and c.unique and worded(c)), None)
     measures = [c for c in cols if c.kind in ("number", "date", "bool") and not c.is_id]
     asked = {x for c in cols for x in c.tokens}
     faq = noun & {"faq", "policy", "rule", "term", "question"} or asked & {"question", "answer"}  # short answers are still answers
@@ -477,6 +483,23 @@ def infer_joins(tables, declared, data):
 
 _cache: dict[str, tuple[float, Schema]] = {}
 TTL = 600
+
+
+def records(s: Schema) -> set:
+    """Tables of customers' own dealings: they point at a table of customers, or are named as orders or bookings and keep a status or date.
+    Their children (order lines) count too. A price list, a branch or a stock table is none of these."""
+    people = {n for n, t in s.tables.items() if t.person and set(t.tokens) & PEOPLE and not t.text_pair}
+    own = set()
+    for n, t in s.tables.items():
+        tied = any(p in people for p, _, up in s.near[n] if up)
+        timed = any(c.kind == "date" or "status" in c.tokens for c in t.columns.values())
+        contacts = any(c.contact and c.private or set(c.tokens) & (PEOPLE - {"parent", "lead", "person"}) for c in t.columns.values())
+        offer = t.text_pair or t.label and t.columns[t.label].unique and not contacts and any("price" in c.concepts for c in t.columns.values())
+        if n not in people and (tied or not offer and set(t.tokens) & {"order", "booking", "reservation", "appointment", "invoice", "payment"} or timed and not offer and (set(t.tokens) & (RECORDS - {"stay", "ticket"}) or contacts)):
+            own.add(n)
+    while more := {n for n in s.tables if n not in own | people and any(up and p in own for p, _, up in s.near[n])}:
+        own |= more
+    return own | people
 
 
 def get(dsn: str, fresh=False) -> Schema:

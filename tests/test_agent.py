@@ -181,3 +181,24 @@ def test_models_that_all_fail_give_up_in_time(monkeypatch):
         agent.ask("s", "u", t + 4)
     agent.resting.clear()
     assert time.monotonic() - t < 5
+
+
+def test_policy_tables_of_any_shape_reach_the_model(server):
+    """A table keyed by policy_key was once missed, so the model was told there were no policies."""
+    import psycopg
+    from bot import profile
+    dsn = f"{server}/furniture"
+    with psycopg.connect(dsn, autocommit=True, prepare_threshold=None) as c:
+        c.execute("CREATE TABLE extra_policies (policy_key text PRIMARY KEY, policy_text text)")
+        c.execute("INSERT INTO extra_policies VALUES ('gift_wrap', 'Gift wrap is free above Rs 2,000 and Rs 99 below that amount.'), ('old_exchange', 'We take back one old mattress for every new mattress delivered.')")
+        c.execute("CREATE TABLE shipping_notes (id int PRIMARY KEY, region text, detail text, updated_on date)")
+        c.execute("INSERT INTO shipping_notes VALUES (1, 'Kerala', 'Ships by road in five days.', '2026-11-02')")
+    try:
+        s = profile.learn(dsn)
+        s._records = profile.records(s)
+        text = agent.notes(s)
+        assert "gift_wrap: Gift wrap is free" in text and "region: Kerala" in text and "five days" in text
+    finally:
+        with psycopg.connect(dsn, autocommit=True, prepare_threshold=None) as c:
+            c.execute("DROP TABLE extra_policies")
+            c.execute("DROP TABLE shipping_notes")

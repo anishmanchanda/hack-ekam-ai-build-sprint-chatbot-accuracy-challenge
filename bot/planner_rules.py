@@ -14,7 +14,7 @@ from wordfreq import zipf_frequency
 from .lexicon import (ACTION, COLORS, CONCEPTS, CONTEXT, FILLER, GT, LT, MEANINGFUL, NOUN_GROUPS, NUM, PERMISSION, PERSON, QUALIFIERS, SERVICE_OF, SHORT, SMALLTALK, SUPERLATIVE, SYN,
                       UNIT_AFTER, VALUE_SYN, WORD_CONCEPTS, numerals, repair, root, stem, words)
 from .plan import Filter, Link, Plan
-from .profile import ATTRIBUTES, AUX, PEOPLE, PLACES, RECORDS, STAFF, Column, Schema
+from .profile import ATTRIBUTES, AUX, PEOPLE, PLACES, RECORDS, STAFF, Column, Schema, records
 
 NOUNS = {}
 for _g in NOUN_GROUPS:
@@ -105,6 +105,7 @@ def index(s: Schema) -> Index:
             more = {n for n in s.tables if n not in s._transaction and any(up and p in s._transaction for p, _, up in s.near[n])}
             s._transaction |= more
             grew = bool(more)
+        s._transaction &= records(s)  # a shop or its stock is not private because it names a manager
     return s._index
 
 
@@ -891,7 +892,8 @@ class Reader:
                 self.take(i, i + 2, "condition", f"{counted.key} = {num}")
                 continue
             before = self.toks[i - 1] if i else None  # 'floor 2'
-            if before and before.link is None and before.text not in FILLER and not (self.noun_at.get(i - 1) and self.noun_at[i - 1][0] > 3):
+            record = before and (self.table_for(before.stem) or [0, None])[1] in self.s._transaction  # 'order 51790' is its number, not order_total
+            if before and not record and before.link is None and before.text not in FILLER and not (self.noun_at.get(i - 1) and self.noun_at[i - 1][0] > 3):
                 col = self.pick(None, word=before.stem, number=True)
                 if col and not col.is_id:
                     p.filters.append(Filter(column=col.key, op="eq", values=[num], said=f"{before.text} {t.text}"))
@@ -962,6 +964,7 @@ class Reader:
     def pick(self, concept, *, word=None, number=False, dates=False, unit=None, after=None, text=False) -> Column | None:
         """The best column for an idea, close to the tables already in play."""
         play, best = self.tables_in_play(), None
+        word_mrp = re.search(r"\b(mrp|list price|original|full price)\b", self.text)
         business = [t for t in play if t in self.s._transaction]
         for c in self.s.columns():
             t = self.s.tables[c.table]
@@ -1006,6 +1009,8 @@ class Reader:
             if d >= 99:
                 continue
             sc -= 0.5 * d
+            if concept == "price" and not word_mrp:  # what is paid today, when the table keeps a list price beside it
+                sc += 0.7 * bool(set(c.tokens) & {"sale", "selling", "offer", "final", "net"} and not c.nulls)
             if best is None or sc > best[0] + 1e-9:
                 best = (sc, c)
         return best[1] if best else None
