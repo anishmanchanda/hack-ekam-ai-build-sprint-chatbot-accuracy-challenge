@@ -66,7 +66,7 @@ $("cut").onclick=async()=>{const b=$("cut"),d=cur;b.disabled=true;try{if(isCut){
 const KIND={answer:"Answered from the data",none:"Nothing matches in the data",handoff:"Handed to a person",clarify:"Asked for a detail",smalltalk:"Small talk"}
 async function ask(q){if(!url){$("tables").textContent="Connect a database first.";return}
  const my=turn;$("log").append(el("div",{className:"me",textContent:q}));const w=el("div",{className:"bot",textContent:"Checking the data…"});$("log").append(w);$("log").scrollTop=1e9
- try{const a=await post("/chat",{connection_string:url,message:q,conversation_id:conv,debug:true});if(my!==turn)return
+ try{const a=await post("/demo/chat",{connection_string:url,message:q,conversation_id:conv,debug:true});if(my!==turn)return
  const b=el("button",{type:"button",className:"bot "+a.kind});let len=0;a.parts.forEach(p=>{b.append("cell"in p?el("mark",{textContent:p.text,title:p.source}):p.text);len+=p.text.length});b.append(a.reply.slice(len));b.append(el("span",{className:"tag",textContent:KIND[a.kind]+" in "+a.ms+" ms"}))
  b.onclick=()=>why(a,b,q);w.replaceWith(b);why(a,b,q)}catch(e){w.textContent="No reply: "+e.message}$("log").scrollTop=1e9}
 function why(a,b){document.querySelectorAll(".bot.on").forEach(x=>x.classList.remove("on"));b.classList.add("on");const p=a.plan,o=[]

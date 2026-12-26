@@ -8,3 +8,4 @@ wordfreq==3.*
 openpyxl==3.1.*
 httpx==0.28.*
 pytest==8.*
+cryptography==46.*

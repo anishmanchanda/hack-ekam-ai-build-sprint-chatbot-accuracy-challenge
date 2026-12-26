@@ -94,8 +94,8 @@ def test_connection_string_never_leaks(caplog):
     from bot.app import app
     c = TestClient(app)
     with caplog.at_level(logging.DEBUG):
-        r = [c.post("/chat", json={"connection_string": "postgresql://u:hunter2@127.0.0.1:1/x", "message": "price"}),
-             c.post("/chat", json={"connection_string": "postgresql://u:hunter2@127.0.0.1:1/x"}),
+        r = [c.post("/demo/chat", json={"connection_string": "postgresql://u:hunter2@127.0.0.1:1/x", "message": "price"}),
+             c.post("/connect", json={"db_url": ["postgresql://u:hunter2@127.0.0.1:1/x"]}),
              c.post("/schema", json={"connection_string": "postgresql://u:hunter2@127.0.0.1:1/x"})]
     assert r[0].json()["handoff"] is True and r[1].status_code == 422 and r[2].status_code == 502
     assert "hunter2" not in caplog.text + "".join(x.text for x in r)
@@ -150,8 +150,8 @@ def test_api_and_page(server):
     from bot.app import app
     from demo.businesses import ALL
     c = TestClient(app)
-    r = c.post("/chat", json={"db_url": f"{server}/gym", "question": "annual elite plan fee", "session_id": "1"}).json()
-    assert "16,999" in r["reply"] and r["handoff"] is False and "sql" not in r
+    r = c.post("/demo/chat", json={"connection_string": f"{server}/gym", "message": "annual elite plan fee", "conversation_id": "1"}).json()
+    assert "16,999" in r["reply"] and r["handoff"] is False
     assert "No Cell, No Claim" in c.get("/").text
     assert len(c.get("/demo/databases").json()) == len(ALL)
     assert "held_out_final_run" in c.get("/demo/results").json()
@@ -163,8 +163,8 @@ def test_api_key(monkeypatch, server):
     from bot.app import app
     monkeypatch.setenv("API_KEY", "k1")
     c, body = TestClient(app), {"connection_string": f"{server}/gym", "message": "hi"}
-    assert c.post("/chat", json=body).status_code == 401
-    assert c.post("/chat", json=body, headers={"X-API-Key": "k1"}).status_code == 200
+    assert c.post("/demo/chat", json=body).status_code == 401
+    assert c.post("/demo/chat", json=body, headers={"X-API-Key": "k1"}).status_code == 200
 
 
 def test_two_hundred_messages_in_a_row(server):

@@ -3,6 +3,7 @@
 set -e
 cd "$(dirname "$0")"
 . ./install.sh
+[ -f .env ] && { set -a; . ./.env; set +a; }
 PORT="${PORT:-8000}"
 DEMO_DB_PORT="${DEMO_DB_PORT:-$((PORT + 1))}"
 node demo/pgserver.mjs "$DEMO_DB_PORT" .data/seed &

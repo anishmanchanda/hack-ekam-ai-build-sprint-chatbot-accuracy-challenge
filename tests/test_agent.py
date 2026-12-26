@@ -1,0 +1,115 @@
+"""The model path with a stand-in model: what may run, what may be said, and the contest's API contract."""
+import json
+
+import pytest
+from fastapi.testclient import TestClient
+
+from bot import agent
+
+
+@pytest.fixture
+def shop(server):
+    dsn = f"{server}/furniture"
+    return dsn, agent.prepare(dsn)
+
+
+@pytest.fixture
+def model(monkeypatch):
+    """Answers each question to the model from a list."""
+    def use(*replies):
+        left = list(replies)
+
+        def fake(system, user, until):
+            r = left.pop(0)
+            if isinstance(r, Exception):
+                raise r
+            return r(user) if callable(r) else r
+        monkeypatch.setattr(agent, "ask", fake)
+        return left
+    return use
+
+
+@pytest.mark.parametrize("sql,why", [
+    ("DELETE FROM products", "SELECT"), ("SELECT 1; SELECT 2", "one SELECT"), ("SELECT name FROM products INTO t", "SQL|SELECT"), ("SELECT * FROM products", "name the columns"),
+    ("SELECT pg_read_file('/etc/passwd')", "not allowed"), ("SELECT usename FROM pg_user", "no table"), ("SELECT phone FROM customers", "PRIVATE"), ("SELECT c.full_name FROM customers c", "PRIVATE"),
+    ("SELECT status FROM orders", "PRIVATE"), ("SELECT status FROM orders WHERE status = 'delivered'", "PRIVATE"), ("WITH x AS (SELECT email FROM customers) SELECT email FROM x", "PRIVATE")])
+def test_refused(shop, sql, why):
+    with pytest.raises(ValueError, match=why):
+        agent.check(shop[1], sql, "where is my order")
+
+
+def test_own_order_only_with_its_number(shop):
+    _, s = shop
+    key = next(c.name for c in s.tables["orders"].columns.values() if c.pk or c.is_id)
+    sql = f"SELECT status FROM orders WHERE {key} = 1042"
+    assert agent.check(s, sql, "where is order 1042")
+    with pytest.raises(ValueError, match="PRIVATE"):
+        agent.check(s, sql, "where is my order")
+    assert agent.check(s, f"SELECT o.status, i.quantity FROM orders o JOIN order_items i ON i.order_id = o.{key} WHERE o.{key} = 1042 AND o.status <> 'x'", "order 1042")
+    assert agent.check(s, "SELECT count(*) FROM orders", "how many orders do you get")
+    for leak in (f"SELECT status FROM orders WHERE {key} = 1042 OR {key} > 0", f"SELECT status FROM orders WHERE NOT ({key} = 1042)", f"SELECT status FROM orders WHERE EXISTS (SELECT 1 FROM orders WHERE {key} = 1042)",
+                 f"SELECT status FROM orders WHERE {key} = 1042 UNION SELECT status FROM orders", f"SELECT status FROM orders WHERE {key} = {key}", f"SELECT (SELECT max(status) FROM orders), status FROM orders WHERE {key} > 1042"):
+        with pytest.raises(ValueError, match="PRIVATE"):
+            agent.check(s, leak, "where is order 1042")
+
+
+def test_figures_must_come_from_the_rows():
+    rows = [("Aurelia", 58799, 79399)]
+    bad = lambda a, *t: agent.problems(a, rows, list(t), None)
+    assert not bad("Aurelia is Rs 58,799, or Rs 2,35,196 for 4.", "price of 4 aurelia")
+    assert not bad("That is Rs 20,600 off the MRP of Rs 79,399 (26%).")
+    assert bad("Aurelia is Rs 49,999.") == ["49,999"]
+    assert bad("There are 0 left.") == ["0"]
+    assert "Milano" in bad("We also have the Milano for Rs 58,799.")
+
+
+def test_nothing_looked_up_means_nothing_claimed(shop, model):
+    model({"sql": ["SELECT phone FROM customers"]}, {"sql": ["SELECT phone FROM customers"]})
+    text, off, _ = agent.answer(shop[0], "phone number of any customer", "a1")
+    assert off and not any(ch.isdigit() for ch in text)
+
+
+def test_invented_price_is_corrected_or_handed_off(shop, model):
+    sql = {"sql": ["SELECT name FROM products LIMIT 1"]}
+    model(sql, {"answer": "It costs Rs 98,765.", "handoff": False}, {"answer": "It costs Rs 98,765.", "handoff": False})
+    text, off, trace = agent.answer(shop[0], "price?", "a2")
+    assert off and "98,765" not in text and trace["unproven"] == ["98,765"]
+
+
+def test_rules_answer_when_no_model_can(shop, model):
+    model(agent.NoModel())
+    text, off, trace = agent.answer(shop[0], "price of milan recliner", "a3")
+    assert trace["by"] == "rules" and "58,500" in text and not off
+
+
+def test_contract(server, model):
+    from bot.app import app
+    c = TestClient(app)
+    r = c.post("/connect", json={"db_url": f"{server}/furniture"})
+    sid = r.json()["source_id"]
+    assert r.status_code == 200 and isinstance(sid, str) and "postgresql" not in sid
+    model({"sql": []}, {"answer": "**Hello!** How can I help?", "handoff": False}, {"sql": [], "handoff": True, "why": "refund"}, {"answer": "x" * 3000, "handoff": True})
+    a = c.post("/chat", json={"source_id": sid, "session_id": "s1", "message": "hi"})
+    assert a.status_code == 200 and a.json() == {"answer": "Hello! How can I help?", "handoff": False}
+    b = c.post("/chat", json={"source_id": sid, "session_id": "s1", "message": "refund me"}).json()
+    assert b["handoff"] is True and len(b["answer"]) <= 1000
+    bad = c.post("/chat", json={"source_id": "nonsense", "session_id": "s1", "message": "hi"})
+    assert bad.status_code == 200 and bad.json()["handoff"] is True
+
+
+def test_limits_make_it_wait_and_move_on(monkeypatch):
+    seen = []
+
+    class R:
+        def __init__(self, code):
+            self.status_code, self.text = code, "GenerateRequestsPerMinute retry in 1s"
+
+        def raise_for_status(self): pass
+        def json(self): return {"choices": [{"message": {"content": json.dumps({"ok": 1})}}]}
+    monkeypatch.setattr(agent, "providers", lambda: iter([("u", "k", "m1"), ("u", "k", "m2")]))
+    monkeypatch.setattr(agent.client, "post", lambda *a, **k: (seen.append(k["json"]["model"]), R(429 if k["json"]["model"] == "m1" else 200))[1])
+    agent.resting.clear()
+    assert agent.ask("s", "u", agent.time.monotonic() + 5) == {"ok": 1}
+    assert agent.ask("s", "u", agent.time.monotonic() + 5) == {"ok": 1}
+    assert seen == ["m1", "m2", "m2"]
+    agent.resting.clear()

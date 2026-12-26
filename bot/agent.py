@@ -1,0 +1,440 @@
+"""The model path. A model reads the schema and writes SELECTs; code decides whether they may run; the model words the reply; code checks every figure in it.
+
+Nothing about any particular business is in this file. The rule planner (engine.py) answers when no model can be reached.
+"""
+import datetime as dt
+import json
+import logging
+import os
+import re
+import threading
+import time
+from collections import OrderedDict
+from decimal import Decimal, InvalidOperation
+
+import httpx
+import sqlglot
+from rapidfuzz import fuzz
+from sqlglot import exp
+from wordfreq import zipf_frequency
+
+from . import db, engine, profile
+from .planner_rules import index
+
+log = logging.getLogger("bot")
+BUDGET = 26  # seconds for the whole reply; the contest allows 30
+TEAM = "A team member will help you with this."
+IST = dt.timezone(dt.timedelta(hours=5, minutes=30))
+client = httpx.Client(timeout=15, limits=httpx.Limits(max_connections=40))
+resting: dict[str, float] = {}  # model -> time it may be asked again
+
+
+def providers():
+    for p in ("LLM", "LLM2", "LLM3"):
+        url, key = os.getenv(f"{p}_BASE_URL"), os.getenv(f"{p}_API_KEY")
+        for m in (os.getenv(f"{p}_MODEL") or "").split(","):
+            if url and key and m.strip():
+                yield url.rstrip("/"), key, m.strip()
+
+
+def enabled():
+    return any(True for _ in providers())
+
+
+class NoModel(Exception):
+    pass
+
+
+def ask(system: str, user: str, until: float) -> dict:
+    """First model that answers with JSON. One that is out of allowance or failing rests; if all rest, wait for the first to come back."""
+    while True:
+        for url, key, m in providers():
+            left = until - time.monotonic()
+            if left < 1.5:
+                raise NoModel
+            if resting.get(m, 0) > time.monotonic():
+                continue
+            try:
+                r = client.post(url + "/chat/completions", headers={"Authorization": f"Bearer {key}"}, timeout=min(11, left),
+                                json={"model": m, "temperature": 0, "response_format": {"type": "json_object"}, "messages": [{"role": "system", "content": system}, {"role": "user", "content": user}]})
+                if r.status_code == 429:
+                    wait = re.search(r"retry(?:Delay| in)\W+(\d+)", r.text)
+                    resting[m] = time.monotonic() + (1800 if "PerDay" in r.text or "per day" in r.text else min(30, int(wait[1]) + 1) if wait else 8)
+                    log.warning("model %s is at its limit", m)
+                    continue
+                r.raise_for_status()
+                t = r.json()["choices"][0]["message"]["content"]
+                return json.loads(t[t.index("{"):t.rindex("}") + 1])
+            except (httpx.HTTPError, KeyError, ValueError, TypeError) as e:
+                log.warning("model %s failed: %s", m, type(e).__name__)
+                resting[m] = time.monotonic() + 5
+        back = min((resting.get(m, 0) for _, _, m in providers()), default=0)
+        if back + 3 > until:
+            raise NoModel
+        time.sleep(max(0.2, back - time.monotonic()))
+
+
+# ---- what the model is told about the database
+
+def hidden(t, c):
+    return c.private or c.contact and t.person or t.person and (c.name == t.label or c.kind == "text" and not c.is_id and c.distinct > 30)
+
+
+def card(s: profile.Schema) -> str:
+    if getattr(s, "_card", None):
+        return s._card
+    out = []
+    for name, t in s.tables.items():
+        note = " (customers' own records: only with a number the customer gives)" if name in s._records else " (people: names and contacts are private)" if t.person else ""
+        out.append(f'TABLE {profile.q(t.schema) + "." if t.schema != "public" else ""}{profile.q(t.name)} {t.rows} rows{note}')
+        for c in t.columns.values():
+            d = f"  {profile.q(c.name)} {c.pgtype}"
+            if hidden(t, c):
+                out.append(d + " PRIVATE, never use")
+                continue
+            if c.storage not in ("native",):
+                d += f" [{c.storage}]"
+            if c.unit or c.scale:
+                d += f" [unit {c.unit}{', stored x' + str(round(1 / float(c.scale))) if c.scale and float(c.scale) < 1 else ''}]"
+            if c.nulls:
+                d += f" [{c.nulls} empty]"
+            if c.kind == "text" and not c.long_text and c.values:
+                d += (": " if c.distinct <= 60 else f": {c.distinct} values such as ") + " | ".join(str(v)[:60] for v in c.values[:60 if c.distinct <= 60 else 6])
+            elif c.long_text and c.values:
+                d += ": text such as " + str(c.values[0])[:90]
+            elif c.low is not None and c.kind in ("number", "date", "time"):
+                d += f": {c.low} to {c.high}"
+            out.append(d)
+    for e in s.edges:
+        out.append(f"JOIN {e.child}.{'+'.join(e.child_cols)} = {e.parent}.{'+'.join(e.parent_cols)}")
+    s._card = "\n".join(out)[:24000]
+    return s._card
+
+
+def records(s: profile.Schema) -> set:
+    """Tables of customers' own dealings: they point at a table of customers, or are named as orders or bookings and keep a status or date.
+    Their children (order lines) count too. A price list, a branch or a stock table is none of these."""
+    people = {n for n, t in s.tables.items() if t.person and set(t.tokens) & profile.PEOPLE and not t.text_pair}
+    own = set()
+    for n, t in s.tables.items():
+        tied = any(p in people for p, _, up in s.near[n] if up)
+        timed = any(c.kind == "date" or "status" in c.tokens for c in t.columns.values())
+        contacts = any(c.contact and c.private or set(c.tokens) & (profile.PEOPLE - {"parent", "lead", "person"}) for c in t.columns.values())
+        offer = t.text_pair or t.label and t.columns[t.label].unique and not contacts and any("price" in c.concepts for c in t.columns.values())
+        if n not in people and (tied or not offer and set(t.tokens) & {"order", "booking", "reservation", "appointment", "invoice", "payment"} or timed and not offer and (set(t.tokens) & (profile.RECORDS - {"stay", "ticket"}) or contacts)):
+            own.add(n)
+    while more := {n for n in s.tables if n not in own | people and any(up and p in own for p, _, up in s.near[n])}:
+        own |= more
+    return own | people
+
+
+def prepare(dsn):
+    """Read the database once, when it is connected."""
+    s = profile.get(dsn)
+    index(s)  # also works out which tables look like customers' own records
+    if not hasattr(s, "_records"):
+        s._records = records(s)
+    card(s)
+    return s
+
+
+def notes(s: profile.Schema) -> str:
+    """Policy and FAQ rows, in full: they are what a clerk would have on the desk."""
+    rows = [f"[{t.name}] {a}: {b}" for t in s.tables.values() for a, b in (getattr(t, "pairs", None) or [])]
+    return "\n".join(rows)[:14000]
+
+
+def near(s: profile.Schema, text: str) -> str:
+    """Stored values close to the customer's words, so typos and nicknames find the real spelling."""
+    words = [w for w in re.findall(r"[^\W_]+", text.lower()) if len(w) > 2]
+    got = []
+    for t in s.tables.values():
+        for c in t.columns.values():
+            if c.kind != "text" or c.long_text or hidden(t, c) or t.name in s._records or c.distinct > 4000:
+                continue
+            for v in c.values:
+                toks = [x for x in re.findall(r"[^\W_]+", str(v).lower()) if len(x) > 2]
+                hit = sum(max((fuzz.ratio(x, w) for w in words), default=0) >= (84 if len(x) > 4 else 100) for x in toks)
+                if hit:
+                    got.append((hit / len(toks), hit, f"{t.name}.{c.name} = {v!r}"))
+    got.sort(key=lambda g: (-g[1], -g[0]))
+    return "\n".join(g[2] for g in got[:25])
+
+
+# ---- which queries may run
+
+BAD = re.compile(r"^(pg_|lo_|dblink|set_config|current_setting|query_to|table_to|database_to|xml|version|inet_|txid)", re.I)
+
+
+def check(s: profile.Schema, sql: str, said: str) -> str:
+    """Returns the SQL to run, or raises ValueError with a reason the model can act on."""
+    try:
+        trees = [t for t in sqlglot.parse(sql, read="postgres") if t]
+    except sqlglot.errors.SqlglotError:
+        raise ValueError("this is not valid PostgreSQL") from None
+    if len(trees) != 1 or not isinstance(trees[0], (exp.Select, exp.Union)):
+        raise ValueError("write one SELECT only")
+    tree = trees[0]
+    if tree.find(exp.Insert, exp.Update, exp.Delete, exp.Create, exp.Drop, exp.Command, exp.Into, exp.Lock):
+        raise ValueError("write one SELECT only")
+    for f in tree.find_all(exp.Func):
+        n = f.name if isinstance(f, exp.Anonymous) else f.sql_name()
+        if BAD.match(n or ""):
+            raise ValueError(f"function {n} is not allowed")
+    ctes, used = {c.alias.lower() for c in tree.find_all(exp.CTE)}, {}
+    for t in tree.find_all(exp.Table):
+        if t.name.lower() in ctes and not t.db:
+            continue
+        hit = next((k for k, v in s.tables.items() if v.name.lower() == t.name.lower() and (not t.db or v.schema.lower() == t.db.lower())), None)
+        if not hit:
+            raise ValueError(f"there is no table {t.name}")
+        used[(t.alias or t.name).lower()] = hit
+    if any(isinstance(x, exp.Star) and not isinstance(x.parent, exp.Count) for x in tree.find_all(exp.Star)):
+        raise ValueError("name the columns instead of using *")
+    for c in tree.find_all(exp.Column):
+        for alias, name in used.items():
+            col = next((v for k, v in s.tables[name].columns.items() if k.lower() == c.name.lower()), None)
+            if col and (not c.table or c.table.lower() == alias) and hidden(s.tables[name], col):
+                if c.table or not any(c.name.lower() in map(str.lower, s.tables[o].columns) and not hidden(s.tables[o], next(v for k, v in s.tables[o].columns.items() if k.lower() == c.name.lower())) for o in used.values()):
+                    raise ValueError(f"PRIVATE: {name}.{col.name} may not be used")
+    said_numbers = set(re.findall(r"[a-z0-9][a-z0-9-]*\d[a-z0-9-]*|\d+", said.lower()))
+    for sel in tree.find_all(exp.Select):  # each part that reads customers' records must itself be tied to the number the customer gave
+        parts = [sel.args.get("from")] + (sel.args.get("joins") or [])
+        here = {used.get((t.alias or t.name).lower()) for p in parts if p for t in [p.this] if isinstance(t, exp.Table)}
+        if not here & s._records:
+            continue
+        where = sel.args.get("where")
+        tied = any(is_given_number(s, used, c, said_numbers) for c in (where.this.flatten() if where and isinstance(where.this, exp.And) else [where.this] if where else []))
+        shown = any(col_table(s, used, c) in s._records for x in sel.expressions for c in x.find_all(exp.Column) if not c.find_ancestor(exp.AggFunc))
+        if not tied and (shown or not any(x.find(exp.AggFunc) for x in sel.expressions)):
+            raise ValueError("PRIVATE: customers' records need the order, booking or similar number the customer gave, matched with = and joined by AND")
+    return tree.sql(dialect="postgres")
+
+
+def is_given_number(s, used, e, numbers):
+    """order_id = 1042, where the customer said 1042."""
+    e = e.unnest()
+    sides = [(e.this, [e.expression]), (e.expression, [e.this])] if isinstance(e, exp.EQ) else [(e.this, e.expressions)] if isinstance(e, exp.In) and e.expressions else []
+    return any(isinstance(c, exp.Column) and is_number_column(s, used, c) and all(isinstance(v, exp.Literal) and str(v.this).lower() in numbers for v in vals) for c, vals in sides)
+
+
+def col_table(s, used, c):
+    if c.table:
+        return used.get(c.table.lower())
+    return next((n for n in used.values() if c.name.lower() in map(str.lower, s.tables[n].columns)), None)
+
+
+def is_number_column(s, used, c):
+    t = col_table(s, used, c)
+    col = t in s._records and next((v for k, v in s.tables[t].columns.items() if k.lower() == c.name.lower()), None)
+    return bool(col and (col.is_id or col.unique or col.pk))
+
+
+def run(dsn, sql):
+    conn = db.connect(dsn)
+    try:
+        cur = conn.execute(sql)
+        names = [d.name for d in cur.description]
+        rows = cur.fetchmany(61)
+        return names, rows
+    except db.psycopg.Error as e:
+        raise ValueError("the database refused it: " + str(e).split("\n")[0][:200]) from None
+    finally:
+        conn.close()
+
+
+# ---- is the reply made of facts we hold?
+
+NUM = re.compile(r"(?<![\w.])\d[\d,]*(?:\.\d+)?")
+
+
+def number(x):
+    try:
+        return Decimal(x.replace(",", "").rstrip(".")).normalize()
+    except InvalidOperation:
+        return None
+
+
+def evidence(rows, texts):
+    """Every number the reply may use: from the rows, the policies and the conversation, and simple sums over them."""
+    base, days = set(), set()
+    for v in (v for r in rows for v in r if v is not None):
+        if isinstance(v, bool):
+            continue
+        if isinstance(v, (dt.date, dt.datetime)):
+            days.add(v.date() if isinstance(v, dt.datetime) else v)
+        if isinstance(v, (dt.time, dt.datetime)):
+            base |= {Decimal(v.hour), Decimal(v.hour % 12 or 12), Decimal(v.minute)}
+        elif isinstance(v, (int, float, Decimal)):
+            base |= {number(str(round(Decimal(str(v)), k))) for k in (0, 1, 2)}
+        base |= {number(n) for n in NUM.findall(str(v))}
+    said = {number(n) for t in texts for n in re.findall(r"\d[\d,]*(?:\.\d+)?", t)}
+    base = {b for b in base | said if b is not None}
+    small = {int(n) for n in said if n is not None and n == n.to_integral() and 0 < n < 400}
+    for d in list(days):
+        days |= {d + dt.timedelta(n * k) for n in small for k in (1, -1)}
+    today = dt.datetime.now(IST).date()
+    for d in days | {today}:
+        base |= {Decimal(d.day), Decimal(d.year), Decimal(d.month)}
+    base |= {Decimal(abs((a - b).days)) for a in list(days)[:60] for b in [today]}
+    pool = sorted(base)[:260]
+    made = {Decimal(len(rows)).normalize()}
+    for i in range(len(rows[0]) if rows else 0):
+        nums = [Decimal(str(r[i])) for r in rows if isinstance(r[i], (int, float, Decimal)) and not isinstance(r[i], bool)]
+        if nums:
+            made |= {number(str(round(sum(nums), 2))), number(str(round(sum(nums) / len(nums), 0)))}
+    for a in pool:
+        for b in pool:
+            made |= {(a + b).normalize(), abs(a - b).normalize(), (a * b).normalize()}
+            if b:
+                q = a / b
+                made |= {round(q, k).normalize() for k in (0, 1, 2)} | {round(q * 100, k).normalize() for k in (0, 1)} | {round(100 - q * 100, k).normalize() for k in (0, 1)} | {round(a * b / 100, 0).normalize(), round(a - a * b / 100, 0).normalize()}
+    return base, made
+
+
+def problems(answer, rows, texts, s):
+    base, made = evidence(rows, texts)
+    bad = [n for n in NUM.findall(answer) if number(n) is not None and number(n) not in base and (number(n) not in made or number(n) == 0)]
+    known = " ".join([str(v) for r in rows for v in r] + texts).lower()
+    for m in re.finditer(r"(?<=[a-z,;:)] )[A-Z][a-z]{2,}", answer):
+        w = m[0].lower()
+        if w not in known and w.rstrip("s") not in known and zipf_frequency(w, "en") < 4.2 and not re.match(r"jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec|mon|tue|wed|thu|fri|sat|sun", w):
+            bad.append(m[0])
+    return list(dict.fromkeys(bad))
+
+
+# ---- the conversation
+
+PLAN = """You answer customers of the business that owns this PostgreSQL database. You see only its schema, its policy texts and this conversation. Today is {today}.
+First decide what to look up. Reply with JSON only:
+{{"handoff": false, "why": "", "sql": ["SELECT ..."]}}
+
+Rules for SQL
+- One to three SELECT statements, PostgreSQL. Name every column, never *. Quote mixed-case names. At most 60 rows.
+- Match stored spellings exactly, using the value list and "Stored values close to the customer's words". For free text use ILIKE.
+- Always select the name of the thing plus every attribute that tells rows apart (size, colour, variant, branch, city), with the fact asked for.
+- When a question names no variant, return all variants. For prices also select the list price or MRP if there is one.
+- Leave out items that are discontinued, inactive or not for sale, unless the customer names the item. Then select its status as well.
+- If the item asked for may be out of stock, closed or missing, add a second SELECT that finds the nearest alternatives (other branches with stock, other colours, similar items).
+- For cheapest, most and similar, order and limit, and keep ties.
+- Orders, bookings and similar records: only with the number the customer gave, and never anyone's name, phone, email or address.
+- For an order question also select its status, its dates and its items if they matter to the answer (returns, warranty, cancelling).
+
+Set "handoff": true, with no SQL, when
+- the database has no table, column or policy about it: future launches, custom work, a service or place nothing here mentions, delivery times nobody wrote down;
+- it asks for someone else's details, or for staff or customers' contacts;
+- it needs a person to act: refunds, double charges, complaints, disputes, changing or placing an order.
+A question the policies or data do answer is not a hand-off, even if the answer is no.
+For a greeting or thanks use no SQL and handoff false."""
+
+WORD = """You are the assistant of the business that owns this database. Write the reply to the customer's last message from the evidence only. Today is {today}. Reply with JSON only:
+{{"answer": "...", "handoff": false}}
+
+- Use only facts in the query results, the policies and the conversation. Never add a price, date, number, name or promise that is not there. You may add, multiply, subtract or take a percentage, and compare dates with today.
+- Answer the question first, then the one or two facts that make it complete: size, colour, branch, stock left, MRP and discount, the rule that applies. Combine an order's facts with the policy that covers it and say yes or no.
+- If several variants fit, give each with its price. List every item that matches when there are 12 or fewer.
+- If the thing is not available, say so plainly and name the alternatives in the evidence. Say no with the reason when the rule says no.
+- If an item is marked discontinued or inactive, say it is no longer sold and don't quote its price.
+- Plain sentences, no markdown, no lists with dashes, under 700 characters. Prices as Rs 12,345 unless the data shows another currency. Dates as 8 Nov 2026, times as 10:30 AM.
+- Reply in the customer's language style: English, or simple Hinglish if they wrote Hinglish.
+- Don't mention databases, tables or SQL.
+- "handoff": true only if the evidence does not answer the question. Then write one polite line that says what you can't confirm and that a team member will help."""
+
+
+class Sessions:
+    def __init__(self, size=4000):
+        self.d, self.size, self.lock = OrderedDict(), size, threading.Lock()
+
+    def get(self, k):
+        with self.lock:
+            return list(self.d.get(k, []))
+
+    def add(self, k, turn):
+        with self.lock:
+            self.d[k] = (self.d.get(k, []) + [turn])[-6:]
+            self.d.move_to_end(k)
+            while len(self.d) > self.size:
+                self.d.popitem(last=False)
+
+
+sessions = Sessions()
+cell = lambda v: "NULL" if v is None else v.strftime("%Y-%m-%d (%A)") if isinstance(v, dt.date) and not isinstance(v, dt.datetime) else str(v)[:600]
+
+
+def table(names, rows):
+    more = f"\n(only the first 60 of more rows)" if len(rows) > 60 else ""
+    return " | ".join(names) + "\n" + ("\n".join(" | ".join(cell(v) for v in r) for r in rows[:60]) or "(no rows)") + more
+
+
+def answer(dsn: str, message: str, session: str) -> tuple[str, bool, dict]:
+    """(reply, handoff, trace). Falls back to the rule planner if no model answers in time."""
+    until, trace = time.monotonic() + BUDGET, {"sql": [], "refused": [], "by": "model"}
+    message = message.strip()[:1500]
+    key = (db.key(dsn), session)
+    try:
+        s = prepare(dsn)
+        past = sessions.get(key)
+        text, off, rows = think(dsn, s, message, past, until, trace)
+    except (NoModel, db.DatabaseUnavailable) as e:
+        trace["by"] = "rules"
+        log.warning("fallback: %s", type(e).__name__)
+        a = engine.answer(dsn, message, session)
+        text, off, rows, past = a.text, a.handoff, [], []
+    except Exception as e:  # never guess: any fault becomes a hand-off
+        log.error("fault: %s", type(e).__name__)
+        text, off, rows = "I can't confirm that from our records. " + TEAM, True, []
+    text = re.sub(r"[*_`#]+", "", text).strip()[:990]
+    sessions.add(key, {"customer": message, "sql": trace["sql"], "found": trace.get("found", "")[:1500], "reply": text})
+    return text, off, trace
+
+
+def think(dsn, s, message, past, until, trace):
+    today = f"{dt.datetime.now(IST):%A %-d %B %Y}"
+    talk = "\n".join(f"Customer: {t['customer']}\nSQL used: {' ; '.join(t['sql'])}\nFound: {t['found']}\nYou replied: {t['reply']}" for t in past) or "(this is the first message)"
+    said = " ".join([t["customer"] for t in past] + [message])
+    policy = notes(s)
+    head = f"SCHEMA\n{card(s)}\n\nPOLICY TEXTS\n{policy or '(none)'}\n\nCONVERSATION SO FAR\n{talk}\n\n"
+    user = head + f"Stored values close to the customer's words:\n{near(s, ' '.join([past[-1]['customer'], message]) if past else message) or '(none)'}\n\nCUSTOMER'S LAST MESSAGE\n{message}"
+    plan = ask(PLAN.format(today=today), user, until)
+    found, rows = [], []
+    for attempt in range(2):
+        errors, found, rows, ran = [], [], [], []
+        for sql in [x for x in (plan.get("sql") or []) if isinstance(x, str) and x.strip()][:3]:
+            try:
+                good = check(s, sql, said)
+                names, got = run(dsn, good)
+                found.append(table(names, got))
+                rows += [tuple(r) for r in got[:60]]
+                ran.append(good)
+            except ValueError as e:
+                errors.append(f"{sql}\n-> {e}")
+        trace["sql"], trace["refused"] = ran, trace["refused"] + errors
+        if errors and not found and any("PRIVATE" in e for e in errors) and attempt:
+            break
+        if not errors or attempt:
+            break
+        plan = ask(PLAN.format(today=today), user + "\n\nYour last SQL could not be used. Fix it, or hand off if it asks for something private:\n" + "\n".join(errors), until)
+    trace["found"] = "\n".join(found)
+    if errors and not found:  # every query was refused: nothing was looked up, so nothing may be claimed
+        ask_number = any("PRIVATE: customers' records" in e for e in errors)
+        return ("I can look that up with your order or booking number. Please share it, or a team member will help you." if ask_number and not re.search(r"\d{3}", said) else "I can't confirm that from our records. " + TEAM), True, []
+    trace["why"] = str(plan.get("why", ""))[:200]
+    if plan.get("handoff") and not found:
+        extra = "\n\nThe planner thinks a person must handle this: " + trace["why"] + ". Agree with handoff true, unless a policy text above answers it outright."
+    else:
+        extra = ""
+    texts = [policy, message] + [t["customer"] + " " + t["found"] + " " + t["reply"] for t in past]
+    ev = head + f"QUERY RESULTS\n{chr(10).join(found) or '(nothing was looked up)'}\n\nCUSTOMER'S LAST MESSAGE\n{message}{extra}"
+    out = ask(WORD.format(today=today), ev, until)
+    width = max((len(r) for r in rows), default=0)
+    padded = [r + (None,) * (width - len(r)) for r in rows]
+    for attempt in range(2):
+        text, off = str(out.get("answer") or "").strip(), out.get("handoff") is True
+        bad = [] if off else problems(text, padded, texts, s)
+        if text and not bad:
+            return text, off, rows
+        trace["unproven"] = bad
+        if attempt or until - time.monotonic() < 4:
+            break
+        out = ask(WORD.format(today=today), ev + f"\n\nYour last reply was: {text}\nThese are not in the evidence: {', '.join(bad)}. Write it again without them, or hand off.", until)
+    return "I can't confirm that from our records. " + TEAM, True, rows

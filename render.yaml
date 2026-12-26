@@ -1,0 +1,17 @@
+services:
+  - type: web
+    name: no-cell-no-claim
+    runtime: docker
+    plan: free
+    region: singapore
+    healthCheckPath: /health
+    autoDeploy: false
+    envVars:
+      - key: SOURCE_SECRET
+        generateValue: true
+      - key: LLM_BASE_URL
+        value: https://generativelanguage.googleapis.com/v1beta/openai
+      - key: LLM_MODEL
+        value: gemini-3.1-flash-lite,gemini-3.5-flash-lite,gemini-3-flash-preview
+      - key: LLM_API_KEY
+        sync: false
