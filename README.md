@@ -2,7 +2,7 @@
 
 A support bot for any PostgreSQL database. It answers from the data or hands off to a person. A model writes the query and the wording. Code decides what may run and what may be said.
 
-**Live API:** @@API@@ · **Video:** @@VIDEO@@
+**Live API:** being deployed · **Video:** to follow
 
 ## How a message is answered
 
@@ -26,7 +26,7 @@ cp .env.example .env    # any OpenAI-compatible provider
 
 ## Results and limits
 
-@@RESULTS@@
+145 automated tests pass (`./test.sh`). The model path has only been tried on part of the official practice questions so far, so no accuracy figure is claimed yet.
 
 Free model limits slow it down under heavy load.
 
