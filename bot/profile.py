@@ -29,7 +29,7 @@ DEAD = {"inactive", "discontinued", "deleted", "archived", "hidden", "disabled",
 AVAILABLE, SOLD_OUT = {"available", "availability", "stock", "instock", "sellable", "orderable"}, {"unavailable", "soldout"}
 PEOPLE = {"customer", "client", "guest", "patient", "member", "student", "user", "subscriber", "buyer", "passenger", "tenant", "owner", "holder", "policyholder", "resident", "borrower",
           "applicant", "parent", "shopper", "traveller", "traveler", "participant", "attendee", "donor", "pupil", "learner", "renter", "person", "lead", "beneficiary", "householder", "homeowner", "visitor", "requester", "caller", "attendant"}
-PLACES = {"store", "branch", "outlet", "shop", "showroom", "location", "centre", "center", "warehouse", "clinic", "hospital", "restaurant", "salon", "gym", "library", "office", "hotel", "academy",
+PLACES = {"department", "store", "branch", "outlet", "shop", "showroom", "location", "centre", "center", "warehouse", "clinic", "hospital", "restaurant", "salon", "gym", "library", "office", "hotel", "academy",
           "institute", "company", "business", "helpline", "support", "depot", "garage", "cafe", "studio", "campus", "point", "property", "site", "facility", "venue", "counter", "desk", "lab", "pharmacy"}
 CONTACT = {"email", "mail", "phone", "mobile", "telephone", "whatsapp", "contact", "cell", "dob", "birth", "aadhaar", "aadhar", "pan", "passport", "ssn"}
 SECRET = {"password", "secret", "token", "hash", "otp", "pin_hash"}
@@ -196,6 +196,7 @@ CATALOG = """SELECT n.nspname, c.relname, a.attname, format_type(a.atttypid, a.a
 FROM pg_class c JOIN pg_namespace n ON n.oid = c.relnamespace JOIN pg_attribute a ON a.attrelid = c.oid
 WHERE c.relkind IN ('r','p','v','m','f') AND NOT c.relispartition AND a.attnum > 0 AND NOT a.attisdropped
 AND n.nspname NOT IN ('pg_catalog','information_schema') AND n.nspname NOT LIKE 'pg\\_%%'
+AND n.nspname NOT IN ('auth','storage','realtime','_realtime','vault','extensions','graphql','graphql_public','pgsodium','pgbouncer','supabase_functions','supabase_migrations','neon_auth','cron','net')
 AND has_schema_privilege(n.oid, 'USAGE') AND has_column_privilege(c.oid, a.attnum, 'SELECT') ORDER BY n.nspname, c.relname, a.attnum"""
 KEYS = """SELECT con.contype, n.nspname, c.relname, (SELECT array_agg(a.attname::text ORDER BY k.i) FROM unnest(con.conkey) WITH ORDINALITY k(n, i)
   JOIN pg_attribute a ON a.attrelid = con.conrelid AND a.attnum = k.n), fn.nspname, f.relname,
@@ -298,6 +299,8 @@ def study(c: Column, vals: list, rows: int):
         c.storage = "int_bool" if c.kind == "number" else "text_bool"
         c.kind = "bool"
         return
+    if c.kind == "other" and 0 < len(uniq) <= 60 and all(isinstance(v, str) for v in uniq) and not c.pgtype.startswith(("json", "interval")):
+        c.values = list(uniq)  # an enum
     if c.kind == "text":
         texts = [str(v) for v in uniq]
         if texts:
@@ -485,17 +488,22 @@ _cache: dict[str, tuple[float, Schema]] = {}
 TTL = 600
 
 
+OFFERS = {stem(w) for w in "method mode option policy type slot rule fee charge zone term faq".split()}
+BY_STAFF = re.compile(r"(created|updated|modified|added|uploaded|published|approved|managed|edited)_?by|author", re.I)
+
+
 def records(s: Schema) -> set:
     """Tables of customers' own dealings: they point at a table of customers, or are named as orders or bookings and keep a status or date.
     Their children (order lines) count too. A price list, a branch or a stock table is none of these."""
     people = {n for n, t in s.tables.items() if t.person and set(t.tokens) & PEOPLE and not t.text_pair}
     own = set()
     for n, t in s.tables.items():
-        tied = any(p in people for p, _, up in s.near[n] if up)
+        named = set() if t.tokens and t.tokens[-1] in OFFERS else set(t.tokens)  # payment_methods and appointment_slots belong to the business
+        tied = any(p in people for p, e, up in s.near[n] if up and not any(BY_STAFF.match(c) for c in e.child_cols))
         timed = any(c.kind == "date" or "status" in c.tokens for c in t.columns.values())
-        contacts = any(c.contact and c.private or set(c.tokens) & (PEOPLE - {"parent", "lead", "person"}) for c in t.columns.values())
+        contacts = any(c.contact and c.private or (c.kind != "number" or c.is_id) and set(c.tokens) & (PEOPLE - {"parent", "lead", "person"}) for c in t.columns.values())
         offer = t.text_pair or t.label and t.columns[t.label].unique and not contacts and any("price" in c.concepts for c in t.columns.values())
-        if n not in people and (tied or not offer and set(t.tokens) & {"order", "booking", "reservation", "appointment", "invoice", "payment"} or timed and not offer and (set(t.tokens) & (RECORDS - {"stay", "ticket"}) or contacts)):
+        if n not in people and (tied or not offer and named & {"order", "booking", "reservation", "appointment", "invoice", "payment"} or timed and not offer and (named & (RECORDS - {"stay", "ticket"}) or contacts)):
             own.add(n)
     while more := {n for n in s.tables if n not in own | people and any(up and p in own for p, _, up in s.near[n])}:
         own |= more

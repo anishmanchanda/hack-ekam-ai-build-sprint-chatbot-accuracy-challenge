@@ -290,3 +290,39 @@ def test_one_call_is_enough_when_nothing_is_looked_up(shop, model):
     left = model({"handoff": False, "why": "", "sql": [], "answer": "Yes, we deliver for Rs 7,331."}, {"answer": "I can't confirm that. A team member will help.", "handoff": True})
     text, off, _ = agent.answer(dsn, "do you deliver", "two")
     assert off and "7,331" not in text and not left  # a figure from nowhere is not let through on the short path either
+
+
+def test_replies_that_agents_got_past_the_check():
+    ok = lambda a, rows, *t: agent.problems(a, rows, list(t), None)
+    kurta = [("Kurta", 58799, 79399)]
+    assert ok("The Kurta costs Rs.49999.", kurta) and ok("The Kurta costs Rs49999.", kurta) and not ok("The Kurta costs Rs.58,799.", kurta)
+    import datetime as d
+    order = [("Delivered", d.date(2026, 11, 8), 7)]
+    assert ok("It was delivered on 8 Feb 2026.", order) and not ok("Delivered on 8 Nov 2026, so you can return it until 15 Nov 2026.", order)
+    packs = [("Koramangala Pharmacy", "Gluconil", 0), ("Anna Nagar Pharmacy", "Gluconil", 18)]
+    assert ok("Gluconil has 18 packs at Koramangala.", packs) and not ok("None at Koramangala, but Anna Nagar has 18.", packs)
+    assert ok("Dr. Ritika Kulkarni is free.", [("Dr. Sneha Kulkarni", "Friday")]) == ["Ritika"]
+    assert not ok("Rs 21,300 for the room and Rs 5,400 for breakfast, so Rs 26,700 in all.", [("Family Room", 7100), ("Breakfast", 450)], "3 nights, breakfast for 4 for 3 days", "Rs 5,400")
+
+
+def test_tables_that_only_sound_private_and_odd_databases(server):
+    import psycopg
+    from bot import db, profile
+    dsn = f"{server}/furniture"
+    with psycopg.connect(dsn, autocommit=True, prepare_threshold=None) as c:
+        c.execute("CREATE SCHEMA auth")
+        c.execute("CREATE TABLE auth.sessions (id int, token text)")
+        c.execute("CREATE TYPE mood AS ENUM ('open', 'closed')")
+        c.execute("CREATE TABLE rooms (room_type text, max_guests int, price_per_night int, state mood, closes time, created_at date)")
+        c.execute("INSERT INTO rooms VALUES ('Deluxe', 2, 3200, 'open', '24:00', 'infinity'), ('Family', 4, 7100, 'closed', '22:00', '2026-01-01')")
+        c.execute("CREATE TABLE payment_methods (name text, is_active bool, updated_at date)")
+    try:
+        s = profile.learn(dsn)
+        s._records = profile.records(s)
+        assert not {"rooms", "payment_methods"} & s._records and "orders" in s._records and not any("sessions" in t for t in s.tables)
+        assert agent.check(s, "SELECT room_type, price_per_night FROM rooms", "rooms?") and "open | closed" in agent.card(s)
+        assert db.clean("postgres://a:b@h/x?pgbouncer=true&sslmode=require&hostaddr=127.0.0.1") == "postgresql://a:b@h/x?sslmode=require"
+    finally:
+        with psycopg.connect(dsn, autocommit=True, prepare_threshold=None) as c:
+            for q in ("DROP TABLE rooms", "DROP TABLE payment_methods", "DROP TYPE mood", "DROP SCHEMA auth CASCADE"):
+                c.execute(q)

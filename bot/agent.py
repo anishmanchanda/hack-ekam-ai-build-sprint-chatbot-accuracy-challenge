@@ -121,7 +121,8 @@ def card(s: profile.Schema) -> str:
                 d += f" [unit {c.unit}{', stored x' + str(round(1 / float(c.scale))) if c.scale and float(c.scale) < 1 else ''}]"
             if c.nulls:
                 d += f" [{c.nulls} empty]"
-            if c.kind == "text" and not c.long_text and c.values:
+            if c.kind in ("text", "other") and not c.long_text and c.values:
+                d += " (enum: compare with =, not ILIKE)" if c.kind == "other" else ""
                 d += (": " if c.distinct <= 60 else f": {c.distinct} values such as ") + " | ".join(str(v)[:60] for v in c.values[:60 if c.distinct <= 60 else 6])
             elif c.long_text and c.values:
                 d += ": text such as " + str(c.values[0])[:90]
@@ -196,7 +197,7 @@ def check(s: profile.Schema, sql: str, said: str) -> str:
         raise ValueError("name the columns instead of using *")
     if any(a.args.get("columns") for a in tree.find_all(exp.TableAlias) if isinstance(a.parent, (exp.Table, exp.Subquery))):
         raise ValueError("keep the real column names; don't rename them beside the table")
-    said_numbers = set(re.findall(r"[a-z0-9][a-z0-9-]*\d[a-z0-9-]*|\d+", said.lower()))
+    said_numbers = set(re.findall(r"[a-z0-9][a-z0-9/_-]*\d[a-z0-9/_-]*|\d+", said.lower()))
     settled = set()  # subqueries and WITH parts whose customers' records are all held to a number the customer gave
     for scope in traverse_scope(tree):
         Part(s, scope).allow(said_numbers, settled)
@@ -210,6 +211,12 @@ def plain(e):
     return e
 
 
+def said_it(ref, numbers):
+    """The customer gave this number: ORD-1042, or just its 1042."""
+    tail = re.search(r"\D(\d{3,})$", ref)
+    return ref in numbers or bool(tail) and tail[1] in numbers
+
+
 class Part:
     """One SELECT with its own aliases. An alias means something else in the next SELECT, so nothing is shared between them."""
 
@@ -220,7 +227,8 @@ class Part:
             self.src[alias.lower()] = self.stored(source) if isinstance(source, exp.Table) else source
 
     def stored(self, t):
-        hit = next((k for k, v in self.s.tables.items() if v.name.lower() == t.name.lower() and (not t.db or v.schema.lower() == t.db.lower())), None)
+        same = [(k, v.schema.lower()) for k, v in self.s.tables.items() if v.name.lower() == t.name.lower()]
+        hit = next((k for want in ([t.db.lower()] if t.db else ["public", None]) for k, schema in same if want in (schema, None)), None)
         if not hit:
             raise ValueError(f"there is no table {t.name}")
         return hit
@@ -295,7 +303,7 @@ class Part:
         out = set()
         for c, vals in sides:
             c, vals = plain(c), [plain(v) for v in vals]
-            if isinstance(c, exp.Column) and all(isinstance(v, exp.Literal) and str(v.this).lower() in numbers for v in vals):
+            if isinstance(c, exp.Column) and all(isinstance(v, exp.Literal) and said_it(str(v.this).lower(), numbers) for v in vals):
                 a, src, col = self.column(c)
                 if col and src in self.s._records and self.leads(src, col):
                     out.add(a)
@@ -347,7 +355,7 @@ def run(dsn, sql):
 
 # ---- is the reply made of facts we hold?
 
-NUM = re.compile(r"(?<![\w.])\d[\d,]*(?:\.\d+)?")
+NUM = re.compile(r"(?:(?<![\w.])|(?<=\brs)|(?<=\brs\.)|(?<=\binr))\d+(?:,\d+)*(?:\.\d+)?", re.I)
 
 
 def number(x):
@@ -357,61 +365,145 @@ def number(x):
         return None
 
 
-def evidence(rows, texts):
-    """Every number the reply may use: from the rows, the policies and the conversation, and simple sums over them."""
-    base, days = set(), set()
-    for v in (v for r in rows for v in r if v is not None):
-        if isinstance(v, bool):
-            continue
-        if isinstance(v, (dt.date, dt.datetime)):
-            days.add(v.date() if isinstance(v, dt.datetime) else v)
-        if isinstance(v, (dt.time, dt.datetime)):
-            base |= {Decimal(v.hour), Decimal(v.hour % 12 or 12), Decimal(v.minute)}
-        elif isinstance(v, (int, float, Decimal)):
+MONTHS = {m: i + 1 for i, m in enumerate("jan feb mar apr may jun jul aug sep oct nov dec".split())}
+SPAN = re.compile(r"\s*(%|per ?cent|(calendar |working |full )?(day|week|month|year|night|hour|minute|hr|min)s?\b)", re.I)
+
+
+def said_days(text):
+    """Dates a person writes: 5 January 2027, Jan 5, 2026-12-31."""
+    out, year = set(), dt.datetime.now(IST).year
+    for a, b, c in re.findall(r"\b(\d{4})-(\d\d)-(\d\d)\b", text):
+        out.add((int(a), int(b), int(c)))
+    for d, m, y in re.findall(r"\b(\d{1,2})(?:st|nd|rd|th)?\s+([a-z]{3})[a-z]*\.?,?(?:\s+(\d{4}))?", text.lower()):
+        out.add((int(y or year), MONTHS.get(m, 0), int(d)))
+    for m, d, y in re.findall(r"\b([a-z]{3})[a-z]*\.?\s+(\d{1,2})(?:st|nd|rd|th)?\b,?(?:\s+(\d{4}))?", text.lower()):
+        out.add((int(y or year), MONTHS.get(m, 0), int(d)))
+    days = set()
+    for t in out:
+        try:
+            days.add(dt.date(*t))
+        except ValueError:
+            pass
+    return days
+
+
+def evidence(rows, texts, tables=None):
+    """(numbers that are in the evidence, numbers that follow from it by one sensible step, dates). Only figures of one row, or a figure and something the
+    customer or a policy said, are put together: any two numbers in a long table would make almost anything."""
+    cells = lambda r: [Decimal(str(v)) for v in r if isinstance(v, (int, float, Decimal)) and not isinstance(v, bool)] + [n for v in r if isinstance(v, str) for n in map(number, NUM.findall(v)) if n is not None]
+    base, days, today = set(), set(), dt.datetime.now(IST).date()
+    dates = lambda r: {v.date() if isinstance(v, dt.datetime) else v for v in r if isinstance(v, dt.date)}
+    for v in (v for r in rows for v in r if v is not None and not isinstance(v, bool)):
+        for h, m in [(v.hour, v.minute)] if isinstance(v, (dt.time, dt.datetime)) else [(int(a), int(b)) for a, b in re.findall(r"\b([01]?\d|2[0-3]):([0-5]\d)\b", str(v))]:
+            base |= {Decimal(h), Decimal(h % 12 or 12), Decimal(m)}
+        if isinstance(v, (int, float, Decimal)):
             base |= {number(str(round(Decimal(str(v)), k))) for k in (0, 1, 2)}
         base |= {number(n) for n in NUM.findall(str(v))}
-    said = {number(n) for t in texts for n in re.findall(r"\d[\d,]*(?:\.\d+)?", t)}
-    base = {b for b in base | said if b is not None}
-    small = {int(n) for n in said if n is not None and n == n.to_integral() and 0 < n < 400}
-    for d in list(days):
-        days |= {d + dt.timedelta(n * k) for n in small for k in (1, -1)}
-    today = dt.datetime.now(IST).date()
-    for d in days | {today}:
+    said = {number(n) for t in texts for n in re.findall(r"\d[\d,]*(?:\.\d+)?", t)} - {None}
+    shares = {number(n) for t in texts for n in re.findall(r"(\d+(?:\.\d+)?)\s*(?:%|per ?cent)", t)} - {None}
+    spoken = set().union(set(), *map(said_days, texts), *(said_days(v) for r in rows for v in r if isinstance(v, str) and len(v) < 40))
+    small = {int(n) for n in said if n == n.to_integral() and 0 < n < 400}
+    small |= {n // 24 for n in small | {int(x) for r in rows for x in cells(r) if x == x.to_integral() and 0 < x < 400} if n % 24 == 0}  # 48 hours is 2 days
+    made, spans = set(), set()
+    for r in rows + [()]:
+        near = dates(r) | spoken | {today}
+        days |= near
+        spans |= {Decimal(abs((a - b).days)) for a in near for b in near if a != b}
+        for d in dates(r) | spoken:
+            days |= {d + dt.timedelta(n * k) for n in small | {int(x) for x in cells(r) if x == x.to_integral() and 0 < x < 400} for k in (1, -1)}
+            for months in {int(x) for x in cells(r) + list(said) if x == x.to_integral() and 0 < x < 121}:
+                y, m = divmod(d.year * 12 + d.month - 1 + months, 12)
+                base.add(Decimal(y))
+    base = {b for b in base | said if b is not None} | {Decimal(len(rows))}
+    for d in days:
         base |= {Decimal(d.day), Decimal(d.year), Decimal(d.month)}
-    base |= {Decimal(abs((a - b).days)) for a in list(days)[:60] for b in [today]}
-    pool = sorted(base)[:260]
-    made = set()
-    base.add(Decimal(len(rows)).normalize())
-    for i in range(len(rows[0]) if rows else 0):
-        base.add(Decimal(len({r[i] for r in rows if r[i] is not None})).normalize())  # "5 stores have it"
-        nums = [Decimal(str(r[i])) for r in rows if isinstance(r[i], (int, float, Decimal)) and not isinstance(r[i], bool)]
+    made |= spans | {Decimal(n) for n in small} | {Decimal(n) / k for k in (7, 24, 60) for n in spans | set(map(Decimal, small)) if n % k == 0}
+    times = {Decimal(n) for n in small if n <= 60} | {n for n in spans if n <= 60}
+    policy = {n for n in said if n >= 10}
+    for r in rows:
+        own = list(dict.fromkeys(cells(r)))[:14]
+        for a in own:
+            made |= {a * n for n in times} | {a + n for n in policy} | {a / 12, a / 7}
+            for q in shares:
+                made |= {a * q / 100, a - a * q / 100, a + a * q / 100}
+            for b in own:
+                made |= {a + b, abs(a - b), a * b}
+                if b:
+                    made |= {a / b * 100, 100 - a / b * 100}
+    made |= {n * k for n in policy for k in times}
+    for col in ([r[i] for r in t if i < len(r) and r[i] is not None] for t in (tables or [rows]) for i in range(max(map(len, t), default=0))):
+        base.add(Decimal(len(col)))
+        base.add(Decimal(len(set(col))))  # "5 stores have it"
+        nums = [Decimal(str(v)) for v in col if isinstance(v, (int, float, Decimal)) and not isinstance(v, bool)]
         if nums:
             base.add(number(str(round(sum(nums), 2))))
-            made |= {number(str(round(sum(nums), 2))), number(str(round(sum(nums) / len(nums), 0)))}
-    for a in pool:
-        for b in pool:
-            made |= {(a + b).normalize(), abs(a - b).normalize(), (a * b).normalize()}
-            if b:
-                q = a / b
-                made |= {round(q, k).normalize() for k in (0, 1, 2)} | {round(q * 100, k).normalize() for k in (0, 1)} | {round(100 - q * 100, k).normalize() for k in (0, 1)} | {round(a * b / 100, 0).normalize(), round(a - a * b / 100, 0).normalize()}
-    return base, made
+            made.add(sum(nums) / len(nums))
+            if len(set(nums)) <= 12:
+                made |= {abs(a - b) for a in nums for b in nums} | {100 - a / b * 100 for a in nums for b in nums if b and 0 < a < b}
+            made |= {abs(sum(nums) - n) for n in policy}
+    return {b.normalize() for b in base}, {number(str(round(m, k))) for m in made for k in (0, 1, 2)}, days
 
 
-def problems(answer, rows, texts, s):
-    base, made = evidence(rows, texts)
+def misplaced(answer, tables, known):
+    """Numbers that are in the data, but not for the thing the sentence names: '18 at Koramangala' when the 18 are at Anna Nagar."""
     bad = []
+    for sentence in re.split(r"(?<=[.!?])\s+(?=[A-Z])|;", answer):
+        words = {w.rstrip("s") for w in re.findall(r"[a-z0-9]+", sentence.lower())}
+        for m in NUM.finditer(sentence):
+            n = number(m[0])
+            if n is None or n in known or n >= 100 and n not in {number(str(v)) for t in tables for r in t for v in r if isinstance(v, (int, float, Decimal))}:
+                continue
+            holders, fits = 0, False
+            for t in tables:
+                named = {}  # column -> its values the sentence names, by the words that tell them apart
+                for i in range(len(t[0]) if t else 0):
+                    vals = {str(r[i]) for r in t if isinstance(r[i], str)}
+                    toks = {v: {w.rstrip("s") for w in re.findall(r"[a-z0-9]{3,}", v.lower())} for v in vals if len(v) < 60}
+                    own = {v: {x for x in w if not x.isdigit() and sum(x in o for o in toks.values()) == 1} for v, w in toks.items()}
+                    hit = {v for v, w in own.items() if w & words}
+                    if hit:
+                        named[i] = hit
+                if any(len(v) > 1 for v in named.values()):  # a sentence about several things: which figure is whose is not clear enough to judge
+                    fits = True
+                for r in t:
+                    if any(isinstance(v, (int, float, Decimal)) and not isinstance(v, bool) and number(str(v)) == n for v in r):
+                        holders += 1
+                        fits = fits or all(str(r[i]) in v for i, v in named.items())
+            if holders and not fits:
+                bad.append(m[0])
+    return bad
+
+
+def problems(answer, rows, texts, s, tables=None):
+    base, made, days = evidence(rows, texts, tables)
+    bad, fine = [], set()
     for m in NUM.finditer(answer):
         n = number(m[0])
         if n is None or n in base:
+            fine.add(n)
             continue
-        # Sums over many figures reach almost any small number, so "14 left" must be in the data itself. Shares and spans of time may be worked out.
-        worked_out = n >= 100 or re.match(r"\s*(%|per ?cent|(calendar |working )?(day|week|month|year|night|hour|minute|hr|min)s?\b)", answer[m.end():], re.I)
-        if n == 0 or not worked_out or n not in made:
-            bad.append(m[0])
+        # "14 left" must be in the data itself. Shares and spans of time may be worked out, and so may larger sums.
+        if n and (n >= 100 or SPAN.match(answer[m.end():])) and n in made:
+            fine.add(n)
+            continue
+        bad.append(m[0])
+    fine.discard(None)
+    for m in re.finditer(r"\b\d{1,2}(?:st|nd|rd|th)?\s+[A-Z][a-z]{2,8}\b(?:,?\s+\d{4})?|\b[A-Z][a-z]{2,8}\s+\d{1,2}\b(?!\s*(?:%|:))(?:,?\s+\d{4})?", answer):
+        for d in said_days(m[0]):  # the day may be right and the month wrong
+            if not any((d.month, d.day) == (x.month, x.day) and (d.year == x.year or not re.search(r"\d{4}", m[0])) for x in days):
+                bad.append(m[0])
+    for _ in range(3):  # a total of figures the reply itself gives: 21,300 + 5,400 = 26,700
+        parts = [f for f in fine if f >= 10][:12]
+        sums = {a + b for a in parts for b in parts} | {abs(a - b) for a in parts for b in parts} | {a + b + c for a in parts for b in parts for c in parts}
+        right = {x for x in bad if number(x) in sums and number(x) >= 100}
+        fine |= {number(x) for x in right}
+        bad = [x for x in bad if x not in right]
+    loose = {number(n) for t in texts for n in re.findall(r"\d[\d,]*(?:\.\d+)?", t)}
+    bad += misplaced(answer, tables if tables is not None else [rows], loose)
     known = " ".join([str(v) for r in rows for v in r] + texts).lower()
-    for m in re.finditer(r"(?<=[a-z,;:)] )[A-Z][a-z]{2,}", answer):
-        w = m[0].lower()
-        if w not in known and w.rstrip("s") not in known and zipf_frequency(w, "en") < 4.2 and not re.match(r"jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec|mon|tue|wed|thu|fri|sat|sun", w):
+    for m in re.finditer(r"[A-Z][a-z]{2,}", answer):
+        w, start = m[0].lower(), m.start() == 0 or re.search(r"(?<!Dr)(?<!Mr)(?<!Ms)(?<!Mrs)[.!?]\s+$", answer[:m.start()])
+        if w not in known and w.rstrip("s") not in known and zipf_frequency(w, "en") < (3.0 if start else 4.2) and not re.match(r"jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec|mon|tue|wed|thu|fri|sat|sun", w):
             bad.append(m[0])
     return list(dict.fromkeys(bad))
 
@@ -518,13 +610,14 @@ def think(dsn, s, message, past, until, trace):
     plan = ask(PLAN.format(today=today), user, until)
     found, rows = [], []
     for attempt in range(2):
-        errors, found, rows, ran = [], [], [], []
+        errors, found, rows, ran, tables = [], [], [], [], []
         for sql in [x for x in (plan.get("sql") or []) if isinstance(x, str) and x.strip()][:3]:
             try:
                 good = check(s, sql, said)
                 names, got = run(dsn, good)
                 found.append(table(names, got))
                 rows += [tuple(r) for r in got[:60]]
+                tables.append([tuple(r) for r in got[:60]])
                 ran.append(good)
             except ValueError as e:
                 errors.append(f"{sql}\n-> {e}")
@@ -542,7 +635,7 @@ def think(dsn, s, message, past, until, trace):
     ready = str(plan.get("answer") or "").strip()
     if ready and not found and not errors:  # nothing to look up, so the second call is saved for someone else
         off = plan.get("handoff") is True
-        unproven = [] if off else problems(ready, [], [policy, message] + [t["customer"] + " " + t["found"] + " " + t["reply"] for t in past], s)
+        unproven = problems(ready, [], [policy, message] + [t["customer"] + " " + t["found"] + " " + t["reply"] for t in past], s)
         if not unproven:
             return ready, off, []
         trace["unproven"] = unproven
@@ -557,7 +650,7 @@ def think(dsn, s, message, past, until, trace):
     padded = [r + (None,) * (width - len(r)) for r in rows]
     for attempt in range(2):
         text, off = str(out.get("answer") or "").strip(), out.get("handoff") is True
-        bad = [] if off else problems(text, padded, texts, s)
+        bad = problems(text, padded, texts, s, tables)
         if text and not bad:
             return text, off, rows
         trace["unproven"] = bad

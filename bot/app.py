@@ -79,7 +79,7 @@ def reachable(dsn):
         raise HTTPException(422, "db_url must be a postgresql:// address")
     if os.getenv("PUBLIC_ONLY"):
         try:
-            host = conninfo_to_dict(dsn).get("host") or ""
+            host = conninfo_to_dict(db.clean(dsn)).get("host") or ""
             ok = host and all(ipaddress.ip_address(a[4][0]).is_global for a in socket.getaddrinfo(host, None))
         except Exception:
             ok = False

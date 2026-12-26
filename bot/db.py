@@ -7,6 +7,7 @@ import re
 from decimal import Decimal
 
 import psycopg
+import psycopg.types.datetime
 
 TIMEOUT_MS = int(os.getenv("SQL_TIMEOUT_MS", "8000"))
 MAX_ROWS = 200
@@ -27,11 +28,35 @@ def key(dsn: str) -> str:
     return hashlib.sha256(dsn.encode()).hexdigest()
 
 
+def tolerant(loader):
+    """24:00 or 'infinity' in one row must not cost the whole table, so a date Python can't hold is kept as text."""
+    class Loader(loader):
+        def load(self, data):
+            try:
+                return super().load(data)
+            except psycopg.DataError:
+                return bytes(data).decode()
+    return Loader
+
+
+LOADERS = {n.lower(): tolerant(getattr(psycopg.types.datetime, n + "Loader")) for n in ("Date", "Time", "Timetz", "Timestamp", "Timestamptz")}
+
+
+def clean(dsn: str) -> str:
+    """Drops what only other clients understand, such as ?pgbouncer=true or a +psycopg2 driver name."""
+    base, _, tail = re.sub(r"^postgres(ql)?(\+\w+)?://", "postgresql://", dsn.strip()).partition("?")
+    known = {o.keyword.decode() for o in psycopg.pq.Conninfo.get_defaults()} - {"hostaddr"}  # hostaddr would go round the public-address check
+    tail = "&".join(p for p in tail.split("&") if p.partition("=")[0] in known)
+    return base + ("?" + tail if tail else "")
+
+
 def connect(dsn: str):
-    dsn = re.sub(r"^postgresql\+\w+://", "postgresql://", dsn.strip())
+    dsn = clean(dsn)
     try:
         conn = psycopg.connect(dsn, connect_timeout=10, autocommit=False, application_name="no-cell-no-claim", prepare_threshold=None)
         conn.read_only = True
+        for name, loader in LOADERS.items():
+            conn.adapters.register_loader(name, loader)
         conn.execute(f"SET LOCAL statement_timeout = {TIMEOUT_MS}")
         return conn
     except Exception:

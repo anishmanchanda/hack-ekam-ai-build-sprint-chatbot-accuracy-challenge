@@ -1,6 +1,6 @@
 #!/bin/sh
 # Installs what it needs into this folder, runs every automated test, exits non-zero on failure.
-# Four parts run side by side, each with its own demo database on its own port.
+# Five parts run side by side, each with its own demo database on its own port.
 cd "$(dirname "$0")" || exit 1
 set -e
 . ./install.sh
@@ -13,8 +13,9 @@ t test_bot 13782 "" & A=$!
 t test_sets 13784 "made_up" _scores & B=$!
 t test_sets 13786 "not made_up" _chat & D=$!
 t test_gaps 13788 "" & C=$!
+t test_agent 13792 "" & E=$!
 FAILED=0
-for P in $A $B $C $D; do wait "$P" || FAILED=1; done
+for P in $A $B $C $D $E; do wait "$P" || FAILED=1; done
 cat "$LOGS"/test_*
 [ $FAILED = 0 ] && echo "ALL TESTS PASSED" || echo "TESTS FAILED"
 exit $FAILED
