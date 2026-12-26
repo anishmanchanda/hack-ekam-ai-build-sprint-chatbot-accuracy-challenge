@@ -12,6 +12,7 @@ import threading
 import time
 from collections import OrderedDict
 from decimal import Decimal, InvalidOperation
+from functools import lru_cache
 from itertools import combinations
 from types import SimpleNamespace
 
@@ -108,35 +109,60 @@ def hidden(t, c):
     return c.private or c.contact and t.person or t.person and (c.name == t.label or c.kind == "text" and not c.is_id and c.distinct > 30)
 
 
+LEGEND = """In this database: a number kept as text is compared and sorted as replace(substring(col, '[0-9][0-9,]*[.]?[0-9]*'), ',', '')::numeric; a date kept as text as to_date(col, format).
+An array is searched with 'x' = ANY(col), and JSON is read with col->>'key'."""
+
+
+def describe(c, cap, shy=False):
+    """What the model is told of one column."""
+    d = f" ({c.comment})" if c.comment else ""
+    kept = {"text_number": f"number kept as text, such as {c.sample!r}{''.join(f' or {v!r}' for v in c.values)}", "text_bool": f"yes/no kept as {c.sample}", "int_bool": "1 = yes, 0 = no", "text_time": "time kept as text HH:MM", "bit_bool": "B'1' = yes, B'0' = no",
+            "enum": "enum: compare with =, not ILIKE", "native": ""}.get(c.storage, f"date kept as text, {c.storage}")
+    d += f" [{kept}]" if kept else ""
+    if c.scale:
+        d += f" [in {'paise or cents: divide by 100 for ' + c.unit if float(c.scale) < 1 else 'units of ' + c.unit + format(int(float(c.scale)), ',')}]"
+    elif c.unit:
+        d += f" [unit {c.unit}]"
+    if c.nulls:
+        d += f" [{c.nulls} empty]"
+    short = lambda v: str(v) if len(str(v)) <= 80 else str(v)[:77] + "..."
+    if c.keys:
+        d += ": keys " + "; ".join(k if shy else f"{k} ({', '.join(v)})" for k, v in list(c.keys.items())[:25])
+    elif c.pgtype.endswith("[]") and c.values:
+        each = list(dict.fromkeys(x for v in c.values for x in str(v).split(", ")))
+        d += ": array of " + " | ".join(map(short, each[:cap])) + (" and more" if len(each) > cap else "")
+    elif shy and c.kind == "text" and c.distinct > 20:
+        d += f": {c.distinct} values" + (f" such as {c.values[0]}" if c.is_id else "")  # what customers wrote stays here
+    elif c.kind == "text" and not c.long_text and c.values:
+        d += (": " if c.distinct <= cap else f": {c.distinct} values such as ") + " | ".join(map(short, c.values[:cap if c.distinct <= cap else 6]))
+    elif c.long_text and c.values:
+        d += ": text such as " + short(c.values[0])
+    elif c.low is not None and c.kind in ("number", "date", "time"):
+        d += f": {c.low} to {c.high}"
+    return d
+
+
 def card(s: profile.Schema) -> str:
     if getattr(s, "_card", None):
         return s._card
-    out = []
-    for name, t in s.tables.items():
-        note = " (customers' own records: only with a number the customer gives)" if name in s._records else " (people: names and contacts are private)" if t.person else ""
-        out.append(f'TABLE {profile.q(t.schema) + "." if t.schema != "public" else ""}{profile.q(t.name)} {t.rows} rows{note}')
-        for c in t.columns.values():
-            d = f"  {profile.q(c.name)} {c.pgtype}"
-            if hidden(t, c):
-                out.append(d + " PRIVATE, never use")
-                continue
-            if c.storage not in ("native",):
-                d += f" [{c.storage}]"
-            if c.unit or c.scale:
-                d += f" [unit {c.unit}{', stored x' + str(round(1 / float(c.scale))) if c.scale and float(c.scale) < 1 else ''}]"
-            if c.nulls:
-                d += f" [{c.nulls} empty]"
-            if c.kind in ("text", "other") and not c.long_text and c.values:
-                d += " (enum: compare with =, not ILIKE)" if c.kind == "other" else ""
-                d += (": " if c.distinct <= 60 else f": {c.distinct} values such as ") + " | ".join(str(v)[:60] for v in c.values[:60 if c.distinct <= 60 else 6])
-            elif c.long_text and c.values:
-                d += ": text such as " + str(c.values[0])[:90]
-            elif c.low is not None and c.kind in ("number", "date", "time"):
-                d += f": {c.low} to {c.high}"
-            out.append(d)
-    for e in s.edges:
-        out.append(f"JOIN {e.child}.{'+'.join(e.child_cols)} = {e.parent}.{'+'.join(e.parent_cols)}")
-    s._card = "\n".join(out)[:24000]
+    q = profile.q
+    joins = [f"JOIN {e.child}.{'+'.join(map(q, e.child_cols))} = {e.parent}.{'+'.join(map(q, e.parent_cols))}" for e in s.edges
+             if not any(hidden(s.tables[t], s.tables[t].columns[c]) for t, cols in ((e.child, e.child_cols), (e.parent, e.parent_cols)) for c in cols)]
+    for cap in (60, 20, 6):  # a very wide database loses sample values, never tables or joins
+        out = []
+        for name, t in s.tables.items():
+            note = " (customers' own records: only with a number the customer gives)" if name in s._records else " (people: names and contacts are private)" if t.person else ""
+            note += " (its public values are in the POLICY TEXTS)" if t.settings else ""
+            if name not in s._records and (live := [f"{q(c)} is {'empty' if t.columns[c].kind == 'date' else 'yes' if v is True else 'no' if v is False else ' or '.join(v)}" for c, v in filter(None, [t.live] + t.also)]):
+                note += f" (offered now only where {' and '.join(live)})"
+            out.append(f'TABLE {q(t.schema) + "." if t.schema != "public" else ""}{q(t.name)} {t.rows} rows{note}')
+            out += [f"  {q(c.name)} {c.pgtype}" + (" PRIVATE, never use" if hidden(t, c) else describe(c, cap, name in s._records or t.person)) for c in t.columns.values()]
+        text = "\n".join(out + joins)
+        if len(text) < 23000:
+            break
+    cols = [c for c in s.columns() if not hidden(s.tables[c.table], c)]
+    odd = any(c.keys or c.pgtype.endswith("[]") or c.sample and c.kind == "number" or c.kind == "date" and c.storage != "native" for c in cols)
+    s._card = (LEGEND + "\n" if odd else "") + text[:24000]
     return s._card
 
 
@@ -157,6 +183,16 @@ def notes(s: profile.Schema) -> str:
     return "\n".join(rows)[:14000]
 
 
+@lru_cache(50_000)
+def sound(w):
+    """One spelling for the ways a word is typed by ear: Ameerpet and amirpet, Karol and Carol, iPhone and ifone."""
+    for a, b in (("ph", "f"), ("ck", "k"), ("sh", "s"), ("ee", "i"), ("oo", "u"), ("w", "v"), ("z", "j"), ("q", "k")):
+        w = w.replace(a, b)
+    w = re.sub(r"c(?!h)", "k", w)
+    w = re.sub(r"(?<=[bcdgjkpt])h", "", w)
+    return re.sub(r"(.)\1+", r"\1", re.sub(r"y$", "i", w))
+
+
 def near(s: profile.Schema, text: str) -> str:
     """Stored values close to the customer's words, so typos and nicknames find the real spelling."""
     words = [w for w in re.findall(r"[^\W_]+", text.lower()) if len(w) > 2]
@@ -165,9 +201,10 @@ def near(s: profile.Schema, text: str) -> str:
         for c in t.columns.values():
             if c.kind != "text" or c.long_text or hidden(t, c) or t.name in s._records or c.distinct > 4000:
                 continue
-            for v in c.values:
+            for v in dict.fromkeys(x for v in c.values for x in str(v).split(", ")) if c.pgtype.endswith("[]") else c.values:
                 toks = [x for x in re.findall(r"[^\W_]+", str(v).lower()) if len(x) > 2]
-                hit = sum(max((fuzz.ratio(x, w) for w in words), default=0) >= (84 if len(x) > 4 else 100) for x in toks)
+                like = lambda x, w: fuzz.ratio(x, w) >= (84 if len(x) > 4 else 100) or min(len(x), len(w)) > 3 and fuzz.ratio(sound(x), sound(w)) >= (84 if len(x) > 4 else 100)
+                hit = sum(any(like(x, w) for w in words) for x in toks)
                 if hit:
                     got.append((hit / len(toks), hit, f"{t.name}.{c.name} = {v!r}"))
     got.sort(key=lambda g: (-g[1], -g[0]))
@@ -211,6 +248,12 @@ def check(s: profile.Schema, sql: str, said: str) -> str:
             Part(s, scope).allow(said_numbers, settled)
     except sqlglot.errors.SqlglotError:
         raise ValueError("use each alias once") from None
+    for o in tree.find_all(exp.Ordered):  # ORDER BY price, where the output is called Price
+        c, home = o.this, o.find_ancestor(exp.Select)
+        if isinstance(c, exp.Column) and not c.table and home and c.name not in home.named_selects:
+            made = next((x for x in home.named_selects if x.lower() == c.name.lower()), None)
+            if made:
+                c.set("this", exp.to_identifier(made, quoted=True))
     return tree.sql(dialect="postgres")
 
 
@@ -245,6 +288,13 @@ class Part:
         hit = next((k for want in ([t.db.lower()] if t.db else ["public", None]) for k, schema in same if want in (schema, None)), None)
         if not hit:
             raise ValueError(f"there is no table {t.name}")
+        real = self.s.tables[hit]
+        if t.name != real.name:  # ModelId without its quotes is still the ModelId the card shows
+            if not t.alias:
+                t.set("alias", exp.TableAlias(this=exp.to_identifier(t.name)))
+            t.set("this", exp.to_identifier(real.name, quoted=True))
+        if not t.db and real.schema != "public":
+            t.set("db", exp.to_identifier(real.schema, quoted=True))
         return hit
 
     def column(self, c):
@@ -257,11 +307,16 @@ class Part:
                     if alias and a != alias:
                         continue
                     if isinstance(src, str):
-                        col = next((v for k, v in self.s.tables[src].columns.items() if k.lower() == name), None)
+                        cols = self.s.tables[src].columns
+                        col = cols.get(c.name) or next((v for k, v in cols.items() if k.lower() == name), None)
                         if col:
+                            if c.name != col.name:
+                                c.set("this", exp.to_identifier(col.name, quoted=True))
                             c.meta["outer"] = at is not self
                             return a, src, col
-                    elif name in {x.lower() for x in src.expression.named_selects}:
+                    elif made := next((x for x in src.expression.named_selects if x.lower() == name), None):
+                        if made != c.name:
+                            c.set("this", exp.to_identifier(made, quoted=True))
                         c.meta["outer"] = at is not self
                         return a, src, None
                 if alias:
@@ -271,6 +326,9 @@ class Part:
                 break
             at = Part(self.s, up)
         if not alias and name in {x.lower() for x in self.e.named_selects} and c.find_ancestor(exp.Order, exp.Group, exp.Having):
+            made = next(x for x in self.e.named_selects if x.lower() == name)
+            if made != c.name:
+                c.set("this", exp.to_identifier(made, quoted=True))
             return "", None, None  # ORDER BY the name given to an output
         raise ValueError(f"there is no column {c.table + '.' if c.table else ''}{c.name}")
 

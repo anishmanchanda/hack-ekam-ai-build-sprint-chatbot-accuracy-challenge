@@ -70,11 +70,11 @@ class Index:
                 for i, v in enumerate(c.values):
                     parts = [v] + ([p for p in re.split(r"[,;/|]", v)] if re.search(r"[,;|]", v) else [])
                     for p in parts:
-                        ws = words(p)
+                        ws = words(numerals(p.lower()))  # 'Two Year Course' is read as '2 year course', as the message is
                         k = tuple(stem(w) for n, w in enumerate(ws) if w not in ("dr", "mr", "mrs", "ms") or n + 1 < len(ws) and ws[n + 1].isdigit())  # keep the MR of MR-504
                         if k:
                             exact.setdefault(k, set()).add(i)
-                    for w in words(v):
+                    for w in words(numerals(v.lower())):
                         self.word.setdefault(stem(w), {}).setdefault(c.key, set()).add(i)
                         self.vocab.add(stem(w))
                 for k, ids in exact.items():
@@ -127,6 +127,8 @@ class Reader:
             raw = re.sub(r"\bseats? (\d+)\b", r"\1 seater", raw)
         if re.search(r"\b(open|khula|khuli|khule|khulta|khulti)\b", raw) and any(c.concepts & {"closing"} for c in schema.columns()):
             raw = re.sub(r"\b(?:(?:till|until|upto|up to) (?:what time|when)|kab tak|(?:what time|kitne baje) tak)\b", "closing time", raw)
+        if re.search(r"\d{3}", raw):
+            raw = re.sub(r"\bwhere(?:'?s| is| has)? (?:my |the )?(parcel|package|packet|consignment|shipment|order|courier|delivery|refund|claim)\b", r"status of my \1", raw)
         if re.search(r"\d{3}", raw):  # 'my order 1005 hasn't arrived yet'
             raw = re.sub(r"\b(?:has ?n[o']?t|have ?n[o']?t|did ?n[o']?t|is not|not|abhi tak nahi|nahi) (?:been |yet )?(?:arrived?|reached|delivered|come|received?|aaya|aayi|mila|pahuncha)(?: yet| abhi tak)?(?: hai)?", " status ", raw)
         near = r"\b(?:around|approx(?:imately)?|about|roughly|close to|near|lagbhag|kareeb|karib) (?:rs\.? *|₹ *|inr )?(\d[\d,]*(?:\.\d+)?) *(k|lakh)?\b(?! *(?:min|hour|hr|day|week|month|year|km|kg|g))"
@@ -1179,7 +1181,7 @@ class Reader:
             return None
         play, best = self.tables_in_play(), None
         for c in self.s.columns():
-            if c.kind != "bool" or c.private or c.table in self.s._transaction and self.hint not in self.s._transaction:
+            if c.kind != "bool" or c.private or "closed" in c.tokens and re.search(r"\b(when|kab|time)\b", self.text) or c.table in self.s._transaction and self.hint not in self.s._transaction:
                 continue
             d = min((self.s.distance(p, c.table) for p in play), default=0)
             got = self.says_flag(c, i) if d <= 3 else None
@@ -1614,6 +1616,12 @@ class Reader:
 def guard(schema: Schema, p: Plan) -> Plan:
     """Privacy rules for any plan, whoever made it: the rules, a follow-up merge or a model. Other people's records need their number."""
     index(schema)
+    if p.op == "rank" and p.order_by and (c := schema.col(p.order_by)):  # the maximum entry age is entry_age_max, not the highest entry_age_min
+        a, b = ("min", "max") if p.descending else ("max", "min")
+        twin = c.table + "." + re.sub(a, b, c.name, flags=re.I)
+        if a in c.tokens and schema.col(twin):
+            p.asks = [twin if k == p.order_by else k for k in p.asks]
+            p.order_by = twin
     private = lambda k: bool(schema.col(k)) and (schema.col(k).private or schema.tables[schema.col(k).table].person)
     if any(private(k) for k in p.asks + [f.column for f in p.filters] + [x for x in (p.order_by, p.group_by) if x and schema.col(x)]) or p.group_by in schema.tables and schema.tables[p.group_by].person:
         p.op, p.reason = "handoff", "it involves someone's private details"

@@ -40,8 +40,12 @@ class Compiler:
             e = f"replace(substring({e}, '-?[0-9][0-9,]*(?:[.][0-9]+)?'), ',', '')::numeric"  # 'Rs. 1,250' is 1250, not .1250
         if c.scale:
             return f"round(({e})::numeric * {c.scale}, 2)"
+        if c.storage == "text_time":
+            return f"nullif(trim({e}), '')::time"
         if c.storage == "int_bool":
             return f"({e} = 1)"
+        if c.storage == "bit_bool":
+            return f"({e} = B'1')"
         if c.storage == "text_bool":
             return f"(lower(trim({e})) = ANY(ARRAY['yes','y','true','t']))"
         if c.kind == "date" and c.storage != "native":
@@ -59,6 +63,8 @@ class Compiler:
     def condition(self, f: Filter, alias: str) -> str:
         c = self.s.col(f.column)
         e = self.expr(c, alias)
+        if f.op == "is" and c.kind == "date":  # deleted_at
+            return f"{alias}.{q(c.name)} IS {'NOT ' if f.values[0] else ''}NULL"
         if f.op == "is":
             return f"{e} IS {'TRUE' if f.values[0] else 'FALSE'}"
         if c.kind == "date" and c.storage == "native" and "timestamp" in c.pgtype:
@@ -207,7 +213,7 @@ class Compiler:
         if p.op == "details":
             extra = [c for c in t.columns.values() if not c.is_id and not c.private and c.key not in shown]
         if p.op == "list" and not asks:
-            pick = [c for c in t.columns.values() if c.kind == "number" and "price" in c.concepts and not c.is_id][:1]
+            pick = [c for c in t.columns.values() if c.kind == "number" and "price" in c.concepts and not c.is_id and not c.private][:1]
             if anchor in getattr(s, "_transaction", ()):
                 pick = [c for c in t.columns.values() if not c.is_id and not c.private and c.kind != "bool"][:4]
             elif not pick and not t.label:

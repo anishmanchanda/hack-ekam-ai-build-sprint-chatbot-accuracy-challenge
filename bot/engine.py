@@ -159,8 +159,9 @@ def still_offered(schema, plan: Plan) -> Plan:
         return plan
     out = plan.model_copy(deep=True)
     for t in dict.fromkeys(x for n in near if n in schema.tables for x in [n] + schema.parents(n)):
-        live = schema.tables[t].live
-        if live and f"{t}.{live[0]}" not in keys:
+        for live in filter(None, [schema.tables[t].live] + schema.tables[t].also):
+            if f"{t}.{live[0]}" in keys:
+                continue
             flag = isinstance(live[1], bool)
             out.filters.append(Filter(column=f"{t}.{live[0]}", op="is" if flag else "in", values=[live[1]] if flag else list(live[1]), said=reply.DEFAULT))
             out.links.append(Link(said=reply.DEFAULT, role="condition", to=f"{t}.{live[0]} = {db.show(live[1]) if flag else ', '.join(live[1])}"))

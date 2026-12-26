@@ -1,5 +1,6 @@
 """Learns an unknown database: tables, column meaning, stored values and how tables join."""
 import datetime as dt
+import json
 import logging
 import re
 import time
@@ -14,25 +15,35 @@ from .lexicon import CONCEPTS, SYN, WORD_CONCEPTS, stem, stems
 ABBREV = {"qty": "quantity", "dept": "department", "doc": "doctor", "appt": "appointment", "amt": "amount", "desc": "description", "addr": "address",
           "cust": "customer", "prod": "product", "num": "number", "no": "number", "pkg": "package", "cat": "category", "colour": "color", "dob": "birth",
           "mins": "minute", "hrs": "hour", "hr": "hour", "gm": "gram", "gms": "gram", "grm": "gram", "kgs": "kg", "ltr": "litre", "ltrs": "litre", "liter": "litre", "yrs": "year", "exp": "experience", "wt": "weight", "disc": "discount", "emp": "employee", "ord": "order",
-          "inv": "inventory", "loc": "location", "pt": "patient", "rx": "prescription", "mob": "mobile", "tel": "phone", "ph": "phone", "avail": "available", "dep": "departure", "arr": "arrival"}
+          "inv": "inventory", "loc": "location", "pt": "patient", "rx": "prescription", "mob": "mobile", "tel": "phone", "ph": "phone", "avail": "available", "nm": "name", "br": "branch", "svc": "service", "dlv": "delivery", "cd": "code", "tm": "time", "sal": "salary", "dep": "departure", "arr": "arrival"}
 UNITS = {"inr": "₹", "rs": "₹", "usd": "$", "rupee": "₹", "minute": "minutes", "min": "minutes", "hour": "hours", "day": "days", "week": "weeks",
          "month": "months", "year": "years", "kg": "kg", "cm": "cm", "km": "km", "percent": "%", "pct": "%", "gram": "g", "inch": "inches", "litre": "litres", "g": "g", "ml": "ml", "mm": "mm", "ft": "ft", "sqft": "sq ft", "sqm": "sq m"}
 # Money kept in another size: the column is multiplied by this before anything is compared or shown.
 SCALES = {"paise": ("₹", "0.01"), "paisa": ("₹", "0.01"), "cent": ("$", "0.01"), "lakh": ("₹", "100000"), "lac": ("₹", "100000"), "crore": ("₹", "10000000")}
 YES, NO = {"yes", "y", "true", "t"}, {"no", "n", "false", "f"}
-FLAG_NAME = re.compile(r"^(is|has|can|allows?|accepts?|includes?)[_A-Z]|_(flag|yn|allowed|available|included|friendly|required|enabled)$|^(active|enabled|available|veg|discontinued|deleted)$", re.I)
+FLAG_NAME = re.compile(r"^(is|has|can|allows?|accepts?|includes?)[_A-Z]|_(flag|yn|allowed|available|included|friendly|required|enabled)$|^(active|enabled|available|veg|discontinued|deleted|del|in_?stock)$", re.I)
 AUX = {"is", "has", "include", "included", "allowed", "available", "required", "require", "needed", "need", "mandatory", "compulsory", "in", "flag", "yn", "ha", "can", "contain", "contains", "friendly", "allow", "accept", "point", "facility"}
 # A yes/no or status column that says whether the business still offers the row at all.
 NOTICES = {stem(w) for w in "policy faq rule term info information help note notice guideline condition question announcement offer promotion warranty shipping return".split()}
 LIVE = {"active", "enabled", "live", "listed", "published", "visible", "current", "operational"}
-DEAD = {"inactive", "discontinued", "deleted", "archived", "hidden", "disabled", "retired", "withdrawn", "unlisted", "unpublished"}
+DEAD = {"del", "blacklisted", "inactive", "discontinued", "deleted", "archived", "hidden", "disabled", "retired", "withdrawn", "unlisted", "unpublished"}
 AVAILABLE, SOLD_OUT = {"available", "availability", "stock", "instock", "sellable", "orderable"}, {"unavailable", "soldout"}
 PEOPLE = {"customer", "client", "guest", "patient", "member", "student", "user", "subscriber", "buyer", "passenger", "tenant", "owner", "holder", "policyholder", "resident", "borrower",
           "applicant", "parent", "shopper", "traveller", "traveler", "participant", "attendee", "donor", "pupil", "learner", "renter", "person", "lead", "beneficiary", "householder", "homeowner", "visitor", "requester", "caller", "attendant"}
 PLACES = {"department", "store", "branch", "outlet", "shop", "showroom", "location", "centre", "center", "warehouse", "clinic", "hospital", "restaurant", "salon", "gym", "library", "office", "hotel", "academy",
           "institute", "company", "business", "helpline", "support", "depot", "garage", "cafe", "studio", "campus", "point", "property", "site", "facility", "venue", "counter", "desk", "lab", "pharmacy"}
 CONTACT = {"email", "mail", "phone", "mobile", "telephone", "whatsapp", "contact", "cell", "dob", "birth", "aadhaar", "aadhar", "pan", "passport", "ssn"}
-SECRET = {"password", "secret", "token", "hash", "otp", "pin_hash"}
+SECRET = {"password", "secret", "token", "hash", "otp", "pin_hash", "passcode", "unlock", "cvv", "ifsc", "uan"}
+PAY = {"salary", "wage", "payroll", "ctc", "commission", "incentive", "margin", "markup", "profit", "payout"}  # the business's own money matters
+COST = {"cost", "purchase", "buying", "landing", "landed", "wholesale", "procurement"}  # what the business paid, when the row also has a price for the customer
+SELLS = {"mrp", "price", "rate", "selling", "sale", "offer", "retail"}
+PARTIES = {"insured", "nominee", "consignee", "consignor", "sender", "recipient", "claimant", "father", "mother", "guardian", "spouse"}  # people named inside a record
+NAMES = {"name", "full", "first", "last"}
+ORGS = {"insurer", "brand", "manufacturer", "airline", "carrier", "bank", "agency", "university", "college", "school", "tpa"}  # their phone numbers are for the public
+SUPPLY = ORGS | {"supplier", "vendor", "distributor", "dealer", "wholesaler", "seller", "partner", "landlord", "host", "manager"}
+SETTINGS = {"setting", "config", "configuration", "param", "parameter", "preference", "constant", "variable"}
+INTERNAL = PAY | SECRET | {"key", "api", "pwd", "passwd", "auth", "credential", "smtp", "admin", "owner", "internal", "backup", "database", "db", "path", "webhook", "merchant", "maintenance", "debug"}
+STATUSES = {"pending", "approved", "paid", "rejected", "open", "closed", "running", "completed", "cancelled", "canceled", "active", "delivered", "shipped", "confirmed", "registered", "processing", "resolved", "upcoming"}
 STAFF = {"doctor", "trainer", "coach", "instructor", "teacher", "guide", "staff", "employee", "tutor", "groomer", "physician", "stylist", "barber", "therapist", "driver", "agent", "chef", "mechanic", "photographer", "vet", "technician",
          "consultant", "advisor", "designer", "nurse", "artist", "expert", "specialist", "counsellor", "faculty", "author"}
 ATTRIBUTES = {"availability", "warranty", "guarantee", "price", "rate", "tariff", "fee", "stock", "inventory", "discount", "rating"}
@@ -82,6 +93,9 @@ class Column:
     unit: str = ""
     scale: str = ""  # a price in paise is shown and compared in rupees
     contact: bool = False
+    comment: str = ""  # COMMENT ON COLUMN
+    sample: str = ""  # a number or date kept as text, as it is stored
+    keys: dict = field(default_factory=dict)  # JSON key -> a few of its values
     about: str = ""  # idea borrowed from the table name
     by_label: dict = field(default_factory=dict)  # long descriptions, by the item's name
 
@@ -117,11 +131,13 @@ class Table:
     label: str | None = None
     person: bool = False
     record: bool = False  # orders, bookings and the like: shown only to someone who has the number
+    also: list = field(default_factory=list)  # further columns like live
     live: tuple | None = None  # (column, True/False or the live status values): rows that fail it are no longer offered
     notices: list | None = None  # rows of a policy-like table that is not a plain topic and text
     on_sale: tuple | None = None  # (yes/no column, value that means it can be had now)
     text_pair: tuple | None = None  # (topic column, body column) of a policy or FAQ table
     pairs: list = field(default_factory=list)
+    settings: bool = False
 
     @property
     def noun(self):
@@ -192,7 +208,7 @@ class Schema:
                        "how": "declared key" if e.declared else "worked out from matching values"} for e in self.edges]}
 
 
-CATALOG = """SELECT n.nspname, c.relname, a.attname, format_type(a.atttypid, a.atttypmod), c.relkind
+CATALOG = """SELECT n.nspname, c.relname, a.attname, format_type(a.atttypid, a.atttypmod), col_description(c.oid, a.attnum)
 FROM pg_class c JOIN pg_namespace n ON n.oid = c.relnamespace JOIN pg_attribute a ON a.attrelid = c.oid
 WHERE c.relkind IN ('r','p','v','m','f') AND NOT c.relispartition AND a.attnum > 0 AND NOT a.attisdropped
 AND n.nspname NOT IN ('pg_catalog','information_schema') AND n.nspname NOT LIKE 'pg\\_%%'
@@ -213,6 +229,43 @@ def q(name):
 def skip(tables, name, e):
     logging.getLogger("bot").warning("skipped table %s: %s", name, type(e).__name__)
     del tables[name]
+
+
+def table_tokens(name):
+    """tbl_shop and branch_mst are the tables of shops and branches."""
+    got = id_tokens(name)
+    return [x for x in got if x not in ("tbl", "mst", "master")] or got
+
+
+def settings(t, order, rows):
+    """A table of names and values: the public ones are read out as policy, and nobody may query the rest, because it also holds passwords."""
+    cols = [t.columns[c] for c in order]
+    name = next((c for c in cols if c.kind == "text" and set(c.tokens) & {"key", "name", "param", "setting", "code", "option"} and not set(c.tokens) & {"value", "val"}), None) or next((c for c in cols if c.kind == "text" and c.unique and not any(" " in v for v in c.values)), None)
+    spare = [c for c in cols if c is not name and (c.kind == "text" or c.pgtype.startswith("json")) and not set(c.tokens) & {"remark", "remarks", "description", "note", "by", "type", "group"}]
+    value = next((c for c in cols if set(c.tokens) & {"value", "val"}), None) or (spare[0] if len(spare) == 1 else None)
+    if not set(t.tokens) & SETTINGS or not name or not value or name is value or not name.unique or t.rows > 500:
+        return False
+    a, b = order.index(name.name), order.index(value.name)
+    shown = [i for i, c in enumerate(cols) if c.kind == "bool" and "public" in c.tokens]
+    notes = [i for i, c in enumerate(cols) if set(c.tokens) & {"remark", "remarks", "description", "note"}]
+    safe = []
+    for r in rows:
+        key, val = str(r[a] or ""), str(db.show(r[b])) if r[b] is not None else ""
+        if not val or any(r[i] is False for i in shown) or set(id_tokens(key)) & INTERNAL or key.lower().endswith("pass") or any(set(id_tokens(str(r[i]))) & INTERNAL for i in notes if r[i]):
+            continue
+        if re.fullmatch(r"(?=\S*\d)(?=\S*[A-Za-z])[\w+/=.-]{16,}", val):
+            continue  # looks like a key, whatever it is called
+        safe.append((key, val, " | ".join(str(r[i]) for i in notes if r[i])))
+    t.label, t.live, t.settings = None, None, True
+    name.values, value.values = [k for k, *_ in safe], []
+    value.private = True
+    t.pairs = []
+    if value.kind == "text":  # whole sentences can be quoted as they are; a bare 7 needs the name beside it
+        t.pairs = [(k, v) for k, v, _ in safe if len(v.split()) >= 4]
+        t.text_pair = (name.name, value.name) if t.pairs else None
+    quoted = {k for k, _ in t.pairs}
+    t.notices = [f"{k}: {v}{' (' + more + ')' if more else ''}" for k, v, more in safe if k not in quoted]
+    return True
 
 
 def read_table(conn, name, t, data, raw):
@@ -237,13 +290,13 @@ def learn(dsn: str) -> Schema:
         dup = {n for n in names if len({r[0] for r in cat if r[1] == n}) > 1}
         tid = lambda s, t: f"{s}.{t}" if t in dup else t
         tables, data, raw = {}, {}, {}
-        for sch, tab, col, typ, _ in cat:
-            t = tables.setdefault(tid(sch, tab), Table(sch, tab, id_tokens(tab)))
+        for sch, tab, col, typ, about in cat:
+            t = tables.setdefault(tid(sch, tab), Table(sch, tab, table_tokens(tab)))
             base = typ.split("(")[0]
             kind = ("text" if typ.endswith("[]") or base == "money" else "number" if re.match(r"smallint|bigint|integer|numeric|real|double", base) else "bool" if base == "boolean" else
                     "date" if base.startswith(("date", "timestamp")) else "time" if base.startswith("time") else
                     "text" if base.startswith(("character", "text", "citext", "USER-DEFINED")) or base == "uuid" else "other")
-            t.columns[col] = Column(tid(sch, tab), col, typ, kind, tokens=id_tokens(col))
+            t.columns[col] = Column(tid(sch, tab), col, typ, kind, tokens=id_tokens(col), comment=" ".join((about or "").split())[:160])
         for name, t in list(tables.items()):
             try:
                 with conn.transaction():        # a savepoint: a table that can't be read costs only itself
@@ -275,6 +328,8 @@ def learn(dsn: str) -> Schema:
     for t in tables.values():
         describe(t)
         order, rows = raw[t.name if t.name in raw else f"{t.schema}.{t.name}"]
+        if settings(t, order, rows):
+            continue
         if t.text_pair:
             a, b = (order.index(x) for x in t.text_pair)
             t.pairs = [(str(r[a]), str(r[b])) for r in rows if r[a] is not None and r[b] is not None]
@@ -297,21 +352,48 @@ def study(c: Column, vals: list, rows: int):
     c.unique = len(seen) == len(vals) and len(uniq) == len(vals) > 0
     if c.kind == "number" and uniq and set(uniq) <= {0, 1} and FLAG_NAME.search(c.name) or c.kind == "text" and uniq and {str(v).strip().lower() for v in uniq} <= YES | NO:
         c.storage = "int_bool" if c.kind == "number" else "text_bool"
+        c.sample = " | ".join(repr(v) for v in uniq) if c.kind == "text" else ""
         c.kind = "bool"
         return
+    if c.pgtype == "bit(1)" and uniq:
+        c.kind, c.storage = "bool", "bit_bool"
+        return
+    if c.pgtype.startswith("json"):
+        for v in list(uniq)[:300]:
+            try:
+                got = json.loads(v) if isinstance(v, str) else None
+            except ValueError:
+                continue
+            for k, x in got.items() if isinstance(got, dict) else ():
+                kept = c.keys.setdefault(str(k), [])
+                x = json.dumps(x, ensure_ascii=False)[:60]
+                if len(kept) < 5 and x not in kept:
+                    kept.append(x)
+        return
     if c.kind == "other" and 0 < len(uniq) <= 60 and all(isinstance(v, str) for v in uniq) and not c.pgtype.startswith(("json", "interval")):
-        c.values = list(uniq)  # an enum
+        c.values, c.kind, c.storage = list(uniq), "text", "enum"
+        return
     if c.kind == "text":
         texts = [str(v) for v in uniq]
         if texts:
             nums = [db.text_number(v) for v in texts]
             like_phones = sum(bool(re.fullmatch(r"\+?\d[\d -]{8,14}\d", v.strip())) and 10 <= len(re.sub(r"\D", "", v)) <= 13 for v in texts) >= 0.8 * len(texts)
+            priced = any(re.match(r"\s*(₹|rs\b)", v, re.I) for v in texts) and all(n is not None or not re.search(r"\d", v) for n, v in zip(nums, texts)) and 5 * sum(n is not None for n in nums) >= 4 * len(nums)
+            whole = texts
+            if priced:  # 'On inspection' among the prices
+                texts = [v for n, v in zip(nums, texts) if n is not None]
+                nums = [n for n in nums if n is not None]
             if all(n is not None for n in nums) and not like_phones and not re.search(r"phone|mobile|pin|zip|code|^no$", c.name, re.I) and not any(re.match(r"0\d", v.strip()) for v in texts):
                 suffix = {re.sub(r"[^a-z]", "", re.sub(r"^(rs|inr)", "", v.lower())) for v in texts}
                 if len(suffix) == 1:  # '5 kg' next to '200 g' is a pack size, not one number
-                    c.kind, c.storage, c.low, c.high = "number", "text_number", min(nums), max(nums)
+                    c.kind, c.storage, c.low, c.high, c.sample = "number", "text_number", min(nums), max(nums), texts[0]
+                    c.values = [v for v in whole if v not in texts][:5]
                     if any("₹" in v or v.lower().startswith("rs") for v in texts):
                         c.unit = "₹"
+            if all(re.fullmatch(r"([01]?\d|2[0-3]):[0-5]\d(:[0-5]\d)?", v.strip()) for v in texts):
+                days = [dt.time(*map(int, v.strip().split(":"))) for v in texts]
+                c.kind, c.storage, c.low, c.high = "time", "text_time", min(days), max(days)
+                return
             for fmt, pg in db.DATE_FORMATS:
                 try:
                     days = [dt.datetime.strptime(v.strip(), fmt).date() for v in texts]
@@ -320,6 +402,7 @@ def study(c: Column, vals: list, rows: int):
                 except ValueError:
                     pass
         if c.kind == "text":
+            texts = [str(v) for v in uniq]
             c.values = texts
             c.long_text = bool(texts) and sum(map(len, texts)) / len(texts) > 45
     elif seen and c.kind in ("number", "date", "time"):
@@ -331,7 +414,7 @@ def study(c: Column, vals: list, rows: int):
 
 def holds_contacts(c: Column) -> bool:
     """A contact column, by its name or by what is stored in it."""
-    if set(c.tokens) & CONTACT:
+    if set(c.tokens) & CONTACT and c.tokens != ["phone", "id"]:  # ph_id is the id of a policyholder, but mail_id is an address
         return True
     if c.kind == "text" and c.values:
         look = c.values[:200]
@@ -349,13 +432,14 @@ def looks_like_phones(c: Column) -> bool:
 
 def flags(t: Table):
     """Is there a column that says a row is withdrawn, or that it cannot be had right now?"""
+    found = []
     for c in t.columns.values():
         said = [x for x in c.tokens if x not in ("is", "flag", "yn", "for", "sale")]
         if c.kind == "bool" and said:
             if set(said) <= LIVE | {"status"} and set(said) & LIVE:
-                t.live = t.live or (c.name, True)
+                found.append((c.name, True))
             elif set(said) <= DEAD:
-                t.live = t.live or (c.name, False)
+                found.append((c.name, False))
             elif set(said) <= AVAILABLE | {"in"}:
                 t.on_sale = (c.name, True)
             elif set(said) <= SOLD_OUT or said in (["sold", "out"], ["out", "of", "stock"]):
@@ -363,8 +447,15 @@ def flags(t: Table):
         elif c.kind == "text" and set(c.tokens) & {"status", "state"} and c.values:
             low = {v.strip().lower() for v in c.values}
             alive = LIVE | {"available", "in stock"}
-            if low <= alive | DEAD and low & DEAD and low & alive:
-                t.live = t.live or (c.name, [v for v in c.values if v.strip().lower() in alive])
+            if "a" in low and len(low) > 1 and low <= {"a", "i", "x", "d"} and not t.record and not t.person:
+                alive = {"a"}  # A for active beside I, X or D
+                found.append((c.name, [v for v in c.values if v.strip().lower() == "a"]))
+            elif low <= alive | DEAD and low & DEAD and low & alive:
+                found.append((c.name, [v for v in c.values if v.strip().lower() in alive]))
+        elif c.kind == "date" and "at" in c.tokens[1:] and c.tokens[0] in DEAD:
+            found.append((c.name, False))  # deleted_at is empty while the row is in use
+    if found:
+        t.live, t.also = found[0], found[1:]
 
 
 def describe(t: Table):
@@ -373,14 +464,34 @@ def describe(t: Table):
     # Contact details are public only for a place of business. Anything else that holds them is treated as people's data.
     # The last word says what a row is: 'site_visits' holds visits and 'store_managers' holds managers, not places.
     head = next((x for x in reversed(t.tokens) if x not in ("info", "information", "detail", "list", "master", "data", "table", "record")), "")
-    named_place = head in PLACES or head in set().union(*(SYN.get(p, set()) for p in ("store", "branch")))
-    place = not noun & RECORDS and not head in PEOPLE | STAFF | {"manager"} and (named_place or any(c.kind != "date" and c.concepts & {"opening", "closing"} for c in cols))
+    named_place = head in PLACES | ORGS or head in set().union(*(SYN.get(p, set()) for p in ("store", "branch")))
+    place = not noun & RECORDS and not head in PEOPLE | STAFF | {"manager"} and not noun & {"supplier", "vendor"} and (named_place or any(c.kind != "date" and c.concepts & {"opening", "closing"} for c in cols))
     contacts = {c.name for c in cols if holds_contacts(c)}
-    t.record = bool(noun & RECORDS) or bool(contacts) and not noun & PEOPLE and any("status" in c.concepts for c in cols) and any(c.kind == "date" for c in cols)
+    t.record = bool(noun & RECORDS) or bool(contacts) and not place and not noun & PEOPLE and any("status" in c.concepts for c in cols) and any(c.kind == "date" for c in cols)
     offered = noun & STAFF or any(c.kind == "number" and not c.is_id and c.name not in contacts and c.concepts & {"price", "rating", "experience", "stock"} for c in cols)
     t.person = bool(noun & PEOPLE) and not (noun & {"order", "booking", "review", "plan"})
     if contacts and not place and not offered and not t.record:
         t.person = True
+    if "employee" in noun and contacts and not any(c.concepts & {"price", "rating", "experience"} for c in cols):
+        t.person = True  # a payroll list, not the doctors or trainers a customer may choose
+    for c in cols:
+        have = set(c.tokens)
+        if c.kind == "text" and c.name.lower() == "state" and {v.strip().lower() for v in c.values} & STATUSES:
+            c.tokens = ["status"]
+        rest = have - set(UNITS) - {"part", "unit", "our", "per", "price", "rate", "item", "product"} - noun
+        shut = c.private
+        if have & PAY and not noun & {"job", "opening", "vacancy", "career", "placement"} or "bank" in have and have & {"account", "ac", "number"} or re.search(r"\b(internal|confidential|do not (show|share|disclose))\b", c.comment, re.I):
+            c.private = True
+        elif noun & STAFF and "target" in have:
+            c.private = True
+        elif named_place and contacts and "rent" in have and head in {"store", "branch", "outlet", "shop", "showroom"}:
+            c.private = True  # what the business pays for its own shop
+        elif rest and rest <= COST and any(o is not c and set(o.tokens) & SELLS and not set(o.tokens) & (COST | {"rent", "rental"}) for o in cols):
+            c.private = True
+        if c.private and not shut:
+            c.tokens = ["withheld"]  # so that 'price' is never read as the price the business pays
+        if c.keys and (t.person or t.record):
+            c.private |= any(set(id_tokens(k)) & (CONTACT | SECRET | PARTIES | {"address"}) for k in c.keys)
     for c in cols:
         c.is_id = c.pk or bool(set(c.tokens) & {"id", "sku", "uuid", "code", "ref", "reference"}) or (c.tokens[-1:] == ["number"] and c.unique) or c.name.lower().endswith("_no")
         c.is_id = c.is_id and not set(c.tokens) & {"pin", "zip"} and c.name not in contacts  # contact_no is a phone number, not a record number
@@ -395,7 +506,8 @@ def describe(t: Table):
         c.private = c.private or c.name in contacts and (t.person or not place) or bool(set(c.tokens) & SECRET)
         if (t.person or t.record) and set(c.tokens) & {"address", "street"}:
             c.private = True
-        if c.kind == "text" and set(c.tokens) & PEOPLE and set(c.tokens) <= PEOPLE | {"name", "full", "first", "last"}:
+        coded = c.values and sum(any(ch.isdigit() for ch in v) for v in c.values) * 2 > len(c.values)  # members: 2A2C
+        if c.kind == "text" and set(c.tokens) & (PEOPLE | PARTIES) and set(c.tokens) <= PEOPLE | PARTIES | NAMES and not coded:
             c.private = True  # bookings.guest_name
         if t.record and c.kind == "text" and c.values and not c.is_id and not c.concepts and not any(x in SYN for x in c.tokens):
             # An unexplained column of personal-looking names in a table of records, such as raised_by: keep it private.
@@ -403,10 +515,14 @@ def describe(t: Table):
         for tok in c.tokens:
             if tok == "min" and (c.tokens[0] == "min" and len(c.tokens) > 1 or c.concepts & {"price", "capacity"}):
                 continue  # MinPlates is a minimum, runtime_min is minutes
+            if tok == "min" and re.sub("min", "max", c.name, flags=re.I) in t.columns or c.kind == "number" and "number" in c.tokens:
+                continue  # entry_age_min stands beside entry_age_max, and day_no counts days of the week
             if not c.unit and tok in UNITS and c.kind == "number":
                 c.unit = "" if c.low is not None and tok == "year" and c.low > 1000 else UNITS[tok]
             if tok in SCALES and c.kind == "number" and not c.is_id:
                 c.unit, c.scale = SCALES[tok]
+        if c.kind == "number" and not c.scale and not c.is_id and (said := re.search(r"\bin (paise|lakhs?)\b", c.comment, re.I)):
+            c.unit, c.scale = SCALES[stem(said[1].lower())]
     flags(t)
     # Without a declared key, the first unique id column is the table's own key.
     if not any(c.pk for c in cols):
@@ -470,7 +586,8 @@ def infer_joins(tables, declared, data):
                 same = c.name.lower() == p.name.lower() and c.name.lower() != "id"
                 points = related(c.tokens, t) and (p.is_id or p.name == t.label or set(c.tokens) <= set(p.tokens) | set(t.tokens))
                 key_like = c.is_id and p.is_id and c.kind == "text" and c.distinct >= 3
-                if c.kind == "number" and not (p.is_id and (c.is_id or same)):
+                role = c.tokens[-1:] and c.tokens[-1] in STAFF & set(t.tokens) and p.pk and not set(c.tokens) & {"max", "min", "total", "number"} and not c.name.lower().endswith("s")  # batches.lead_faculty
+                if c.kind == "number" and not (p.is_id and (c.is_id or same or role)):
                     continue
                 if not (same or points or key_like) or (same and c.unique and tables[c.table].rows > t.rows):
                     continue
@@ -499,10 +616,12 @@ def records(s: Schema) -> set:
     own = set()
     for n, t in s.tables.items():
         named = set() if t.tokens and t.tokens[-1] in OFFERS else set(t.tokens)  # payment_methods and appointment_slots belong to the business
-        tied = any(p in people for p, e, up in s.near[n] if up and not any(BY_STAFF.match(c) for c in e.child_cols))
         timed = any(c.kind == "date" or "status" in c.tokens for c in t.columns.values())
-        contacts = any(c.contact and c.private or (c.kind != "number" or c.is_id) and set(c.tokens) & (PEOPLE - {"parent", "lead", "person"}) for c in t.columns.values())
+        priced = t.label and t.columns[t.label].unique and any("price" in c.concepts for c in t.columns.values())
+        contacts = any(c.contact and c.private and not set(t.tokens[-1:]) & (STAFF | SUPPLY) or c.private and set(c.tokens) & PARTIES or (c.kind != "number" or c.is_id) and set(c.tokens) & (PEOPLE - {"parent", "lead", "person"} - ({"owner"} if priced else set())) for c in t.columns.values())
         offer = t.text_pair or t.label and t.columns[t.label].unique and not contacts and any("price" in c.concepts for c in t.columns.values())
+        # a flat or a homestay with its own price is on offer, though it points at its owner
+        tied = any(p in people and not (offer and set(s.tables[p].tokens) & {"owner", "landlord", "seller", "host"}) for p, e, up in s.near[n] if up and not any(BY_STAFF.match(c) for c in e.child_cols))
         if n not in people and (tied or not offer and named & {"order", "booking", "reservation", "appointment", "invoice", "payment"} or timed and not offer and (named & (RECORDS - {"stay", "ticket"}) or contacts)):
             own.add(n)
     while more := {n for n in s.tables if n not in own | people and any(up and p in own for p, _, up in s.near[n])}:

@@ -105,6 +105,7 @@ def row_parts(row, outs, with_titles=True):
 
 
 NONE = "none"
+BARRED = {"prohibited", "banned", "restricted", "excluded", "exclusion", "disallowed", "forbidden", "blacklist", "blacklisted"}  # a row here means no
 
 
 def build(schema: Schema, plan: Plan, query: Query, rows: list, today=None) -> tuple[str, list]:
@@ -114,7 +115,13 @@ def build(schema: Schema, plan: Plan, query: Query, rows: list, today=None) -> t
     by_id = [f for f in plan.filters if schema.col(f.column).is_id]
     tail = f" ({cond})" if cond else ""
 
+    barred = plan.entity in schema.tables and set(schema.tables[plan.entity].tokens) & BARRED
+
     def nothing():
+        # 'deliver' is a small part of 'Out for delivery': finding no such row proves nothing
+        slight = any(f.op == "in" and f.said not in (DEFAULT, "in stock", "out of stock") and f.values and all(len(str(v).split()) >= 3 and 2 * len(f.said.split()) < len(str(v).split()) for v in f.values) for f in plan.filters)
+        if barred or slight:
+            return "handoff", [say("I can't confirm that from our records.")]
         if by_id:
             return "handoff", [say(f"I can't find {cond} in our records.")]
         return NONE, [say(f"No, nothing in our records matches {cond}." if cond else "There are no records of that.")]
@@ -186,7 +193,7 @@ def build(schema: Schema, plan: Plan, query: Query, rows: list, today=None) -> t
     if len(rows) == 1:
         sale = schema.tables[plan.entity].on_sale if plan.entity in schema.tables else None
         gone = sale and any(o.column is not None and o.column.key == f"{plan.entity}.{sale[0]}" and v is (not sale[1]) for v, o in zip(rows[0], outs))
-        lead = [say("Not right now. " if gone else "Yes. ")] if plan.op == "list" and any(f.said != DEFAULT for f in plan.filters) else []
+        lead = [say(f"On our list of {' '.join(schema.tables[plan.entity].tokens)}s: ")] if barred else [say("Not right now. " if gone else "Yes. ")] if plan.op == "list" and any(f.said != DEFAULT for f in plan.filters) else []
         return "answer", lead + row_parts(rows[0], outs) + [say(f"{extra_conditions(schema, plan, outs[0].column.key)}" if plan.op != "details" else ".")]
     limit = 12
     if not plan.asks and plan.op == "list" and not any(o.role == "ask" for o in outs):
