@@ -47,7 +47,7 @@ class NoModel(Exception):
 
 def ask(system: str, user: str, until: float) -> dict:
     """First model that answers with JSON. One that is out of allowance or failing rests; if all rest, wait for the first to come back."""
-    while True:
+    while enabled() and time.monotonic() < until:
         for url, key, m in providers():
             left = until - time.monotonic()
             if left < 1.5:
@@ -72,6 +72,7 @@ def ask(system: str, user: str, until: float) -> dict:
         if back + 3 > until:
             raise NoModel
         time.sleep(max(0.2, back - time.monotonic()))
+    raise NoModel
 
 
 # ---- what the model is told about the database
@@ -235,8 +236,7 @@ def run(dsn, sql):
     try:
         cur = conn.execute(sql)
         names = [d.name for d in cur.description]
-        rows = cur.fetchmany(61)
-        return names, rows
+        return names, [tuple(map(db.flat, r)) for r in cur.fetchmany(61)]
     except db.psycopg.Error as e:
         raise ValueError("the database refused it: " + str(e).split("\n")[0][:200]) from None
     finally:

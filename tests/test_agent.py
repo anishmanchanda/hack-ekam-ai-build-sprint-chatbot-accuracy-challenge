@@ -158,3 +158,26 @@ def test_lists_and_json_in_cells(server):
     finally:
         with psycopg.connect(dsn, autocommit=True, prepare_threshold=None) as c:
             c.execute("DROP TABLE odd")
+
+
+def test_no_model_set_falls_back_at_once(server, monkeypatch):
+    """Without a key the bot once waited for a model for ever."""
+    import time
+    for p in ("LLM", "LLM2", "LLM3"):
+        monkeypatch.delenv(f"{p}_API_KEY", raising=False)
+    t = time.monotonic()
+    text, _, trace = agent.answer(f"{server}/furniture", "How many products do you sell?", "nokey")
+    assert text and trace["by"] == "rules" and time.monotonic() - t < 5
+
+
+def test_models_that_all_fail_give_up_in_time(monkeypatch):
+    import time
+    monkeypatch.setenv("LLM_BASE_URL", "http://127.0.0.1:9")
+    monkeypatch.setenv("LLM_API_KEY", "x")
+    monkeypatch.setenv("LLM_MODEL", "a,b")
+    agent.resting.clear()
+    t = time.monotonic()
+    with pytest.raises(agent.NoModel):
+        agent.ask("s", "u", t + 4)
+    agent.resting.clear()
+    assert time.monotonic() - t < 5
