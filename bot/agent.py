@@ -16,6 +16,7 @@ import httpx
 import sqlglot
 from rapidfuzz import fuzz
 from sqlglot import exp
+from sqlglot.optimizer.scope import traverse_scope
 from wordfreq import zipf_frequency
 
 from . import db, engine, profile
@@ -190,49 +191,16 @@ def check(s: profile.Schema, sql: str, said: str) -> str:
     endless = re.search(r"\b(generate_series|repeat|lpad|rpad)\s*\(|\bwith recursive\b", tree.sql(dialect="postgres"), re.I)
     if endless:
         raise ValueError(f"{endless[0].strip(' (')} is not allowed")
-    ctes, used = {c.alias.lower() for c in tree.find_all(exp.CTE)}, {}
-    for t in tree.find_all(exp.Table):
-        if t.name.lower() in ctes and not t.db:
-            continue
-        hit = next((k for k, v in s.tables.items() if v.name.lower() == t.name.lower() and (not t.db or v.schema.lower() == t.db.lower())), None)
-        if not hit:
-            raise ValueError(f"there is no table {t.name}")
-        used[(t.alias or t.name).lower()] = hit
-    if any(isinstance(x, exp.Star) and not isinstance(x.parent, exp.Count) for x in tree.find_all(exp.Star)):
+    stars = [x for x in tree.find_all(exp.Star) if not isinstance(x.parent, exp.Count)]
+    if stars:
         raise ValueError("name the columns instead of using *")
-    for c in tree.find_all(exp.Column):
-        for alias, name in used.items():
-            col = next((v for k, v in s.tables[name].columns.items() if k.lower() == c.name.lower()), None)
-            if col and (not c.table or c.table.lower() == alias) and hidden(s.tables[name], col):
-                if c.table or not any(c.name.lower() in map(str.lower, s.tables[o].columns) and not hidden(s.tables[o], next(v for k, v in s.tables[o].columns.items() if k.lower() == c.name.lower())) for o in used.values()):
-                    raise ValueError(f"PRIVATE: {name}.{col.name} may not be used")
+    if any(a.args.get("columns") for a in tree.find_all(exp.TableAlias) if isinstance(a.parent, (exp.Table, exp.Subquery))):
+        raise ValueError("keep the real column names; don't rename them beside the table")
     said_numbers = set(re.findall(r"[a-z0-9][a-z0-9-]*\d[a-z0-9-]*|\d+", said.lower()))
-    settled = set()  # WITH parts already held to the customer's number; what joins to them by a number column is held to it too
-    for sel in sorted(tree.find_all(exp.Select), key=lambda x: not isinstance(x.parent, exp.CTE)):  # each part that reads customers' records must itself be tied to the number the customer gave
-        parts = [sel.args.get("from")] + (sel.args.get("joins") or [])
-        here = {used.get((t.alias or t.name).lower()) for p in parts if p for t in [p.this] if isinstance(t, exp.Table)}
-        if not here & s._records:
-            continue
-        where = sel.args.get("where")
-        joined = [j.args.get("on") for j in sel.args.get("joins") or [] if not j.side]
-        facts = [c for w in [where.this if where else None] + joined if w is not None for c in (w.flatten() if isinstance(w, exp.And) else [w])]
-        tied = any(is_given_number(s, used, c, said_numbers) or follows(s, used, c, settled) for c in facts)
-        if tied and isinstance(sel.parent, exp.CTE):
-            settled.add(sel.parent.alias.lower())
-        shown = any(col_table(s, used, c) in s._records for x in sel.expressions for c in x.find_all(exp.Column) if not c.find_ancestor(exp.AggFunc))
-        totals = all(isinstance(f, (exp.Count, exp.Sum, exp.Avg)) for f in sel.find_all(exp.AggFunc))  # string_agg or max would hand out single records
-        singled = any(col_table(s, used, c) in s._records and number_like(s, used, c) for c in (where.find_all(exp.Column) if where else []))
-        if not tied and (shown or singled or not totals or not any(x.find(exp.AggFunc) for x in sel.expressions)):
-            raise ValueError("PRIVATE: customers' records need the order, booking or similar number the customer gave, matched with = and joined by AND")
+    settled = set()  # subqueries and WITH parts whose customers' records are all held to a number the customer gave
+    for scope in traverse_scope(tree):
+        Part(s, scope).allow(said_numbers, settled)
     return tree.sql(dialect="postgres")
-
-
-def is_given_number(s, used, e, numbers):
-    """order_id = 1042, where the customer said 1042."""
-    e = e.unnest()
-    sides = [(e.this, [e.expression]), (e.expression, [e.this])] if isinstance(e, exp.EQ) else [(e.this, e.expressions)] if isinstance(e, exp.In) and e.expressions else []
-    sides = [(plain(c), [plain(v) for v in vals]) for c, vals in sides]
-    return any(isinstance(c, exp.Column) and is_number_column(s, used, c) and all(isinstance(v, exp.Literal) and str(v.this).lower() in numbers for v in vals) for c, vals in sides)
 
 
 def plain(e):
@@ -242,32 +210,127 @@ def plain(e):
     return e
 
 
-def follows(s, used, e, settled):
-    """o.order_id = items.order_id, where o is a WITH part already held to the customer's number."""
-    e = e.unnest()
-    if not isinstance(e, exp.EQ):
-        return False
-    a, b = plain(e.this), plain(e.expression)
-    return any(isinstance(x, exp.Column) and isinstance(y, exp.Column) and x.table.lower() in settled and is_number_column(s, used, y) for x, y in ((a, b), (b, a)))
+class Part:
+    """One SELECT with its own aliases. An alias means something else in the next SELECT, so nothing is shared between them."""
 
+    def __init__(self, s, scope):
+        self.s, self.scope, self.e = s, scope, scope.expression
+        self.src = {}  # alias -> name of a stored table, or the part it comes from
+        for alias, source in scope.sources.items():
+            self.src[alias.lower()] = self.stored(source) if isinstance(source, exp.Table) else source
 
-def number_like(s, used, c):
-    col = next((v for k, v in s.tables[col_table(s, used, c)].columns.items() if k.lower() == c.name.lower()), None)
-    return bool(col and (col.is_id or col.pk))
+    def stored(self, t):
+        hit = next((k for k, v in self.s.tables.items() if v.name.lower() == t.name.lower() and (not t.db or v.schema.lower() == t.db.lower())), None)
+        if not hit:
+            raise ValueError(f"there is no table {t.name}")
+        return hit
 
+    def column(self, c):
+        """(alias, table name or part, Column). Refuses anything it can't place, because an unplaced name can be a whole row."""
+        name, alias = c.name.lower(), c.table.lower()
+        at, up = self, self.scope
+        while True:
+            if alias in at.src or not alias:
+                for a, src in at.src.items():
+                    if alias and a != alias:
+                        continue
+                    if isinstance(src, str):
+                        col = next((v for k, v in self.s.tables[src].columns.items() if k.lower() == name), None)
+                        if col:
+                            return a, src, col
+                    elif name in {x.lower() for x in src.expression.named_selects}:
+                        return a, src, None
+                if alias:
+                    raise ValueError(f"there is no column {c.name} in {c.table}")
+            up = up.parent
+            if up is None:
+                break
+            at = Part(self.s, up)
+        if not alias and name in {x.lower() for x in self.e.named_selects} and c.find_ancestor(exp.Order, exp.Group, exp.Having):
+            return "", None, None  # ORDER BY the name given to an output
+        raise ValueError(f"there is no column {c.table + '.' if c.table else ''}{c.name}")
 
-def col_table(s, used, c):
-    if c.table:
-        return used.get(c.table.lower())
-    return next((n for n in used.values() if c.name.lower() in map(str.lower, s.tables[n].columns)), None)
+    def allow(self, numbers, settled):
+        if not isinstance(self.e, exp.Select):
+            if isinstance(self.e, exp.SetOperation) and all(id(x) in settled for x in (self.scope.union_scopes or [])):
+                settled.add(id(self.scope))
+            return
+        placed = [(c, self.column(c)) for c in self.scope.columns]
+        for c, (_, src, col) in placed:
+            if col and hidden(self.s.tables[src], col):
+                raise ValueError(f"PRIVATE: {src}.{col.name} may not be used")
+        used = {a for a, src in self.src.items() if a in {x.lower() for x in self.scope.selected_sources}}
+        mine = {a for a in used if self.src[a] in self.s._records} if used else set()
+        held = {a for a in used if not isinstance(self.src[a], str) and id(self.src[a]) in settled}
+        joins = self.e.args.get("joins") or []
+        where = self.e.args.get("where")
+        split = lambda w: list(w.flatten()) if isinstance(w, exp.And) else [w] if w is not None else []
+        firm = split(where.this if where else None) + [f for j in joins if not j.side for f in split(j.args.get("on"))]
+        for f in firm:
+            held |= self.given(f, numbers) & mine
+        links = [(a, b) for f in firm for a, b in self.link(f)] + [(b, a) for f in firm for a, b in self.link(f)]
+        for j in joins:
+            to = (j.this.alias_or_name or "").lower()
+            if j.side == "LEFT":  # a left join narrows only the table it brings in
+                links += [(a, b) if b == to else (b, a) for f in split(j.args.get("on")) for a, b in self.link(f) if to in (a, b)]
+            for name in j.args.get("using") or []:
+                pairs = [(a, to) for a in used if a != to and self.same(a, name.name, to, name.name)]
+                links += pairs + ([] if j.side else [(b, a) for a, b in pairs])
+        while more := {b for a, b in links if a in held and b not in held and self.opens(a, b)}:
+            held |= more
+        if mine <= held:
+            settled.add(id(self.scope))
+            return
+        loose = mine - held
+        sums = list(self.e.find_all(exp.AggFunc))
+        shown = any(src in self.s._records and a in loose and not c.find_ancestor(exp.AggFunc) for c, (a, src, _) in placed if a and not c.find_ancestor(exp.Where, exp.Join))
+        singled = any(a in loose and (col.is_id or col.pk or self.s.tables[src].person) for c, (a, src, col) in placed if col and c.find_ancestor(exp.Where))
+        if shown or singled or not sums or not all(isinstance(f, (exp.Count, exp.Sum, exp.Avg)) for f in sums):
+            raise ValueError("PRIVATE: customers' records need the order, booking or similar number the customer gave, matched with = and joined by AND")
 
+    def given(self, e, numbers):
+        """order_id = 1042, where the customer said 1042."""
+        e = e.unnest()
+        sides = [(e.this, [e.expression]), (e.expression, [e.this])] if isinstance(e, exp.EQ) else [(e.this, e.expressions)] if isinstance(e, exp.In) and e.expressions else []
+        out = set()
+        for c, vals in sides:
+            c, vals = plain(c), [plain(v) for v in vals]
+            if isinstance(c, exp.Column) and all(isinstance(v, exp.Literal) and str(v.this).lower() in numbers for v in vals):
+                a, src, col = self.column(c)
+                if col and src in self.s._records and self.leads(src, col):
+                    out.add(a)
+        return out
 
-def is_number_column(s, used, c):
-    t = col_table(s, used, c)
-    col = t in s._records and next((v for k, v in s.tables[t].columns.items() if k.lower() == c.name.lower()), None)
-    # order_items.order_id leads to one order; orders.customer_id leads to everything a person bought
-    up = next((e.parent for e in s.edges if col and e.child == t and e.child_cols == [col.name]), None)
-    return bool(col and (col.unique or col.pk or up in s._records and not s.tables[up].person))
+    def leads(self, src, col):
+        """order_items.order_id leads to one order; orders.customer_id leads to everything a person bought."""
+        up = next((e.parent for e in self.s.edges if e.child == src and e.child_cols == [col.name]), None)
+        return bool(col.unique or col.pk or up in self.s._records and not self.s.tables[up].person)
+
+    def link(self, e):
+        e = e.unnest()
+        if not isinstance(e, exp.EQ):
+            return []
+        a, b = plain(e.this), plain(e.expression)
+        if not isinstance(a, exp.Column) or not isinstance(b, exp.Column):
+            return []
+        (x, sx, cx), (y, sy, cy) = self.column(a), self.column(b)
+        return [(x, y)] if x != y and x in self.src and y in self.src and self.same(x, a.name, y, b.name) else []
+
+    def same(self, a, ca, b, cb):
+        """Do these two columns hold the key that joins the two tables? Sharing a stylist or a book does not count."""
+        A, B = self.src.get(a), self.src.get(b)
+        if isinstance(A, str) and isinstance(B, str):
+            return any({(e.child, e.child_cols[0].lower()), (e.parent, e.parent_cols[0].lower())} == {(A, ca.lower()), (B, cb.lower())} for e in self.s.edges if len(e.child_cols) == 1)
+        t, name = (B, cb) if isinstance(B, str) else (A, ca)
+        col = isinstance(t, str) and next((v for k, v in self.s.tables[t].columns.items() if k.lower() == name.lower()), None)
+        return bool(col and t in self.s._records and self.leads(t, col))
+
+    def opens(self, a, b):
+        """From an order to its lines or its customer, but never from a person to all of their orders."""
+        A, B = self.src[a], self.src[b]
+        if isinstance(A, str) and self.s.tables[A].person and isinstance(B, str):
+            return any(e.child == A and e.parent == B for e in self.s.edges)
+        return True
 
 
 def run(dsn, sql):
