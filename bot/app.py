@@ -5,6 +5,7 @@ import hmac
 import ipaddress
 import logging
 import os
+import re
 import socket
 import threading
 import time
@@ -18,7 +19,9 @@ from fastapi import FastAPI, Header, HTTPException
 from fastapi.exceptions import RequestValidationError
 from fastapi.responses import FileResponse, JSONResponse
 from psycopg.conninfo import conninfo_to_dict
-from pydantic import BaseModel, Field, SecretStr
+from typing import Annotated
+
+from pydantic import BaseModel, BeforeValidator, Field, SecretStr
 
 from . import agent, db, engine, profile
 
@@ -53,10 +56,15 @@ class ConnectIn(BaseModel):
     db_url: SecretStr = Field(max_length=2000)
 
 
+def text_up_to(n):
+    """A number, nothing or a very long text is still a customer waiting for a reply, so it is not refused."""
+    return Annotated[str, BeforeValidator(lambda v: "" if v is None else str(v).replace("\x00", " ")[:n])]
+
+
 class ChatIn(BaseModel):
     source_id: str = Field(max_length=6000)
-    session_id: str = Field("", max_length=300)
-    message: str = Field(max_length=8000)
+    session_id: text_up_to(300) = ""
+    message: text_up_to(8000) = ""
 
 
 @app.exception_handler(RequestValidationError)
@@ -67,7 +75,7 @@ async def bad_request(_, e):
 
 def reachable(dsn):
     """On the public server, refuse addresses inside our own network."""
-    if not dsn.strip().startswith(("postgresql://", "postgres://")):
+    if not re.match(r"\s*postgres(ql)?(\+\w+)?://", dsn):
         raise HTTPException(422, "db_url must be a postgresql:// address")
     if os.getenv("PUBLIC_ONLY"):
         try:

@@ -241,3 +241,21 @@ def test_a_wrong_key_does_not_keep_customers_waiting(monkeypatch):
         agent.ask("s", "u", t + 20)
     agent.resting.clear()
     assert time.monotonic() - t < 1
+
+
+def test_odd_requests_still_get_a_reply(server, monkeypatch):
+    from bot.app import app
+    monkeypatch.delenv("LLM_API_KEY", raising=False)
+    c = TestClient(app)
+    sid = c.post("/connect", json={"db_url": f"{server}/furniture".replace("postgresql://", "postgresql+psycopg2://")}).json()["source_id"]
+    for body in ({"session_id": 7, "message": "hi"}, {"session_id": None, "message": None}, {"message": "x" * 20000}, {"session_id": "a", "message": "\x00\U0001f44d"}):
+        r = c.post("/chat", json={"source_id": sid, **body})
+        assert r.status_code == 200 and 0 < len(r.json()["answer"]) <= 1000 and isinstance(r.json()["handoff"], bool)
+
+
+def test_no_session_id_means_no_shared_memory(shop, model):
+    dsn, _ = shop
+    model({"handoff": False, "why": "", "sql": []}, {"answer": "Hello! How can I help?", "handoff": False})
+    before = len(agent.sessions.d)
+    agent.answer(dsn, "hello", "")
+    assert len(agent.sessions.d) == before

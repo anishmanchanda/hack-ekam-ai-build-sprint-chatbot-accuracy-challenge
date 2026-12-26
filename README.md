@@ -26,7 +26,7 @@ cp .env.example .env    # any OpenAI-compatible provider
 
 ## Results and limits
 
-153 automated tests pass (`./test.sh`). The model path has only been tried on part of the official practice questions so far, so no accuracy figure is claimed yet.
+155 automated tests pass (`./test.sh`). The model path has only been tried on part of the official practice questions so far, so no accuracy figure is claimed yet.
 
 Free model limits slow it down under heavy load.
 
