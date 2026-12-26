@@ -266,3 +266,18 @@ def test_reads_the_json_a_model_ends_with():
     assert agent.last_object('Notes {a}. {"answer": "It is {open}.", "handoff": true}')["handoff"] is True
     with pytest.raises(ValueError):
         agent.last_object("sorry")
+
+
+def test_an_overloaded_model_is_left_alone_longer_each_time(monkeypatch):
+    import time
+    for k, v in (("LLM_BASE_URL", "http://127.0.0.1:9"), ("LLM_API_KEY", "x"), ("LLM_MODEL", "a")):
+        monkeypatch.setenv(k, v)
+    agent.resting.clear(), agent.failed.clear()
+    rests = []
+    for _ in range(3):
+        agent.resting.clear()
+        with pytest.raises(agent.NoModel):
+            agent.ask("s", "u", time.monotonic() + 3)
+        rests.append(agent.resting["a"] - time.monotonic())
+    agent.resting.clear(), agent.failed.clear()
+    assert rests[0] < 7 < rests[1] < 13 < rests[2]

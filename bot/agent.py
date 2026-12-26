@@ -27,6 +27,7 @@ TEAM = "A team member will help you with this."
 IST = dt.timezone(dt.timedelta(hours=5, minutes=30))
 client = httpx.Client(timeout=15, limits=httpx.Limits(max_connections=40))
 resting: dict[str, float] = {}  # model -> time it may be asked again
+failed: dict[str, int] = {}  # model -> failures in a row
 
 
 def providers():
@@ -81,10 +82,13 @@ def ask(system: str, user: str, until: float) -> dict:
                     log.warning("model %s refused the request: %s", m, r.status_code)
                     continue
                 r.raise_for_status()
-                return last_object(r.json()["choices"][0]["message"]["content"])
+                got = last_object(r.json()["choices"][0]["message"]["content"])
+                failed.pop(m, None)
+                return got
             except (httpx.HTTPError, KeyError, ValueError, TypeError) as e:
                 log.warning("model %s failed: %s", m, type(e).__name__)
-                resting[m] = time.monotonic() + 5
+                failed[m] = failed.get(m, 0) + 1  # an overloaded model is left alone longer each time, so customers don't queue for it
+                resting[m] = time.monotonic() + min(120, 3 * 2 ** failed[m])
         back = min((resting.get(m, 0) for _, _, m in providers()), default=0)
         if back + 3 > until:
             raise NoModel
