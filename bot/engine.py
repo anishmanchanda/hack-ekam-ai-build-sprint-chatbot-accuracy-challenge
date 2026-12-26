@@ -130,7 +130,7 @@ def execute(dsn, schema, plan: Plan, message) -> Answer:
         if kind2 == "answer":
             query, rows, kind, parts, plan = q2, rows2, kind2, parts2, asked
             if plan.op in ("lookup", "details"):
-                parts = parts + [reply.say(" Please note that our records mark this as no longer offered.")]
+                parts = [reply.say("Our records mark this as closed or no longer offered. Its details on record: ")] + parts
             else:
                 kind = reply.NONE
                 parts = [reply.say("No, not at the moment. Our records mark it as no longer offered: ")] + [p for p in parts if p.get("text") != "Yes. "]

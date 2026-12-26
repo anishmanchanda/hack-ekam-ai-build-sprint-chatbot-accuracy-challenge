@@ -165,7 +165,7 @@ def test_the_same_facts_kept_another_way(server, ask, way):
     assert "7" in go("how many cakes do you have").facts
     gone = go("do you have mango delight")
     assert gone.kind == "none" and "no longer offered" in gone.text
-    assert "no longer offered" in go("mango delight price").text
+    assert go("mango delight price").text.startswith("Our records mark this as closed or no longer offered")  # before the price, not after it
     assert phone in go("kothrud outlet phone number").text
 
 

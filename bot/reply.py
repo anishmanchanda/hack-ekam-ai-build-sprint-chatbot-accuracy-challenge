@@ -198,7 +198,9 @@ def build(schema: Schema, plan: Plan, query: Query, rows: list, today=None) -> t
     limit = 12
     if not plan.asks and plan.op == "list" and not any(o.role == "ask" for o in outs):
         limit = 25
-    lead = [say("I found "), cell(n, Out("count", None)), say(f"{tail}: ")]
+    # two branches of one name are one line here, so 30 names is not 30 hospitals
+    names = [o.role for o in outs if o.role != "rows"] == ["label"] and not outs[0].column.unique
+    lead = [say("I found "), cell(n, Out("count", None)), say(f"{' different names' if names else ''}{tail}: ")]
     return "answer", lead + join([row_parts(r, outs, with_titles=True) for r in rows[:limit]], "; ") + [say("; and more." if n > limit else ".")]
 
 
