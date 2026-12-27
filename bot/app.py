@@ -52,7 +52,7 @@ ROOT = Path(__file__).resolve().parent.parent
 SEAL = Fernet(base64.urlsafe_b64encode(hashlib.sha256((os.getenv("SOURCE_SECRET") or os.urandom(32).hex()).encode()).digest()))
 
 
-CONNECT_WAIT = 50  # seconds; the contest allows 60
+CONNECT_WAIT, CHAT_WAIT = 50, 27  # seconds; the contest allows 60 and 30
 
 
 class ConnectIn(BaseModel):
@@ -117,7 +117,13 @@ def chat(body: ChatIn):
         dsn = SEAL.decrypt(body.source_id.encode()).decode()
     except InvalidToken:
         return {"answer": "I can't reach our records right now. " + agent.TEAM, "handoff": True}
-    text, off, _ = agent.answer(dsn, body.message, body.session_id)
+    got = []
+    work = threading.Thread(target=lambda: got.append(agent.answer(dsn, body.message, body.session_id)), daemon=True)
+    work.start()
+    work.join(CHAT_WAIT)  # agent.answer keeps its own time; this is for a database that does not answer
+    if not got:
+        return {"answer": "I can't confirm that right now. " + agent.TEAM, "handoff": True}
+    text, off, _ = got[0]
     return {"answer": text, "handoff": bool(off)}
 
 

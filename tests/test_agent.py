@@ -401,3 +401,6 @@ def test_a_giant_database_does_not_hold_up_connect(monkeypatch):
     t = time.time()
     r = TestClient(app.app).post("/connect", json={"db_url": "postgresql://demo@127.0.0.1:1/x"})
     assert r.status_code == 200 and r.json()["source_id"] and time.time() - t < 2
+    monkeypatch.setattr(app, "CHAT_WAIT", 0.2)
+    t, said = time.time(), TestClient(app.app).post("/chat", json={"source_id": r.json()["source_id"], "session_id": "g", "message": "hi"}).json()
+    assert said["handoff"] and time.time() - t < 2
