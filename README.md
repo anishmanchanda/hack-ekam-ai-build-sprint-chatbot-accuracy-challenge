@@ -26,7 +26,7 @@ cp .env.example .env    # any OpenAI-compatible provider
 
 ## Results and limits
 
-179 automated tests pass.
+180 automated tests pass.
 
 On 27 Dec 2026 Claude read the replies to the 30 practice questions against the organisers' answers: all agree, though 20 and 21 leave out a detail. Median 2.0 s, slowest 11.6 s ([replies](evaluation/practice_run.json)). Not a blind score: we had fixed faults these questions showed. One run earlier, busy models caused one needless hand-off.
 

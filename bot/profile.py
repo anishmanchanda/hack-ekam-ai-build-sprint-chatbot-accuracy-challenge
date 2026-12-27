@@ -3,6 +3,7 @@ import datetime as dt
 import json
 import logging
 import re
+import threading
 import time
 from collections import deque
 from dataclasses import dataclass, field
@@ -629,14 +630,21 @@ def records(s: Schema) -> set:
     return own | people
 
 
+_reading: dict[str, threading.Lock] = {}
+
+
 def get(dsn: str, fresh=False) -> Schema:
     k = db.key(dsn)
-    hit = _cache.get(k)
-    if hit and not fresh and time.time() - hit[0] < TTL:
-        return hit[1]
-    s = learn(dsn)
-    _cache[k] = (time.time(), s)
-    return s
+    asked = time.time()
+    fits = lambda: (hit := _cache.get(k)) and (hit[0] >= asked or not fresh and time.time() - hit[0] < TTL) and hit[1]
+    if s := fits():
+        return s
+    with _reading.setdefault(k, threading.Lock()):  # one read of a database serves everyone who is waiting for it
+        if s := fits():
+            return s
+        s = learn(dsn)
+        _cache[k] = (time.time(), s)
+        return s
 
 
 def forget(dsn: str):

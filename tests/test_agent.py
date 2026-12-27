@@ -404,3 +404,16 @@ def test_a_giant_database_does_not_hold_up_connect(monkeypatch):
     monkeypatch.setattr(app, "CHAT_WAIT", 0.2)
     t, said = time.time(), TestClient(app.app).post("/chat", json={"source_id": r.json()["source_id"], "session_id": "g", "message": "hi"}).json()
     assert said["handoff"] and time.time() - t < 2
+
+
+def test_customers_who_arrive_together_share_one_read(monkeypatch):
+    import time
+    from concurrent.futures import ThreadPoolExecutor
+    from bot import profile
+    reads = []
+    monkeypatch.setattr(profile, "learn", lambda dsn: (reads.append(dsn), time.sleep(0.3), object())[2])
+    with ThreadPoolExecutor(20) as pool:
+        got = list(pool.map(lambda _: profile.get("postgresql://x@h/together"), range(20)))
+    assert len(reads) == 1 and len(set(map(id, got))) == 1
+    profile.get("postgresql://x@h/together", fresh=True)
+    assert len(reads) == 2
