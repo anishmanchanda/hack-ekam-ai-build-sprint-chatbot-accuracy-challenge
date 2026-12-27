@@ -345,3 +345,47 @@ def test_second_round_of_attacks_on_the_gate(shop):
     for good in ("SELECT name FROM stores WHERE id IN (SELECT store_id FROM inventory WHERE quantity > 0)",
                  "SELECT p.name, x.n FROM products p CROSS JOIN LATERAL (SELECT count(*) AS n FROM product_variants v WHERE v.product_id = p.id) x ORDER BY x.n DESC"):
         assert agent.check(s, good, "what do you have")
+
+
+def test_an_empty_or_zero_result_is_followed_by_alternatives(shop, model):
+    H = [["name", "stock_qty"]]
+    assert agent.short_of(shop[1], H, [[]]) and agent.short_of(shop[1], H, [[("Sofa", 0), ("Bed", 0)]]) and not agent.short_of(shop[1], H, [[("Sofa", 0), ("Bed", 4)]]) and not agent.short_of(shop[1], [["plan", "copay_pct"]], [[("Gold", 0)]])
+    none, some = {"sql": ["SELECT name FROM products WHERE name = 'No such thing'"]}, {"sql": ["SELECT name FROM products ORDER BY name LIMIT 2"]}
+    seen = []
+    left = model(none, some, lambda user: seen.append(user) or {"answer": "We don't have that one.", "handoff": False})
+    text, off, trace = agent.answer(shop[0], "do you have it", "alt")
+    assert text == "We don't have that one." and not off and not left and len(trace["sql"]) == 2 and "for alternatives" in seen[0]
+    left = model(some, {"answer": "Yes.", "handoff": False})  # something came back, so no extra call
+    assert agent.answer(shop[0], "what do you have", "alt2")[0] == "Yes." and not left
+    left = model(none, agent.NoModel(), {"answer": "We don't have that one.", "handoff": False})
+    assert agent.answer(shop[0], "do you have it", "alt3")[2]["by"] == "model"
+
+
+def test_a_reply_that_passes_the_customer_on_is_marked_as_a_hand_off(shop, model):
+    model({"sql": [], "handoff": False, "answer": "I do not have information about that. A team member will help you."})
+    assert agent.answer(shop[0], "is there wifi", "flag")[1] is True
+    model({"sql": [], "handoff": False, "answer": "Hello, how can I help?"})
+    assert agent.answer(shop[0], "hi", "flag2")[1] is False
+
+
+def test_a_closed_place_is_shown_as_closed(server):
+    dsn = f"{server}/bakery"
+    s = agent.prepare(dsn)
+    name, t = next((n, t) for n, t in s.tables.items() if t.live and n not in s._records and not t.person)
+    other = next(c for c in t.columns if c != t.live[0])
+    sql, heads = agent.reveal(s, agent.check(s, f'SELECT x."{other}" FROM "{name}" x', ""))
+    assert t.live[0] in sql and len(heads) == 1 and "offered now only if" in heads[0]
+    assert agent.run(dsn, sql, heads)[0] == [other, heads[0]]
+    assert t.live[1] is True and agent.gone(s, heads[0], False) and not agent.gone(s, t.live[0], 1) and not agent.gone(s, other, False)
+    assert agent.short_of(s, [[other, heads[0]]], [[("x", False)]]) and not agent.short_of(s, [[other, heads[0]]], [[("x", False), ("y", True)]])
+    for q in (f'SELECT count(*) FROM "{name}"', f'SELECT DISTINCT "{other}" FROM "{name}"', f'SELECT "{t.live[0]}" FROM "{name}"'):
+        assert agent.reveal(s, q) == (q, [])
+
+
+def test_column_names_are_evidence_for_units_and_name_no_thing():
+    plans = [("Parivar", "Private room", "5, 10, 25", "50000", "24"), ("Navjeevan", "No limit", "10, 100", "75000", "36")]
+    heads = "plan_name | room_rent_limit | sum_insured_lakh | maternity_limit | wait_months"
+    ask = lambda a: agent.problems(a, plans, ["maternity?"], None, [plans], heads)
+    assert not ask("Parivar has a maternity limit of Rs 50,000 after 24 months.") and not ask("Parivar can be taken for 5, 10 or 25 lakh.")
+    assert ask("Parivar has a maternity limit of Rs 75,000.") and ask("Parivar can be taken for 60 lakh.")
+    assert not agent.problems("Rs 30 for each extra 500 g.", [("Rs. 30/-",)], [], None, None, "addl_per_500g") and agent.problems("Rs 30 for each extra 500 g.", [("Rs. 30/-",)], [], None)

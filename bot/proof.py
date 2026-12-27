@@ -226,9 +226,9 @@ def figure_of(v):
     return Decimal(str(v)).normalize() if numeric(v) else db.text_number(v).normalize() if isinstance(v, str) and db.text_number(v) is not None else None
 
 
-def misplaced(answer, tables, known):
+def misplaced(answer, tables, known, labels=frozenset()):
     """Figures, dates and times that are in the data, but not for the thing the sentence names: '18 at Koramangala' when the 18 are at Anna Nagar.
-    In a sentence about several things, each part that names one of them is held to that one."""
+    In a sentence about several things, each part that names one of them is held to that one. A word of a column's name (labels) names no thing: 'a limit of 50,000' is not about the plan with 'No limit'."""
     bad, today = [], now_date()
     held = []  # per table: per row, the figures, dates and times in it; per column, its texts and the words that tell them apart
     for t in tables:
@@ -236,7 +236,7 @@ def misplaced(answer, tables, known):
         for i in range(len(t[0]) if t else 0):
             vals = {r[i] for r in t if isinstance(r[i], str) and len(r[i]) < 60 and r[i].lower() not in ("yes", "no", "none", "true", "false")}
             toks = {v: {w.rstrip("s") for w in re.findall(r"[a-z0-9]{3,}", v.lower())} for v in vals}
-            names[i] = {v: ({x for x in w if not x.isdigit() and sum(x in o for o in toks.values()) == 1}, re.compile(rf"(?<!\w){re.escape(v.lower())}(?!\w)")) for v, w in toks.items()}
+            names[i] = {v: ({x for x in w if not x.isdigit() and x not in labels and x + "s" not in labels and sum(x in o for o in toks.values()) == 1}, re.compile(rf"(?<!\w){re.escape(v.lower())}(?!\w)")) for v, w in toks.items()}
         held.append((t, names, [({figure_of(v) for v in r} - {None}, *moments(r)) for r in t]))
 
     def named(part, names, dates):
@@ -290,7 +290,10 @@ def misplaced(answer, tables, known):
     return bad
 
 
-def problems(answer, rows, texts, s, tables=None):
+def problems(answer, rows, texts, s, tables=None, heads=""):
+    """heads: the names of the columns the rows came from. They hold units, such as per_500g and sum_insured_lakh."""
+    heads = heads.replace("_", " ").lower()
+    texts = texts + [heads] if heads else texts
     paise = [(c.low, c.high) for t in (s.tables.values() if s else ()) for c in t.columns.values() if c.scale and float(c.scale) == 0.01 and c.low is not None]
     if paise:
         rupees = lambda t: [tuple(r) + tuple(Decimal(v) / 100 if type(v) is int and any(a <= v <= b for a, b in paise) else None for v in r) for r in t]
@@ -335,8 +338,8 @@ def problems(answer, rows, texts, s, tables=None):
             unit = TIMES[k[1].lower()]
             v, near = n * unit, min(Decimal(unit) / 2 / 10 ** len(m[0].partition(".")[2]), n * unit / 40)
             hit = next((x for x in base if abs(x - v) <= near), v if v.normalize() in made else None)
-            if hit is not None:
-                fine.add(hit)
+            if hit is not None or n in e.own and re.search(rf"\b{k[1]}s?\b", heads, re.I):  # 25, in a column counted in lakh
+                fine.add(v if hit is None else hit)
             else:
                 bad.append((m[0], v.normalize(), True))
             continue
@@ -373,7 +376,7 @@ def problems(answer, rows, texts, s, tables=None):
         fine |= {x[1] for x in right}
         bad = [x for x in bad if x not in right]
     bad = [x[0] for x in bad]
-    bad += misplaced(answer, tables if tables is not None else [rows], {f[2] for t in texts for f in figures(t)})
+    bad += misplaced(answer, tables if tables is not None else [rows], {f[2] for t in texts for f in figures(t)}, set(re.findall(r"[a-z0-9]+", heads)))
     for m in re.finditer(r"[A-Z][a-z]{2,}", answer):
         w, start = m[0].lower(), m.start() == 0 or re.search(r"(?<!Dr)(?<!Mr)(?<!Ms)(?<!Mrs)[.!?]\s+$", answer[:m.start()])
         if w not in known and w.rstrip("s") not in known and not (start and w in OPENERS) and zipf_frequency(w, "en") < (3.0 if start else 4.2) and not re.match(r"jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec|mon|tue|wed|thu|fri|sat|sun", w):
