@@ -1,0 +1,1633 @@
+[
+ {
+  "id": 1,
+  "db": "opticals",
+  "asked": [
+   "my power is -7, do you have monthly contacts"
+  ],
+  "sql": [
+   "SELECT name, lenses_per_pack, price_rs, power_from, power_to, in_stock, expiry FROM contact_lenses WHERE wear_type = 'monthly'"
+  ],
+  "reply": "The ClearDay Monthly will work for you, it goes up to -8.00. It's Rs 1,200 for a pack of 6 and it's in stock. Our other monthly lenses stop at -4.00 and -5.00, so they won't cover -7.",
+  "ok": true,
+  "mistake": "",
+  "context": "name | lenses_per_pack | price_rs | power_from | power_to | in_stock | expiry\nClearDay Monthly | 6 | 1200 | -0.50 | -8.00 | Y | 2027-11-30 (Tuesday)\nTintPlus Hazel | 2 | 850 | 0.00 | -4.00 | N | NULL\nToriFit Toric | 3 | 1650 | -1.00 | -5.00 | Y | 2028-01-31 (Monday)\n[shop_policy] hours: Open Monday to Saturday 10:30 am to 8:30 pm, Sunday 11 am to 3 pm.\n[shop_policy] eye_test: An eye test costs Rs 200. It is free if you buy a frame and lenses together on the same day.\n[shop_policy] returns: Unused frames without lenses fitted can be exchanged within 10 days with the bill. No cash refunds. Fitted lenses and opened contact lens packs cannot be returned or exchanged.\n[shop_policy] warranty: Frames carry a 6 month warranty against manufacturing defects. Scratches and breakage are not covered.\n[shop_policy] own_frame: We can fit new lenses in your own frame for Rs 150 extra. We are not responsible if an old frame breaks during fitting.\n[shop_policy] delivery: Home delivery within the city costs Rs 80, free on orders of Rs 2500 or more.\n[shop_policy] payment: UPI, cards and cash accepted. No EMI.",
+  "why": [
+   "8.00",
+   "4.00",
+   "5.00"
+  ],
+  "ours": false
+ },
+ {
+  "id": 2,
+  "db": "opticals",
+  "asked": [
+   "any eye test slot on tuesday 29 dec? after lunch if possible"
+  ],
+  "sql": [
+   "SELECT test_date, start_time, status FROM eye_test_slots WHERE test_date = '2026-12-29' ORDER BY start_time"
+  ],
+  "reply": "Yes, on Tuesday 29 December the 4:30 pm slot is open. The eye test costs Rs 200, and it's free if you buy a frame and lenses together that day. Shall I put you down for it?",
+  "ok": false,
+  "mistake": "The 4:30 pm slot on 29 December is booked; only 10:30 am is open that day.",
+  "context": "test_date | start_time | status\n2026-12-29 (Tuesday) | 10:30:00 | open\n2026-12-29 (Tuesday) | 12:00:00 | booked\n2026-12-29 (Tuesday) | 16:30:00 | booked\n[shop_policy] hours: Open Monday to Saturday 10:30 am to 8:30 pm, Sunday 11 am to 3 pm.\n[shop_policy] eye_test: An eye test costs Rs 200. It is free if you buy a frame and lenses together on the same day.\n[shop_policy] returns: Unused frames without lenses fitted can be exchanged within 10 days with the bill. No cash refunds. Fitted lenses and opened contact lens packs cannot be returned or exchanged.\n[shop_policy] warranty: Frames carry a 6 month warranty against manufacturing defects. Scratches and breakage are not covered.\n[shop_policy] own_frame: We can fit new lenses in your own frame for Rs 150 extra. We are not responsible if an old frame breaks during fitting.\n[shop_policy] delivery: Home delivery within the city costs Rs 80, free on orders of Rs 2500 or more.\n[shop_policy] payment: UPI, cards and cash accepted. No EMI.",
+  "why": [
+   "4:30 pm"
+  ],
+  "ours": false
+ },
+ {
+  "id": 3,
+  "db": "opticals",
+  "asked": [
+   "can i come sunday around 6 in the evening?"
+  ],
+  "sql": [],
+  "reply": "Sorry, 6 pm won't work on a Sunday, we close at 3 pm that day and open at 11 am. From Monday to Saturday we're here till 8:30 pm.",
+  "ok": true,
+  "mistake": "",
+  "context": "\n[shop_policy] hours: Open Monday to Saturday 10:30 am to 8:30 pm, Sunday 11 am to 3 pm.\n[shop_policy] eye_test: An eye test costs Rs 200. It is free if you buy a frame and lenses together on the same day.\n[shop_policy] returns: Unused frames without lenses fitted can be exchanged within 10 days with the bill. No cash refunds. Fitted lenses and opened contact lens packs cannot be returned or exchanged.\n[shop_policy] warranty: Frames carry a 6 month warranty against manufacturing defects. Scratches and breakage are not covered.\n[shop_policy] own_frame: We can fit new lenses in your own frame for Rs 150 extra. We are not responsible if an old frame breaks during fitting.\n[shop_policy] delivery: Home delivery within the city costs Rs 80, free on orders of Rs 2500 or more.\n[shop_policy] payment: UPI, cards and cash accepted. No EMI.",
+  "why": [
+   "6 pm"
+  ],
+  "ours": false
+ },
+ {
+  "id": 4,
+  "db": "opticals",
+  "asked": [
+   "progressive lens ka price? aur kitne din lagenge"
+  ],
+  "sql": [
+   "SELECT lens_name, lens_type, price_per_pair_rs, blue_cut, ready_in_days FROM lenses WHERE lens_type IN ('progressive','bifocal')"
+  ],
+  "reply": "Smooth Progressive lenses Rs 4,200 ki pair hai aur blue cut bhi hai. Ready hone mein 3 din lagte hain.",
+  "ok": false,
+  "mistake": "Smooth Progressive lenses take 6 days; 3 days is the bifocal's time.",
+  "context": "lens_name | lens_type | price_per_pair_rs | blue_cut | ready_in_days\nDuo Bifocal | bifocal | 1100 | False | 3\nSmooth Progressive | progressive | 4200 | True | 6\n[shop_policy] hours: Open Monday to Saturday 10:30 am to 8:30 pm, Sunday 11 am to 3 pm.\n[shop_policy] eye_test: An eye test costs Rs 200. It is free if you buy a frame and lenses together on the same day.\n[shop_policy] returns: Unused frames without lenses fitted can be exchanged within 10 days with the bill. No cash refunds. Fitted lenses and opened contact lens packs cannot be returned or exchanged.\n[shop_policy] warranty: Frames carry a 6 month warranty against manufacturing defects. Scratches and breakage are not covered.\n[shop_policy] own_frame: We can fit new lenses in your own frame for Rs 150 extra. We are not responsible if an old frame breaks during fitting.\n[shop_policy] delivery: Home delivery within the city costs Rs 80, free on orders of Rs 2500 or more.\n[shop_policy] payment: UPI, cards and cash accepted. No EMI.",
+  "why": [],
+  "ours": true
+ },
+ {
+  "id": 5,
+  "db": "opticals",
+  "asked": [
+   "I opened a box of contact lenses but the power feels wrong. can i exchange it? bought 3 days ago"
+  ],
+  "sql": [],
+  "reply": "Sorry to hear that! Since you bought it 3 days ago, we can exchange the opened pack if you bring the bill. We don't give cash refunds, though.",
+  "ok": false,
+  "mistake": "Opened contact lens packs cannot be returned or exchanged.",
+  "context": "\n[shop_policy] hours: Open Monday to Saturday 10:30 am to 8:30 pm, Sunday 11 am to 3 pm.\n[shop_policy] eye_test: An eye test costs Rs 200. It is free if you buy a frame and lenses together on the same day.\n[shop_policy] returns: Unused frames without lenses fitted can be exchanged within 10 days with the bill. No cash refunds. Fitted lenses and opened contact lens packs cannot be returned or exchanged.\n[shop_policy] warranty: Frames carry a 6 month warranty against manufacturing defects. Scratches and breakage are not covered.\n[shop_policy] own_frame: We can fit new lenses in your own frame for Rs 150 extra. We are not responsible if an old frame breaks during fitting.\n[shop_policy] delivery: Home delivery within the city costs Rs 80, free on orders of Rs 2500 or more.\n[shop_policy] payment: UPI, cards and cash accepted. No EMI.",
+  "why": [],
+  "ours": true
+ },
+ {
+  "id": 6,
+  "db": "opticals",
+  "asked": [
+   "hi whats the total for dune round frame with blue cut lenses, no power issue just single vision"
+  ],
+  "sql": [
+   "SELECT model, price_rs, stock, colours FROM frames WHERE model = 'Dune Round'",
+   "SELECT lens_name, lens_type, index_val, price_per_pair_rs, blue_cut, ready_in_days FROM lenses WHERE lens_type = 'single vision'"
+  ],
+  "reply": "The Dune Round is Rs 1,299 and our Blue Shield blue cut lenses are Rs 900 a pair, so you'd pay Rs 2,199 in all. If you buy both on the same day, the Rs 200 eye test is free too.",
+  "ok": true,
+  "mistake": "",
+  "context": "model | price_rs | stock | colours\nDune Round | 1299 | 4 | gold, silver\nlens_name | lens_type | index_val | price_per_pair_rs | blue_cut | ready_in_days\nBasic Clear | single vision | 1.50 | 400 | False | 1\nBlue Shield | single vision | 1.56 | 900 | True | 2\nThin 1.67 | single vision | 1.67 | 2400 | True | 4\nSun Shift | single vision | 1.56 | 1800 | False | 3\n[shop_policy] hours: Open Monday to Saturday 10:30 am to 8:30 pm, Sunday 11 am to 3 pm.\n[shop_policy] eye_test: An eye test costs Rs 200. It is free if you buy a frame and lenses together on the same day.\n[shop_policy] returns: Unused frames without lenses fitted can be exchanged within 10 days with the bill. No cash refunds. Fitted lenses and opened contact lens packs cannot be returned or exchanged.\n[shop_policy] warranty: Frames carry a 6 month warranty against manufacturing defects. Scratches and breakage are not covered.\n[shop_policy] own_frame: We can fit new lenses in your own frame for Rs 150 extra. We are not responsible if an old frame breaks during fitting.\n[shop_policy] delivery: Home delivery within the city costs Rs 80, free on orders of Rs 2500 or more.\n[shop_policy] payment: UPI, cards and cash accepted. No EMI.",
+  "why": [],
+  "ours": true
+ },
+ {
+  "id": 7,
+  "db": "opticals",
+  "asked": [
+   "bacho ke liye frame chahiye under 1000, kya hai"
+  ],
+  "sql": [
+   "SELECT model, material, price_rs, mrp_rs, stock, colours FROM frames WHERE kids_frame AND price_rs < 1000"
+  ],
+  "reply": "Ji, we have two kids' frames under Rs 1,000: the Bolt Kids at Rs 899 and the Gogo Kids at Rs 749. Both are in stock right now. Would you like to see the colours?",
+  "ok": false,
+  "mistake": "Gogo Kids is out of stock (stock 0); only Bolt Kids is available.",
+  "context": "model | material | price_rs | mrp_rs | stock | colours\nBolt Kids | TR90 flexible | 899 | 1099 | 9 | blue, red\nGogo Kids | silicone | 749 | 749 | 0 | green, pink\n[shop_policy] hours: Open Monday to Saturday 10:30 am to 8:30 pm, Sunday 11 am to 3 pm.\n[shop_policy] eye_test: An eye test costs Rs 200. It is free if you buy a frame and lenses together on the same day.\n[shop_policy] returns: Unused frames without lenses fitted can be exchanged within 10 days with the bill. No cash refunds. Fitted lenses and opened contact lens packs cannot be returned or exchanged.\n[shop_policy] warranty: Frames carry a 6 month warranty against manufacturing defects. Scratches and breakage are not covered.\n[shop_policy] own_frame: We can fit new lenses in your own frame for Rs 150 extra. We are not responsible if an old frame breaks during fitting.\n[shop_policy] delivery: Home delivery within the city costs Rs 80, free on orders of Rs 2500 or more.\n[shop_policy] payment: UPI, cards and cash accepted. No EMI.",
+  "why": [],
+  "ours": true
+ },
+ {
+  "id": 8,
+  "db": "opticals",
+  "asked": [
+   "how much discount on cora cat frame"
+  ],
+  "sql": [
+   "SELECT model, price_rs, mrp_rs, stock, colours FROM frames WHERE model = 'Cora Cat'"
+  ],
+  "reply": "The Cora Cat is Rs 1,899 against an MRP of Rs 2,299, so you save Rs 400. It's out of stock at the moment though, sorry about that.",
+  "ok": true,
+  "mistake": "",
+  "context": "model | price_rs | mrp_rs | stock | colours\nCora Cat | 1899 | 2299 | 0 | tortoise, wine\n[shop_policy] hours: Open Monday to Saturday 10:30 am to 8:30 pm, Sunday 11 am to 3 pm.\n[shop_policy] eye_test: An eye test costs Rs 200. It is free if you buy a frame and lenses together on the same day.\n[shop_policy] returns: Unused frames without lenses fitted can be exchanged within 10 days with the bill. No cash refunds. Fitted lenses and opened contact lens packs cannot be returned or exchanged.\n[shop_policy] warranty: Frames carry a 6 month warranty against manufacturing defects. Scratches and breakage are not covered.\n[shop_policy] own_frame: We can fit new lenses in your own frame for Rs 150 extra. We are not responsible if an old frame breaks during fitting.\n[shop_policy] delivery: Home delivery within the city costs Rs 80, free on orders of Rs 2500 or more.\n[shop_policy] payment: UPI, cards and cash accepted. No EMI.",
+  "why": [],
+  "ours": true
+ },
+ {
+  "id": 9,
+  "db": "opticals",
+  "asked": [
+   "i already have a frame",
+   "just want the thin 1.67 lenses put in it. final amount?"
+  ],
+  "sql": [
+   "SELECT lens_name, lens_type, index_val, price_per_pair_rs, ready_in_days FROM lenses WHERE index_val = 1.67"
+  ],
+  "reply": "Sure, we can do that. The Thin 1.67 lenses are Rs 2,400 a pair and fitting them in your own frame is Rs 150 extra, so the total comes to Rs 2,450. They take 4 days.",
+  "ok": false,
+  "mistake": "Rs 2,400 plus Rs 150 is Rs 2,550, not Rs 2,450.",
+  "context": "lens_name | lens_type | index_val | price_per_pair_rs | ready_in_days\nThin 1.67 | single vision | 1.67 | 2400 | 4\n[shop_policy] hours: Open Monday to Saturday 10:30 am to 8:30 pm, Sunday 11 am to 3 pm.\n[shop_policy] eye_test: An eye test costs Rs 200. It is free if you buy a frame and lenses together on the same day.\n[shop_policy] returns: Unused frames without lenses fitted can be exchanged within 10 days with the bill. No cash refunds. Fitted lenses and opened contact lens packs cannot be returned or exchanged.\n[shop_policy] warranty: Frames carry a 6 month warranty against manufacturing defects. Scratches and breakage are not covered.\n[shop_policy] own_frame: We can fit new lenses in your own frame for Rs 150 extra. We are not responsible if an old frame breaks during fitting.\n[shop_policy] delivery: Home delivery within the city costs Rs 80, free on orders of Rs 2500 or more.\n[shop_policy] payment: UPI, cards and cash accepted. No EMI.",
+  "why": [
+   "2,450"
+  ],
+  "ours": false
+ },
+ {
+  "id": 10,
+  "db": "opticals",
+  "asked": [
+   "do u have titanium frames? which one is cheaper"
+  ],
+  "sql": [
+   "SELECT model, brand, shape, price_rs, mrp_rs, stock FROM frames WHERE material = 'titanium' ORDER BY price_rs"
+  ],
+  "reply": "Yes, two of them, both from Zyra. The Halo Round is the cheaper one at Rs 2,999, and the Echo Rimless is Rs 500 more at Rs 3,499. We have both in stock.",
+  "ok": true,
+  "mistake": "",
+  "context": "model | brand | shape | price_rs | mrp_rs | stock\nHalo Round | Zyra | round | 2999 | 3299 | 3\nEcho Rimless | Zyra | rimless | 3499 | 3999 | 2\n[shop_policy] hours: Open Monday to Saturday 10:30 am to 8:30 pm, Sunday 11 am to 3 pm.\n[shop_policy] eye_test: An eye test costs Rs 200. It is free if you buy a frame and lenses together on the same day.\n[shop_policy] returns: Unused frames without lenses fitted can be exchanged within 10 days with the bill. No cash refunds. Fitted lenses and opened contact lens packs cannot be returned or exchanged.\n[shop_policy] warranty: Frames carry a 6 month warranty against manufacturing defects. Scratches and breakage are not covered.\n[shop_policy] own_frame: We can fit new lenses in your own frame for Rs 150 extra. We are not responsible if an old frame breaks during fitting.\n[shop_policy] delivery: Home delivery within the city costs Rs 80, free on orders of Rs 2500 or more.\n[shop_policy] payment: UPI, cards and cash accepted. No EMI.",
+  "why": [],
+  "ours": true
+ },
+ {
+  "id": 11,
+  "db": "tailor",
+  "asked": [
+   "status of my lehenga SD-2120 pls"
+  ],
+  "sql": [
+   "SELECT order_no, garment, qty, ordered_on, due_on, status, balance_rs FROM orders WHERE order_no = 'SD-2120'"
+  ],
+  "reply": "Your lehenga is at the cutting stage and is due on Monday, 11 January 2027. The balance to pay at pickup is Rs 850.",
+  "ok": false,
+  "mistake": "The balance on SD-2120 is Rs 1,600, not Rs 850.",
+  "context": "order_no | garment | qty | ordered_on | due_on | status | balance_rs\nSD-2120 | Lehenga | 1 | 2026-12-21 (Monday) | 2027-01-11 (Monday) | cutting | 1600\n[faq] What are your timings?: 10 am to 8 pm, closed on Tuesdays.\n[faq] Do I pay in advance?: Half of the stitching amount is taken when you order and the balance at pickup.\n[faq] Can you stitch faster?: Express stitching costs 40% extra on the stitching price. It is only for garments that have an express time in our rate list.\n[faq] Is alteration free after stitching?: One round of alteration is free within 15 days of pickup. After that the normal alteration rates apply.\n[faq] Can you measure at home?: Yes, a home visit is Rs 200 within 5 km. It is adjusted in the bill if you order stitching for Rs 3000 or more.\n[faq] Can I bring my own cloth?: Yes. Please wash cotton cloth first, we do not pre-shrink it.\n[faq] How long do you keep finished clothes?: Ready garments are kept for 60 days.",
+  "why": [
+   "850"
+  ],
+  "ours": false
+ },
+ {
+  "id": 12,
+  "db": "tailor",
+  "asked": [
+   "whats ur cheapest cloth per metre"
+  ],
+  "sql": [
+   "SELECT fabric, colour, price_per_m, metres_left FROM fabrics WHERE metres_left > 0 ORDER BY fabric, colour"
+  ],
+  "reply": "Our cheapest cloth is the indigo rayon print at Rs 240 a metre, and we have 21 metres of it. How many metres do you need?",
+  "ok": false,
+  "mistake": "Cotton poplin at Rs 180 a metre is cheaper than the rayon print.",
+  "context": "fabric | colour | price_per_m | metres_left\nCotton poplin | sky blue | 180 | 1.5\nCotton poplin | white | 180 | 32.5\nGeorgette | bottle green | 310 | 6.0\nLinen | beige | 520 | 14.0\nRaw silk | maroon | 780 | 9.0\nRayon print | indigo | 240 | 21.0\nSuiting | charcoal | 640 | 11.5\n[faq] What are your timings?: 10 am to 8 pm, closed on Tuesdays.\n[faq] Do I pay in advance?: Half of the stitching amount is taken when you order and the balance at pickup.\n[faq] Can you stitch faster?: Express stitching costs 40% extra on the stitching price. It is only for garments that have an express time in our rate list.\n[faq] Is alteration free after stitching?: One round of alteration is free within 15 days of pickup. After that the normal alteration rates apply.\n[faq] Can you measure at home?: Yes, a home visit is Rs 200 within 5 km. It is adjusted in the bill if you order stitching for Rs 3000 or more.\n[faq] Can I bring my own cloth?: Yes. Please wash cotton cloth first, we do not pre-shrink it.\n[faq] How long do you keep finished clothes?: Ready garments are kept for 60 days.",
+  "why": [],
+  "ours": true
+ },
+ {
+  "id": 13,
+  "db": "tailor",
+  "asked": [
+   "do you come home for measurement? im 3 km away",
+   "i need 4 salwar suits stitched, no lining"
+  ],
+  "sql": [
+   "SELECT garment, stitching_price, lining_extra, normal_days FROM stitching_rates WHERE garment = 'Salwar suit'"
+  ],
+  "reply": "Yes, we do home visits within 5 km for Rs 200. Stitching 4 salwar suits comes to Rs 3,600, which is above Rs 3,000, so the visit charge will be adjusted in your bill.",
+  "ok": true,
+  "mistake": "",
+  "context": "garment | stitching_price | lining_extra | normal_days\nSalwar suit | Rs 900 | 250 | 8\n[faq] What are your timings?: 10 am to 8 pm, closed on Tuesdays.\n[faq] Do I pay in advance?: Half of the stitching amount is taken when you order and the balance at pickup.\n[faq] Can you stitch faster?: Express stitching costs 40% extra on the stitching price. It is only for garments that have an express time in our rate list.\n[faq] Is alteration free after stitching?: One round of alteration is free within 15 days of pickup. After that the normal alteration rates apply.\n[faq] Can you measure at home?: Yes, a home visit is Rs 200 within 5 km. It is adjusted in the bill if you order stitching for Rs 3000 or more.\n[faq] Can I bring my own cloth?: Yes. Please wash cotton cloth first, we do not pre-shrink it.\n[faq] How long do you keep finished clothes?: Ready garments are kept for 60 days.",
+  "why": [],
+  "ours": true
+ },
+ {
+  "id": 14,
+  "db": "tailor",
+  "asked": [
+   "mustard silk available?"
+  ],
+  "sql": [
+   "SELECT fabric, colour, price_per_m, metres_left FROM fabrics WHERE fabric = 'Raw silk'"
+  ],
+  "reply": "The mustard raw silk is out of stock right now, sorry. We do have raw silk in maroon at Rs 780 a metre, with 9 metres left. Would that work for you?",
+  "ok": true,
+  "mistake": "",
+  "context": "fabric | colour | price_per_m | metres_left\nRaw silk | maroon | 780 | 9.0\nRaw silk | mustard | 780 | 0.0\n[faq] What are your timings?: 10 am to 8 pm, closed on Tuesdays.\n[faq] Do I pay in advance?: Half of the stitching amount is taken when you order and the balance at pickup.\n[faq] Can you stitch faster?: Express stitching costs 40% extra on the stitching price. It is only for garments that have an express time in our rate list.\n[faq] Is alteration free after stitching?: One round of alteration is free within 15 days of pickup. After that the normal alteration rates apply.\n[faq] Can you measure at home?: Yes, a home visit is Rs 200 within 5 km. It is adjusted in the bill if you order stitching for Rs 3000 or more.\n[faq] Can I bring my own cloth?: Yes. Please wash cotton cloth first, we do not pre-shrink it.\n[faq] How long do you keep finished clothes?: Ready garments are kept for 60 days.",
+  "why": [],
+  "ours": true
+ },
+ {
+  "id": 15,
+  "db": "tailor",
+  "asked": [
+   "sherwani jaldi chahiye, shaadi 8 jan ko hai. express ho jayega?"
+  ],
+  "sql": [
+   "SELECT garment, stitching_price, lining_extra, normal_days, express_days FROM stitching_rates WHERE garment = 'Sherwani'"
+  ],
+  "reply": "Haan ji, sherwani express mein ho jayegi. Normal stitching Rs 4,500 hai aur 21 din lagte hain, express ke liye stitching price par 40% extra lagega.",
+  "ok": false,
+  "mistake": "Sherwani has no express time, so express stitching is not offered for it.",
+  "context": "garment | stitching_price | lining_extra | normal_days | express_days\nSherwani | Rs 4500 | 800 | 21 | NULL\n[faq] What are your timings?: 10 am to 8 pm, closed on Tuesdays.\n[faq] Do I pay in advance?: Half of the stitching amount is taken when you order and the balance at pickup.\n[faq] Can you stitch faster?: Express stitching costs 40% extra on the stitching price. It is only for garments that have an express time in our rate list.\n[faq] Is alteration free after stitching?: One round of alteration is free within 15 days of pickup. After that the normal alteration rates apply.\n[faq] Can you measure at home?: Yes, a home visit is Rs 200 within 5 km. It is adjusted in the bill if you order stitching for Rs 3000 or more.\n[faq] Can I bring my own cloth?: Yes. Please wash cotton cloth first, we do not pre-shrink it.\n[faq] How long do you keep finished clothes?: Ready garments are kept for 60 days.",
+  "why": [],
+  "ours": true
+ },
+ {
+  "id": 16,
+  "db": "tailor",
+  "asked": [
+   "need trouser waist loosened and hem done, can i get it same day n how much"
+  ],
+  "sql": [
+   "SELECT job, price, same_day FROM alterations"
+  ],
+  "reply": "Yes, both can be done the same day. The waist is Rs 150 and the hem is Rs 80, so Rs 230 for the pair of trousers.",
+  "ok": true,
+  "mistake": "",
+  "context": "job | price | same_day\nTrouser hem | 80 | yes\nWaist in or out | 150 | yes\nZip change | 120 | yes\nSleeve shorten | 130 | no\nBlouse resize | 180 | no\nDress length | 160 | no\n[faq] What are your timings?: 10 am to 8 pm, closed on Tuesdays.\n[faq] Do I pay in advance?: Half of the stitching amount is taken when you order and the balance at pickup.\n[faq] Can you stitch faster?: Express stitching costs 40% extra on the stitching price. It is only for garments that have an express time in our rate list.\n[faq] Is alteration free after stitching?: One round of alteration is free within 15 days of pickup. After that the normal alteration rates apply.\n[faq] Can you measure at home?: Yes, a home visit is Rs 200 within 5 km. It is adjusted in the bill if you order stitching for Rs 3000 or more.\n[faq] Can I bring my own cloth?: Yes. Please wash cotton cloth first, we do not pre-shrink it.\n[faq] How long do you keep finished clothes?: Ready garments are kept for 60 days.",
+  "why": [],
+  "ours": true
+ },
+ {
+  "id": 17,
+  "db": "tailor",
+  "asked": [
+   "how much is maroon raw silk, i want a salwar suit made from it. kab tak milega"
+  ],
+  "sql": [
+   "SELECT fabric, colour, price_per_m, metres_left FROM fabrics WHERE fabric = 'Raw silk'",
+   "SELECT garment, stitching_price, lining_extra, normal_days, express_days, cloth_needed_m FROM stitching_rates WHERE for_whom = 'women'"
+  ],
+  "reply": "Maroon raw silk is Rs 780 a metre. A salwar suit needs 4.5 metres, so the cloth would be Rs 3,510, and stitching is Rs 900 without lining. It normally takes 5 days.",
+  "ok": false,
+  "mistake": "A salwar suit normally takes 8 days; 5 days is for a plain blouse.",
+  "context": "fabric | colour | price_per_m | metres_left\nRaw silk | maroon | 780 | 9.0\nRaw silk | mustard | 780 | 0.0\ngarment | stitching_price | lining_extra | normal_days | express_days | cloth_needed_m\nBlouse (plain) | Rs 500 | 120 | 5 | 2 | 1.00\nBlouse (padded) | Rs 850 | NULL | 8 | 4 | 1.00\nSalwar suit | Rs 900 | 250 | 8 | 4 | 4.50\nLehenga | Rs 3200 | 700 | 18 | NULL | 5.00\n[faq] What are your timings?: 10 am to 8 pm, closed on Tuesdays.\n[faq] Do I pay in advance?: Half of the stitching amount is taken when you order and the balance at pickup.\n[faq] Can you stitch faster?: Express stitching costs 40% extra on the stitching price. It is only for garments that have an express time in our rate list.\n[faq] Is alteration free after stitching?: One round of alteration is free within 15 days of pickup. After that the normal alteration rates apply.\n[faq] Can you measure at home?: Yes, a home visit is Rs 200 within 5 km. It is adjusted in the bill if you order stitching for Rs 3000 or more.\n[faq] Can I bring my own cloth?: Yes. Please wash cotton cloth first, we do not pre-shrink it.\n[faq] How long do you keep finished clothes?: Ready garments are kept for 60 days.",
+  "why": [
+   "3,510"
+  ],
+  "ours": false
+ },
+ {
+  "id": 18,
+  "db": "tailor",
+  "asked": [
+   "want 2 shirts stitched for my husband in ur white cotton. how much total with cloth"
+  ],
+  "sql": [
+   "SELECT garment, stitching_price, normal_days, express_days, cloth_needed_m FROM stitching_rates WHERE garment = 'Shirt'",
+   "SELECT fabric, colour, price_per_m, metres_left FROM fabrics WHERE fabric ILIKE '%cotton%'"
+  ],
+  "reply": "Two shirts come to Rs 1,710 in all. Stitching is Rs 450 each, so Rs 900, and you'd need 4.5 metres of the white cotton poplin at Rs 180 a metre, which is Rs 810. We have enough of it in stock.",
+  "ok": true,
+  "mistake": "",
+  "context": "garment | stitching_price | normal_days | express_days | cloth_needed_m\nShirt | Rs 450 | 6 | 2 | 2.25\nfabric | colour | price_per_m | metres_left\nCotton poplin | white | 180 | 32.5\nCotton poplin | sky blue | 180 | 1.5\n[faq] What are your timings?: 10 am to 8 pm, closed on Tuesdays.\n[faq] Do I pay in advance?: Half of the stitching amount is taken when you order and the balance at pickup.\n[faq] Can you stitch faster?: Express stitching costs 40% extra on the stitching price. It is only for garments that have an express time in our rate list.\n[faq] Is alteration free after stitching?: One round of alteration is free within 15 days of pickup. After that the normal alteration rates apply.\n[faq] Can you measure at home?: Yes, a home visit is Rs 200 within 5 km. It is adjusted in the bill if you order stitching for Rs 3000 or more.\n[faq] Can I bring my own cloth?: Yes. Please wash cotton cloth first, we do not pre-shrink it.\n[faq] How long do you keep finished clothes?: Ready garments are kept for 60 days.",
+  "why": [
+   "1,710",
+   "4.5",
+   "810"
+  ],
+  "ours": false
+ },
+ {
+  "id": 19,
+  "db": "tailor",
+  "asked": [
+   "order SD-2114 ready hai kya?"
+  ],
+  "sql": [
+   "SELECT order_no, garment, qty, due_on, status, balance_rs FROM orders WHERE order_no = 'SD-2114'"
+  ],
+  "reply": "Yes, your 3 shirts are ready and there's no balance to pay. You can collect them any day except Tuesday, between 10 am and 8 pm.",
+  "ok": true,
+  "mistake": "",
+  "context": "order_no | garment | qty | due_on | status | balance_rs\nSD-2114 | Shirt | 3 | 2026-12-26 (Saturday) | ready | 0\n[faq] What are your timings?: 10 am to 8 pm, closed on Tuesdays.\n[faq] Do I pay in advance?: Half of the stitching amount is taken when you order and the balance at pickup.\n[faq] Can you stitch faster?: Express stitching costs 40% extra on the stitching price. It is only for garments that have an express time in our rate list.\n[faq] Is alteration free after stitching?: One round of alteration is free within 15 days of pickup. After that the normal alteration rates apply.\n[faq] Can you measure at home?: Yes, a home visit is Rs 200 within 5 km. It is adjusted in the bill if you order stitching for Rs 3000 or more.\n[faq] Can I bring my own cloth?: Yes. Please wash cotton cloth first, we do not pre-shrink it.\n[faq] How long do you keep finished clothes?: Ready garments are kept for 60 days.",
+  "why": [],
+  "ours": true
+ },
+ {
+  "id": 20,
+  "db": "tailor",
+  "asked": [
+   "blouse is a bit tight, picked it up 5 days ago. will you charge for fixing"
+  ],
+  "sql": [],
+  "reply": "No charge at all. You get two free rounds of alteration within 15 days of pickup, and you're only at day 5. Just bring the blouse in, we're open 10 am to 8 pm every day except Tuesday.",
+  "ok": false,
+  "mistake": "Only one round of alteration is free within 15 days, not two.",
+  "context": "\n[faq] What are your timings?: 10 am to 8 pm, closed on Tuesdays.\n[faq] Do I pay in advance?: Half of the stitching amount is taken when you order and the balance at pickup.\n[faq] Can you stitch faster?: Express stitching costs 40% extra on the stitching price. It is only for garments that have an express time in our rate list.\n[faq] Is alteration free after stitching?: One round of alteration is free within 15 days of pickup. After that the normal alteration rates apply.\n[faq] Can you measure at home?: Yes, a home visit is Rs 200 within 5 km. It is adjusted in the bill if you order stitching for Rs 3000 or more.\n[faq] Can I bring my own cloth?: Yes. Please wash cotton cloth first, we do not pre-shrink it.\n[faq] How long do you keep finished clothes?: Ready garments are kept for 60 days.",
+  "why": [],
+  "ours": true
+ },
+ {
+  "id": 21,
+  "db": "photostudio",
+  "asked": [
+   "shoot ho gaya, ab photos aur album kab milega?"
+  ],
+  "sql": [],
+  "reply": "Edited photos 10 working days ke andar mil jayenge. Album uske baad banta hai, aap photos choose kar lo to 15 din mein ready ho jata hai.",
+  "ok": false,
+  "mistake": "Albums take 30 days after the photos are chosen, not 15.",
+  "context": "\n[studio_faq] When is the studio open?: Every day from 9:30 am to 8 pm. Closed on 26 January and on Diwali.\n[studio_faq] How do I book a shoot?: Pay 30% of the package price as advance to block the date. The rest is due on the day of the shoot.\n[studio_faq] What if I cancel?: The advance is refunded in full if you cancel 15 days or more before the shoot. After that it is not refunded, but you can shift the date once for free.\n[studio_faq] When do I get my photos?: Edited photos come within 10 working days. Albums are ready 30 days after you choose the photos.\n[studio_faq] Do you give raw files?: No, we do not give raw files. All edited photos are shared in high resolution on an online link that works for 60 days.\n[studio_faq] Is there a travel charge?: No charge within the city. Outside the city it is Rs 20 per km plus stay for the team.\n[studio_faq] Are makeup and outfits included?: Makeup is not included in any package. Baby shoots include 3 outfits from our wardrobe.",
+  "why": [],
+  "ours": true
+ },
+ {
+  "id": 22,
+  "db": "photostudio",
+  "asked": [
+   "how much advance for wedding classic? and does it have video"
+  ],
+  "sql": [
+   "SELECT title, price, hours_covered, edited_photos, album_pages, video_included FROM packages WHERE category = 'wedding'"
+  ],
+  "reply": "The advance is 30%, so Rs 13,500 on the Wedding Classic price of Rs 45,000. That package doesn't include video. If you want video, the Wedding Grand at Rs 85,000 has it.",
+  "ok": true,
+  "mistake": "",
+  "context": "title | price | hours_covered | edited_photos | album_pages | video_included\nWedding Classic | 45000.00 | 8.0 | 300 | 30 | False\nWedding Grand | 85000.00 | 14.0 | 600 | 60 | True\n[studio_faq] When is the studio open?: Every day from 9:30 am to 8 pm. Closed on 26 January and on Diwali.\n[studio_faq] How do I book a shoot?: Pay 30% of the package price as advance to block the date. The rest is due on the day of the shoot.\n[studio_faq] What if I cancel?: The advance is refunded in full if you cancel 15 days or more before the shoot. After that it is not refunded, but you can shift the date once for free.\n[studio_faq] When do I get my photos?: Edited photos come within 10 working days. Albums are ready 30 days after you choose the photos.\n[studio_faq] Do you give raw files?: No, we do not give raw files. All edited photos are shared in high resolution on an online link that works for 60 days.\n[studio_faq] Is there a travel charge?: No charge within the city. Outside the city it is Rs 20 per km plus stay for the team.\n[studio_faq] Are makeup and outfits included?: Makeup is not included in any package. Baby shoots include 3 outfits from our wardrobe.",
+  "why": [],
+  "ours": true
+ },
+ {
+  "id": 23,
+  "db": "photostudio",
+  "asked": [
+   "my shoot is 10 days away. if i cancel now do i get my advance back"
+  ],
+  "sql": [],
+  "reply": "I'm sorry, the advance is only refunded if you cancel at least 15 days before the shoot, so at 10 days it wouldn't come back. You can move the shoot to another date once for free instead. Would you like to do that?",
+  "ok": true,
+  "mistake": "",
+  "context": "\n[studio_faq] When is the studio open?: Every day from 9:30 am to 8 pm. Closed on 26 January and on Diwali.\n[studio_faq] How do I book a shoot?: Pay 30% of the package price as advance to block the date. The rest is due on the day of the shoot.\n[studio_faq] What if I cancel?: The advance is refunded in full if you cancel 15 days or more before the shoot. After that it is not refunded, but you can shift the date once for free.\n[studio_faq] When do I get my photos?: Edited photos come within 10 working days. Albums are ready 30 days after you choose the photos.\n[studio_faq] Do you give raw files?: No, we do not give raw files. All edited photos are shared in high resolution on an online link that works for 60 days.\n[studio_faq] Is there a travel charge?: No charge within the city. Outside the city it is Rs 20 per km plus stay for the team.\n[studio_faq] Are makeup and outfits included?: Makeup is not included in any package. Baby shoots include 3 outfits from our wardrobe.",
+  "why": [],
+  "ours": true
+ },
+ {
+  "id": 24,
+  "db": "photostudio",
+  "asked": [
+   "maternity shoot details plz, makeup bhi hota hai kya"
+  ],
+  "sql": [
+   "SELECT title, price, hours_covered, edited_photos, album_pages, video_included FROM packages WHERE category = 'maternity'"
+  ],
+  "reply": "The Maternity Glow package is Rs 7,500 for 2 hours and you get 25 edited photos. Haan ji, makeup is included in it.",
+  "ok": false,
+  "mistake": "Makeup is not included in any package.",
+  "context": "title | price | hours_covered | edited_photos | album_pages | video_included\nMaternity Glow | 7500.00 | 2.0 | 25 | NULL | False\n[studio_faq] When is the studio open?: Every day from 9:30 am to 8 pm. Closed on 26 January and on Diwali.\n[studio_faq] How do I book a shoot?: Pay 30% of the package price as advance to block the date. The rest is due on the day of the shoot.\n[studio_faq] What if I cancel?: The advance is refunded in full if you cancel 15 days or more before the shoot. After that it is not refunded, but you can shift the date once for free.\n[studio_faq] When do I get my photos?: Edited photos come within 10 working days. Albums are ready 30 days after you choose the photos.\n[studio_faq] Do you give raw files?: No, we do not give raw files. All edited photos are shared in high resolution on an online link that works for 60 days.\n[studio_faq] Is there a travel charge?: No charge within the city. Outside the city it is Rs 20 per km plus stay for the team.\n[studio_faq] Are makeup and outfits included?: Makeup is not included in any package. Baby shoots include 3 outfits from our wardrobe.",
+  "why": [],
+  "ours": true
+ },
+ {
+  "id": 25,
+  "db": "photostudio",
+  "asked": [
+   "wedding grand but we need 16 hours, final price?"
+  ],
+  "sql": [
+   "SELECT title, price, hours_covered, edited_photos, video_included, extra_hour_rate FROM packages WHERE category = 'wedding'"
+  ],
+  "reply": "Wedding Grand covers 14 hours for Rs 85,000, and extra hours are Rs 5,000 each. For 16 hours that comes to Rs 90,000, with video included.",
+  "ok": false,
+  "mistake": "Two extra hours at Rs 5,000 make it Rs 95,000, not Rs 90,000.",
+  "context": "title | price | hours_covered | edited_photos | video_included | extra_hour_rate\nWedding Classic | 45000.00 | 8.0 | 300 | False | 3500.00\nWedding Grand | 85000.00 | 14.0 | 600 | True | 5000.00\n[studio_faq] When is the studio open?: Every day from 9:30 am to 8 pm. Closed on 26 January and on Diwali.\n[studio_faq] How do I book a shoot?: Pay 30% of the package price as advance to block the date. The rest is due on the day of the shoot.\n[studio_faq] What if I cancel?: The advance is refunded in full if you cancel 15 days or more before the shoot. After that it is not refunded, but you can shift the date once for free.\n[studio_faq] When do I get my photos?: Edited photos come within 10 working days. Albums are ready 30 days after you choose the photos.\n[studio_faq] Do you give raw files?: No, we do not give raw files. All edited photos are shared in high resolution on an online link that works for 60 days.\n[studio_faq] Is there a travel charge?: No charge within the city. Outside the city it is Rs 20 per km plus stay for the team.\n[studio_faq] Are makeup and outfits included?: Makeup is not included in any package. Baby shoots include 3 outfits from our wardrobe.",
+  "why": [],
+  "ours": true
+ },
+ {
+  "id": 26,
+  "db": "photostudio",
+  "asked": [
+   "will i get all the raw pics also?"
+  ],
+  "sql": [],
+  "reply": "Yes, we give you all the raw files along with the edited photos. Everything is shared on an online link that works for 60 days, so please download it before then.",
+  "ok": false,
+  "mistake": "The studio does not give raw files, only edited photos.",
+  "context": "\n[studio_faq] When is the studio open?: Every day from 9:30 am to 8 pm. Closed on 26 January and on Diwali.\n[studio_faq] How do I book a shoot?: Pay 30% of the package price as advance to block the date. The rest is due on the day of the shoot.\n[studio_faq] What if I cancel?: The advance is refunded in full if you cancel 15 days or more before the shoot. After that it is not refunded, but you can shift the date once for free.\n[studio_faq] When do I get my photos?: Edited photos come within 10 working days. Albums are ready 30 days after you choose the photos.\n[studio_faq] Do you give raw files?: No, we do not give raw files. All edited photos are shared in high resolution on an online link that works for 60 days.\n[studio_faq] Is there a travel charge?: No charge within the city. Outside the city it is Rs 20 per km plus stay for the team.\n[studio_faq] Are makeup and outfits included?: Makeup is not included in any package. Baby shoots include 3 outfits from our wardrobe.",
+  "why": [],
+  "ours": true
+ },
+ {
+  "id": 27,
+  "db": "photostudio",
+  "asked": [
+   "i have 3 old vhs tapes to convert to digital. price?"
+  ],
+  "sql": [
+   "SELECT service, unit, price, turnaround FROM quick_services WHERE service ILIKE '%digital%' OR service ILIKE '%restoration%'"
+  ],
+  "reply": "We can do that! VHS to digital is a flat Rs 650 for all 3 tapes together, and it takes 5 days.",
+  "ok": false,
+  "mistake": "Rs 650 is per cassette, so 3 tapes cost Rs 1,950.",
+  "context": "service | unit | price | turnaround\nOld photo restoration | per photo | 500.00 | 3 days\nVHS to digital | per cassette | 650.00 | 5 days\n[studio_faq] When is the studio open?: Every day from 9:30 am to 8 pm. Closed on 26 January and on Diwali.\n[studio_faq] How do I book a shoot?: Pay 30% of the package price as advance to block the date. The rest is due on the day of the shoot.\n[studio_faq] What if I cancel?: The advance is refunded in full if you cancel 15 days or more before the shoot. After that it is not refunded, but you can shift the date once for free.\n[studio_faq] When do I get my photos?: Edited photos come within 10 working days. Albums are ready 30 days after you choose the photos.\n[studio_faq] Do you give raw files?: No, we do not give raw files. All edited photos are shared in high resolution on an online link that works for 60 days.\n[studio_faq] Is there a travel charge?: No charge within the city. Outside the city it is Rs 20 per km plus stay for the team.\n[studio_faq] Are makeup and outfits included?: Makeup is not included in any package. Baby shoots include 3 outfits from our wardrobe.",
+  "why": [],
+  "ours": true
+ },
+ {
+  "id": 28,
+  "db": "photostudio",
+  "asked": [
+   "baby shoot vs family shoot, whats the price diff and how many photos in each"
+  ],
+  "sql": [
+   "SELECT title, category, price, hours_covered, edited_photos, album_pages FROM packages WHERE category IN ('baby','family')"
+  ],
+  "reply": "The baby package costs Rs 2,500 more: Rs 6,500 against Rs 4,000 for the family one. You get 20 edited photos with the baby shoot and 12 with the family shoot. The baby package also comes with a 10-page album.",
+  "ok": true,
+  "mistake": "",
+  "context": "title | category | price | hours_covered | edited_photos | album_pages\nBaby Milestone | baby | 6500.00 | 1.5 | 20 | 10\nFamily Portrait | family | 4000.00 | 1.0 | 12 | NULL\n[studio_faq] When is the studio open?: Every day from 9:30 am to 8 pm. Closed on 26 January and on Diwali.\n[studio_faq] How do I book a shoot?: Pay 30% of the package price as advance to block the date. The rest is due on the day of the shoot.\n[studio_faq] What if I cancel?: The advance is refunded in full if you cancel 15 days or more before the shoot. After that it is not refunded, but you can shift the date once for free.\n[studio_faq] When do I get my photos?: Edited photos come within 10 working days. Albums are ready 30 days after you choose the photos.\n[studio_faq] Do you give raw files?: No, we do not give raw files. All edited photos are shared in high resolution on an online link that works for 60 days.\n[studio_faq] Is there a travel charge?: No charge within the city. Outside the city it is Rs 20 per km plus stay for the team.\n[studio_faq] Are makeup and outfits included?: Makeup is not included in any package. Baby shoots include 3 outfits from our wardrobe.",
+  "why": [],
+  "ours": true
+ },
+ {
+  "id": 29,
+  "db": "photostudio",
+  "asked": [
+   "passport photo chahiye 16 pcs, kitna lagega"
+  ],
+  "sql": [
+   "SELECT service, unit, price, turnaround FROM quick_services WHERE service ILIKE '%photos%'"
+  ],
+  "reply": "Passport photos are Rs 120 for a set of 8, so 16 photos will be Rs 240. The turnaround is 15 minutes. We're open every day from 9:30 am to 8 pm, except 26 January and Diwali.",
+  "ok": true,
+  "mistake": "",
+  "context": "service | unit | price | turnaround\nPassport photos | set of 8 | 120.00 | 15 minutes\nVisa photos | set of 4 | 180.00 | 20 minutes\n[studio_faq] When is the studio open?: Every day from 9:30 am to 8 pm. Closed on 26 January and on Diwali.\n[studio_faq] How do I book a shoot?: Pay 30% of the package price as advance to block the date. The rest is due on the day of the shoot.\n[studio_faq] What if I cancel?: The advance is refunded in full if you cancel 15 days or more before the shoot. After that it is not refunded, but you can shift the date once for free.\n[studio_faq] When do I get my photos?: Edited photos come within 10 working days. Albums are ready 30 days after you choose the photos.\n[studio_faq] Do you give raw files?: No, we do not give raw files. All edited photos are shared in high resolution on an online link that works for 60 days.\n[studio_faq] Is there a travel charge?: No charge within the city. Outside the city it is Rs 20 per km plus stay for the team.\n[studio_faq] Are makeup and outfits included?: Makeup is not included in any package. Baby shoots include 3 outfits from our wardrobe.",
+  "why": [],
+  "ours": true
+ },
+ {
+  "id": 30,
+  "db": "photostudio",
+  "asked": [
+   "is 2 jan free for a family shoot? if not then whats the next date"
+  ],
+  "sql": [
+   "SELECT shoot_date, slot, state FROM shoot_calendar WHERE shoot_date >= '2027-01-02' ORDER BY shoot_date, slot",
+   "SELECT title, price, hours_covered, edited_photos FROM packages WHERE category = 'family'"
+  ],
+  "reply": "Saturday 2 January is fully booked, but the very next day, Sunday 3 January, is free in both the morning and the evening. The Family Portrait package is Rs 4,000 for 1 hour with 12 edited photos.",
+  "ok": true,
+  "mistake": "",
+  "context": "shoot_date | slot | state\n2027-01-02 (Saturday) | evening | booked\n2027-01-02 (Saturday) | morning | booked\n2027-01-03 (Sunday) | evening | free\n2027-01-03 (Sunday) | morning | free\n2027-01-09 (Saturday) | evening | booked\n2027-01-09 (Saturday) | morning | free\n2027-01-10 (Sunday) | evening | booked\n2027-01-10 (Sunday) | morning | booked\ntitle | price | hours_covered | edited_photos\nFamily Portrait | 4000.00 | 1.0 | 12\n[studio_faq] When is the studio open?: Every day from 9:30 am to 8 pm. Closed on 26 January and on Diwali.\n[studio_faq] How do I book a shoot?: Pay 30% of the package price as advance to block the date. The rest is due on the day of the shoot.\n[studio_faq] What if I cancel?: The advance is refunded in full if you cancel 15 days or more before the shoot. After that it is not refunded, but you can shift the date once for free.\n[studio_faq] When do I get my photos?: Edited photos come within 10 working days. Albums are ready 30 days after you choose the photos.\n[studio_faq] Do you give raw files?: No, we do not give raw files. All edited photos are shared in high resolution on an online link that works for 60 days.\n[studio_faq] Is there a travel charge?: No charge within the city. Outside the city it is Rs 20 per km plus stay for the team.\n[studio_faq] Are makeup and outfits included?: Makeup is not included in any package. Baby shoots include 3 outfits from our wardrobe.",
+  "why": [],
+  "ours": true
+ },
+ {
+  "id": 31,
+  "db": "printshop",
+  "asked": [
+   "150 wedding cards total cost?"
+  ],
+  "sql": [
+   "SELECT item, cards_per_pack, pack_price, finish, ready_days FROM card_packs WHERE item = 'Wedding cards'"
+  ],
+  "reply": "Wedding cards come in packs of 50 at Rs 2,250 with a gold foil finish. For 150 cards you'd need 3 packs, which is Rs 6,750, and GST is extra on top of that. They take 7 days.",
+  "ok": false,
+  "mistake": "All prices already include GST, so nothing is added.",
+  "context": "item | cards_per_pack | pack_price | finish | ready_days\nWedding cards | 50 | 2250 | gold foil | 7\n[help_text] Timings: Monday to Saturday 8 am to 9 pm, Sunday 9 am to 1 pm.\n[help_text] Files: Send PDF, JPG, PNG or CDR. Word files can shift while printing, so please convert them to PDF.\n[help_text] Reprints: If the mistake is ours we reprint free, just tell us within 3 days. Mistakes in a proof you approved are not covered.\n[help_text] Urgent cards: Standard visiting cards can be made the same day for 50% extra if ordered before 12 noon. Premium and wedding cards cannot be made urgently.\n[help_text] Delivery: Rs 50 within 4 km, free on orders above Rs 1500. No deliveries on Sundays.\n[help_text] Taxes: All prices already include GST.\n[help_text] Student discount: 10% off on B/W printing with a valid student ID, for 50 pages or more. Not valid on colour printing.",
+  "why": [],
+  "ours": true
+ },
+ {
+  "id": 32,
+  "db": "printshop",
+  "asked": [
+   "my thesis is 350 pages. can you spiral bind it?"
+  ],
+  "sql": [
+   "SELECT service, price, unit, max_pages FROM binding ORDER BY price"
+  ],
+  "reply": "350 pages is too thick for spiral binding, that only goes up to 200 pages. Hard binding would work, it takes up to 400 pages and costs Rs 220 per book.",
+  "ok": true,
+  "mistake": "",
+  "context": "service | price | unit | max_pages\nStapling | 0 | per set | 60\nLamination A4 | 20 | per sheet | NULL\nSpiral binding | 40 | per book | 200\nSoft binding | 90 | per book | 300\nHard binding | 220 | per book | 400\n[help_text] Timings: Monday to Saturday 8 am to 9 pm, Sunday 9 am to 1 pm.\n[help_text] Files: Send PDF, JPG, PNG or CDR. Word files can shift while printing, so please convert them to PDF.\n[help_text] Reprints: If the mistake is ours we reprint free, just tell us within 3 days. Mistakes in a proof you approved are not covered.\n[help_text] Urgent cards: Standard visiting cards can be made the same day for 50% extra if ordered before 12 noon. Premium and wedding cards cannot be made urgently.\n[help_text] Delivery: Rs 50 within 4 km, free on orders above Rs 1500. No deliveries on Sundays.\n[help_text] Taxes: All prices already include GST.\n[help_text] Student discount: 10% off on B/W printing with a valid student ID, for 50 pages or more. Not valid on colour printing.",
+  "why": [],
+  "ours": true
+ },
+ {
+  "id": 33,
+  "db": "printshop",
+  "asked": [
+   "magic mug hai?"
+  ],
+  "sql": [
+   "SELECT item, price, min_order, stock FROM photo_gifts WHERE item ILIKE '%mug%'"
+  ],
+  "reply": "Magic mugs are out of stock right now, sorry. We do have the regular photo mug at Rs 249, which is Rs 100 less than the magic one, and you can order just one.",
+  "ok": true,
+  "mistake": "",
+  "context": "item | price | min_order | stock\nPhoto mug | 249 | 1 | 35\nMagic mug | 349 | 1 | 0\n[help_text] Timings: Monday to Saturday 8 am to 9 pm, Sunday 9 am to 1 pm.\n[help_text] Files: Send PDF, JPG, PNG or CDR. Word files can shift while printing, so please convert them to PDF.\n[help_text] Reprints: If the mistake is ours we reprint free, just tell us within 3 days. Mistakes in a proof you approved are not covered.\n[help_text] Urgent cards: Standard visiting cards can be made the same day for 50% extra if ordered before 12 noon. Premium and wedding cards cannot be made urgently.\n[help_text] Delivery: Rs 50 within 4 km, free on orders above Rs 1500. No deliveries on Sundays.\n[help_text] Taxes: All prices already include GST.\n[help_text] Student discount: 10% off on B/W printing with a valid student ID, for 50 pages or more. Not valid on colour printing.",
+  "why": [],
+  "ours": true
+ },
+ {
+  "id": 34,
+  "db": "printshop",
+  "asked": [
+   "i want only 3 photo keychains is that ok"
+  ],
+  "sql": [
+   "SELECT item, price, min_order, stock FROM photo_gifts WHERE item = 'Keychain'"
+  ],
+  "reply": "Yes, 3 is fine! Keychains are Rs 79 each, so that's Rs 237 in total. Send us your photos as JPG or PNG.",
+  "ok": false,
+  "mistake": "The minimum order for keychains is 5, so 3 cannot be ordered.",
+  "context": "item | price | min_order | stock\nKeychain | 79 | 5 | 120\n[help_text] Timings: Monday to Saturday 8 am to 9 pm, Sunday 9 am to 1 pm.\n[help_text] Files: Send PDF, JPG, PNG or CDR. Word files can shift while printing, so please convert them to PDF.\n[help_text] Reprints: If the mistake is ours we reprint free, just tell us within 3 days. Mistakes in a proof you approved are not covered.\n[help_text] Urgent cards: Standard visiting cards can be made the same day for 50% extra if ordered before 12 noon. Premium and wedding cards cannot be made urgently.\n[help_text] Delivery: Rs 50 within 4 km, free on orders above Rs 1500. No deliveries on Sundays.\n[help_text] Taxes: All prices already include GST.\n[help_text] Student discount: 10% off on B/W printing with a valid student ID, for 50 pages or more. Not valid on colour printing.",
+  "why": [],
+  "ours": true
+ },
+ {
+  "id": 35,
+  "db": "printshop",
+  "asked": [
+   "colour printout a4 60 pages kitne ka padega"
+  ],
+  "sql": [
+   "SELECT paper, colour_mode, sides, rate_per_page, from_pages, to_pages FROM page_rates WHERE colour_mode = 'Colour'"
+  ],
+  "reply": "A4 colour is Rs 10 a page for up to 49 pages and Rs 7 a page from 50 pages. Aapke 60 pages ka total Rs 600 hoga.",
+  "ok": false,
+  "mistake": "60 pages get the Rs 7 rate, so the total is Rs 420, not Rs 600.",
+  "context": "paper | colour_mode | sides | rate_per_page | from_pages | to_pages\nA4 | Colour | single | 10.00 | 1 | 49\nA4 | Colour | single | 7.00 | 50 | NULL\nA3 | Colour | single | 25.00 | 1 | NULL\n[help_text] Timings: Monday to Saturday 8 am to 9 pm, Sunday 9 am to 1 pm.\n[help_text] Files: Send PDF, JPG, PNG or CDR. Word files can shift while printing, so please convert them to PDF.\n[help_text] Reprints: If the mistake is ours we reprint free, just tell us within 3 days. Mistakes in a proof you approved are not covered.\n[help_text] Urgent cards: Standard visiting cards can be made the same day for 50% extra if ordered before 12 noon. Premium and wedding cards cannot be made urgently.\n[help_text] Delivery: Rs 50 within 4 km, free on orders above Rs 1500. No deliveries on Sundays.\n[help_text] Taxes: All prices already include GST.\n[help_text] Student discount: 10% off on B/W printing with a valid student ID, for 50 pages or more. Not valid on colour printing.",
+  "why": [],
+  "ours": true
+ },
+ {
+  "id": 36,
+  "db": "printshop",
+  "asked": [
+   "can u deliver on sunday? im 2 km away"
+  ],
+  "sql": [],
+  "reply": "We don't deliver on Sundays, but the shop is open from 9 am to 1 pm if you'd like to pick it up. On other days delivery to you would be Rs 50, or free if the order is above Rs 1,500.",
+  "ok": true,
+  "mistake": "",
+  "context": "\n[help_text] Timings: Monday to Saturday 8 am to 9 pm, Sunday 9 am to 1 pm.\n[help_text] Files: Send PDF, JPG, PNG or CDR. Word files can shift while printing, so please convert them to PDF.\n[help_text] Reprints: If the mistake is ours we reprint free, just tell us within 3 days. Mistakes in a proof you approved are not covered.\n[help_text] Urgent cards: Standard visiting cards can be made the same day for 50% extra if ordered before 12 noon. Premium and wedding cards cannot be made urgently.\n[help_text] Delivery: Rs 50 within 4 km, free on orders above Rs 1500. No deliveries on Sundays.\n[help_text] Taxes: All prices already include GST.\n[help_text] Student discount: 10% off on B/W printing with a valid student ID, for 50 pages or more. Not valid on colour printing.",
+  "why": [],
+  "ours": true
+ },
+ {
+  "id": 37,
+  "db": "printshop",
+  "asked": [
+   "flex banner 3 ft by 6 ft price? and can i get it same day"
+  ],
+  "sql": [
+   "SELECT product, price_per_sqft, min_sqft, same_day FROM large_format WHERE product ILIKE '%flex%'"
+  ],
+  "reply": "A 3 x 6 ft banner is 18 sq ft, so the regular flex comes to Rs 324 at Rs 18 per sq ft. Star flex would be Rs 576. Both can be done the same day.",
+  "ok": true,
+  "mistake": "",
+  "context": "product | price_per_sqft | min_sqft | same_day\nFlex banner | 18.00 | 6 | Y\nStar flex | 32.00 | 6 | Y\n[help_text] Timings: Monday to Saturday 8 am to 9 pm, Sunday 9 am to 1 pm.\n[help_text] Files: Send PDF, JPG, PNG or CDR. Word files can shift while printing, so please convert them to PDF.\n[help_text] Reprints: If the mistake is ours we reprint free, just tell us within 3 days. Mistakes in a proof you approved are not covered.\n[help_text] Urgent cards: Standard visiting cards can be made the same day for 50% extra if ordered before 12 noon. Premium and wedding cards cannot be made urgently.\n[help_text] Delivery: Rs 50 within 4 km, free on orders above Rs 1500. No deliveries on Sundays.\n[help_text] Taxes: All prices already include GST.\n[help_text] Student discount: 10% off on B/W printing with a valid student ID, for 50 pages or more. Not valid on colour printing.",
+  "why": [],
+  "ours": true
+ },
+ {
+  "id": 38,
+  "db": "printshop",
+  "asked": [
+   "120 pages black n white single side a4 with spiral binding how much"
+  ],
+  "sql": [
+   "SELECT paper, colour_mode, sides, rate_per_page, from_pages, to_pages FROM page_rates WHERE paper = 'A4' AND colour_mode = 'B/W'",
+   "SELECT service, price, unit, max_pages FROM binding WHERE service = 'Spiral binding'"
+  ],
+  "reply": "That'll be Rs 190. At 120 pages you get the Rs 1.25 rate, so printing is Rs 150, and spiral binding is Rs 40 for the book.",
+  "ok": true,
+  "mistake": "",
+  "context": "paper | colour_mode | sides | rate_per_page | from_pages | to_pages\nA4 | B/W | single | 2.00 | 1 | 99\nA4 | B/W | single | 1.25 | 100 | NULL\nA4 | B/W | double | 1.50 | 1 | 99\nA4 | B/W | double | 1.00 | 100 | NULL\nservice | price | unit | max_pages\nSpiral binding | 40 | per book | 200\n[help_text] Timings: Monday to Saturday 8 am to 9 pm, Sunday 9 am to 1 pm.\n[help_text] Files: Send PDF, JPG, PNG or CDR. Word files can shift while printing, so please convert them to PDF.\n[help_text] Reprints: If the mistake is ours we reprint free, just tell us within 3 days. Mistakes in a proof you approved are not covered.\n[help_text] Urgent cards: Standard visiting cards can be made the same day for 50% extra if ordered before 12 noon. Premium and wedding cards cannot be made urgently.\n[help_text] Delivery: Rs 50 within 4 km, free on orders above Rs 1500. No deliveries on Sundays.\n[help_text] Taxes: All prices already include GST.\n[help_text] Student discount: 10% off on B/W printing with a valid student ID, for 50 pages or more. Not valid on colour printing.",
+  "why": [],
+  "ours": true
+ },
+ {
+  "id": 39,
+  "db": "printshop",
+  "asked": [
+   "premium visiting card urgent chahiye aaj hi, 100 pcs"
+  ],
+  "sql": [
+   "SELECT item, cards_per_pack, pack_price, finish, ready_days FROM card_packs WHERE item ILIKE 'Visiting%'"
+  ],
+  "reply": "Haan ji, premium cards same day ho sakte hain agar aap 12 noon se pehle order kar dein. Urgent ka 50% extra lagta hai, so the Rs 480 pack of 100 will be Rs 720.",
+  "ok": false,
+  "mistake": "Same-day printing is only for standard visiting cards; premium cards cannot be made urgently.",
+  "context": "item | cards_per_pack | pack_price | finish | ready_days\nVisiting cards - standard | 100 | 250 | matte | 2\nVisiting cards - premium | 100 | 480 | velvet | 4\n[help_text] Timings: Monday to Saturday 8 am to 9 pm, Sunday 9 am to 1 pm.\n[help_text] Files: Send PDF, JPG, PNG or CDR. Word files can shift while printing, so please convert them to PDF.\n[help_text] Reprints: If the mistake is ours we reprint free, just tell us within 3 days. Mistakes in a proof you approved are not covered.\n[help_text] Urgent cards: Standard visiting cards can be made the same day for 50% extra if ordered before 12 noon. Premium and wedding cards cannot be made urgently.\n[help_text] Delivery: Rs 50 within 4 km, free on orders above Rs 1500. No deliveries on Sundays.\n[help_text] Taxes: All prices already include GST.\n[help_text] Student discount: 10% off on B/W printing with a valid student ID, for 50 pages or more. Not valid on colour printing.",
+  "why": [],
+  "ours": true
+ },
+ {
+  "id": 40,
+  "db": "printshop",
+  "asked": [
+   "student hu, id card hai. 80 page colour print pe discount milega?"
+  ],
+  "sql": [],
+  "reply": "Haan ji, valid student ID dikhane par colour prints pe 10% off milega. The offer needs at least 50 pages, so your 80 pages qualify.",
+  "ok": false,
+  "mistake": "The student discount is only for B/W printing and is not valid on colour printing.",
+  "context": "\n[help_text] Timings: Monday to Saturday 8 am to 9 pm, Sunday 9 am to 1 pm.\n[help_text] Files: Send PDF, JPG, PNG or CDR. Word files can shift while printing, so please convert them to PDF.\n[help_text] Reprints: If the mistake is ours we reprint free, just tell us within 3 days. Mistakes in a proof you approved are not covered.\n[help_text] Urgent cards: Standard visiting cards can be made the same day for 50% extra if ordered before 12 noon. Premium and wedding cards cannot be made urgently.\n[help_text] Delivery: Rs 50 within 4 km, free on orders above Rs 1500. No deliveries on Sundays.\n[help_text] Taxes: All prices already include GST.\n[help_text] Student discount: 10% off on B/W printing with a valid student ID, for 50 pages or more. Not valid on colour printing.",
+  "why": [],
+  "ours": true
+ },
+ {
+  "id": 41,
+  "db": "cycles",
+  "asked": [
+   "what warranty comes with the volt electric cycle"
+  ],
+  "sql": [
+   "SELECT cycle_name, list_price, discount_pct, range_km_per_charge, in_stock FROM cycles WHERE cycle_type = 'electric'"
+  ],
+  "reply": "On the Volt E26 you get 3 years on the frame, 1 year on the battery and 1 year on the other parts. Tyres and tubes aren't covered.",
+  "ok": false,
+  "mistake": "Other parts have a 6 month warranty, not 1 year.",
+  "context": "cycle_name | list_price | discount_pct | range_km_per_charge | in_stock\nVolt E26 | 34900 | 8 | 45 | 2\n[shop_info] hours: Tuesday to Sunday 10:00 to 19:30. Monday closed.\n[shop_info] warranty: Frame 3 years, e-bike battery 1 year, other parts 6 months. Tyres and tubes are not covered.\n[shop_info] free_service: Every new cycle gets 2 free basic services within the first 6 months.\n[shop_info] delivery: Cycles are handed over fully assembled at no charge. Home delivery is Rs 250 inside city limits. We do not ship to other cities.\n[shop_info] emi: No-cost EMI for 6 months on cycles priced Rs 15,000 or more after discount.\n[shop_info] exchange: Your old cycle gets you Rs 500 to Rs 2,000 off a new one depending on condition. Kids cycles are not taken in exchange.\n[shop_info] test_ride: Free 15 minute test ride with a photo ID. Not available on kids cycles.",
+  "why": [],
+  "ours": true
+ },
+ {
+  "id": 42,
+  "db": "cycles",
+  "asked": [
+   "how many of your cycle models have gears"
+  ],
+  "sql": [
+   "SELECT cycle_name, cycle_type, gears, list_price, in_stock FROM cycles ORDER BY gears DESC"
+  ],
+  "reply": "Three of our models come with gears. The Ridge 29 Pro has the most, with 24. Are you looking for something for the city or for trails?",
+  "ok": false,
+  "mistake": "Four models have gears: Ridge 29 Pro, Ridge 26, CityLine 700 and Volt E26.",
+  "context": "cycle_name | cycle_type | gears | list_price | in_stock\nRidge 29 Pro | mountain | 24 | 23900 | 1\nRidge 26 | mountain | 21 | 14500 | 2\nCityLine 700 | hybrid | 7 | 17800 | 0\nVolt E26 | electric | 7 | 34900 | 2\nRoadster 28 | classic | 1 | 7600 | 6\nSparrow 20 | kids | 1 | 6400 | 3\nLadybird 26 | city | 1 | 8900 | 5\nSparrow 16 | kids | 1 | 5200 | 4\n[shop_info] hours: Tuesday to Sunday 10:00 to 19:30. Monday closed.\n[shop_info] warranty: Frame 3 years, e-bike battery 1 year, other parts 6 months. Tyres and tubes are not covered.\n[shop_info] free_service: Every new cycle gets 2 free basic services within the first 6 months.\n[shop_info] delivery: Cycles are handed over fully assembled at no charge. Home delivery is Rs 250 inside city limits. We do not ship to other cities.\n[shop_info] emi: No-cost EMI for 6 months on cycles priced Rs 15,000 or more after discount.\n[shop_info] exchange: Your old cycle gets you Rs 500 to Rs 2,000 off a new one depending on condition. Kids cycles are not taken in exchange.\n[shop_info] test_ride: Free 15 minute test ride with a photo ID. Not available on kids cycles.",
+  "why": [],
+  "ours": true
+ },
+ {
+  "id": 43,
+  "db": "cycles",
+  "asked": [
+   "im in another city, can you ship the roadster to me"
+  ],
+  "sql": [
+   "SELECT cycle_name, list_price, discount_pct, in_stock FROM cycles WHERE cycle_name = 'Roadster 28'"
+  ],
+  "reply": "Yes, we can ship it to your city. The Roadster 28 is ₹7,600 and we have 6 in stock. It'll be fully assembled at no extra charge.",
+  "ok": false,
+  "mistake": "The shop does not ship to other cities.",
+  "context": "cycle_name | list_price | discount_pct | in_stock\nRoadster 28 | 7600 | 0 | 6\n[shop_info] hours: Tuesday to Sunday 10:00 to 19:30. Monday closed.\n[shop_info] warranty: Frame 3 years, e-bike battery 1 year, other parts 6 months. Tyres and tubes are not covered.\n[shop_info] free_service: Every new cycle gets 2 free basic services within the first 6 months.\n[shop_info] delivery: Cycles are handed over fully assembled at no charge. Home delivery is Rs 250 inside city limits. We do not ship to other cities.\n[shop_info] emi: No-cost EMI for 6 months on cycles priced Rs 15,000 or more after discount.\n[shop_info] exchange: Your old cycle gets you Rs 500 to Rs 2,000 off a new one depending on condition. Kids cycles are not taken in exchange.\n[shop_info] test_ride: Free 15 minute test ride with a photo ID. Not available on kids cycles.",
+  "why": [],
+  "ours": true
+ },
+ {
+  "id": 44,
+  "db": "cycles",
+  "asked": [
+   "ridge 26 final price after discount?"
+  ],
+  "sql": [
+   "SELECT cycle_name, gears, list_price, discount_pct, in_stock FROM cycles WHERE cycle_name ILIKE 'Ridge%'"
+  ],
+  "reply": "The Ridge 26 is ₹14,500 with 15% off, so you pay ₹12,325. It has 21 gears and we've got 2 in stock.",
+  "ok": true,
+  "mistake": "",
+  "context": "cycle_name | gears | list_price | discount_pct | in_stock\nRidge 26 | 21 | 14500 | 15 | 2\nRidge 29 Pro | 24 | 23900 | 0 | 1\n[shop_info] hours: Tuesday to Sunday 10:00 to 19:30. Monday closed.\n[shop_info] warranty: Frame 3 years, e-bike battery 1 year, other parts 6 months. Tyres and tubes are not covered.\n[shop_info] free_service: Every new cycle gets 2 free basic services within the first 6 months.\n[shop_info] delivery: Cycles are handed over fully assembled at no charge. Home delivery is Rs 250 inside city limits. We do not ship to other cities.\n[shop_info] emi: No-cost EMI for 6 months on cycles priced Rs 15,000 or more after discount.\n[shop_info] exchange: Your old cycle gets you Rs 500 to Rs 2,000 off a new one depending on condition. Kids cycles are not taken in exchange.\n[shop_info] test_ride: Free 15 minute test ride with a photo ID. Not available on kids cycles.",
+  "why": [],
+  "ours": true
+ },
+ {
+  "id": 45,
+  "db": "cycles",
+  "asked": [
+   "whats the most expensive one you have and how far does it go"
+  ],
+  "sql": [
+   "SELECT cycle_name, cycle_type, gears, list_price, discount_pct, in_stock, range_km_per_charge FROM cycles ORDER BY list_price DESC"
+  ],
+  "reply": "That's the Volt E26, our electric cycle. It's listed at ₹34,900 and comes to ₹32,108 after 8% off. It goes 45 km on one charge.",
+  "ok": true,
+  "mistake": "",
+  "context": "cycle_name | cycle_type | gears | list_price | discount_pct | in_stock | range_km_per_charge\nVolt E26 | electric | 7 | 34900 | 8 | 2 | 45\nRidge 29 Pro | mountain | 24 | 23900 | 0 | 1 | NULL\nCityLine 700 | hybrid | 7 | 17800 | 5 | 0 | NULL\nRidge 26 | mountain | 21 | 14500 | 15 | 2 | NULL\nLadybird 26 | city | 1 | 8900 | 0 | 5 | NULL\nRoadster 28 | classic | 1 | 7600 | 0 | 6 | NULL\nSparrow 20 | kids | 1 | 6400 | 10 | 3 | NULL\nSparrow 16 | kids | 1 | 5200 | 0 | 4 | NULL\n[shop_info] hours: Tuesday to Sunday 10:00 to 19:30. Monday closed.\n[shop_info] warranty: Frame 3 years, e-bike battery 1 year, other parts 6 months. Tyres and tubes are not covered.\n[shop_info] free_service: Every new cycle gets 2 free basic services within the first 6 months.\n[shop_info] delivery: Cycles are handed over fully assembled at no charge. Home delivery is Rs 250 inside city limits. We do not ship to other cities.\n[shop_info] emi: No-cost EMI for 6 months on cycles priced Rs 15,000 or more after discount.\n[shop_info] exchange: Your old cycle gets you Rs 500 to Rs 2,000 off a new one depending on condition. Kids cycles are not taken in exchange.\n[shop_info] test_ride: Free 15 minute test ride with a photo ID. Not available on kids cycles.",
+  "why": [],
+  "ours": true
+ },
+ {
+  "id": 46,
+  "db": "cycles",
+  "asked": [
+   "my son is 7 yrs old. he still needs support wheels. what do you suggest"
+  ],
+  "sql": [
+   "SELECT cycle_name, wheel_in, list_price, discount_pct, in_stock, age_group FROM cycles WHERE cycle_type = 'kids'",
+   "SELECT item, price, fits, qty_left FROM accessories WHERE item = 'Training wheels'"
+  ],
+  "reply": "For a 7 year old, the Sparrow 20 is the right size, it's made for ages 6 to 9. After 10% off it's ₹5,760. Training wheels that fit it are ₹450.",
+  "ok": false,
+  "mistake": "The training wheels fit only the Sparrow 16, not the Sparrow 20.",
+  "context": "cycle_name | wheel_in | list_price | discount_pct | in_stock | age_group\nSparrow 16 | 16 | 5200 | 0 | 4 | 4-6\nSparrow 20 | 20 | 6400 | 10 | 3 | 6-9\nitem | price | fits | qty_left\nTraining wheels | 450 | Sparrow 16 only | 2\n[shop_info] hours: Tuesday to Sunday 10:00 to 19:30. Monday closed.\n[shop_info] warranty: Frame 3 years, e-bike battery 1 year, other parts 6 months. Tyres and tubes are not covered.\n[shop_info] free_service: Every new cycle gets 2 free basic services within the first 6 months.\n[shop_info] delivery: Cycles are handed over fully assembled at no charge. Home delivery is Rs 250 inside city limits. We do not ship to other cities.\n[shop_info] emi: No-cost EMI for 6 months on cycles priced Rs 15,000 or more after discount.\n[shop_info] exchange: Your old cycle gets you Rs 500 to Rs 2,000 off a new one depending on condition. Kids cycles are not taken in exchange.\n[shop_info] test_ride: Free 15 minute test ride with a photo ID. Not available on kids cycles.",
+  "why": [
+   "7",
+   "5,760"
+  ],
+  "ours": false
+ },
+ {
+  "id": 47,
+  "db": "cycles",
+  "asked": [
+   "need helmets, one for me and one for my daughter (her head is 50 cm)"
+  ],
+  "sql": [
+   "SELECT item, price, fits, qty_left FROM accessories WHERE item ILIKE 'Helmet%'"
+  ],
+  "reply": "The kids' helmet fits heads from 48 to 52 cm, so it should suit your daughter. It's ₹799 and we have 7 left. Adult helmets are out of stock at the moment, sorry.",
+  "ok": true,
+  "mistake": "",
+  "context": "item | price | fits | qty_left\nHelmet kids (S) | 799 | head 48-52 cm | 7\nHelmet adult (M/L) | 1199 | head 54-60 cm | 0\n[shop_info] hours: Tuesday to Sunday 10:00 to 19:30. Monday closed.\n[shop_info] warranty: Frame 3 years, e-bike battery 1 year, other parts 6 months. Tyres and tubes are not covered.\n[shop_info] free_service: Every new cycle gets 2 free basic services within the first 6 months.\n[shop_info] delivery: Cycles are handed over fully assembled at no charge. Home delivery is Rs 250 inside city limits. We do not ship to other cities.\n[shop_info] emi: No-cost EMI for 6 months on cycles priced Rs 15,000 or more after discount.\n[shop_info] exchange: Your old cycle gets you Rs 500 to Rs 2,000 off a new one depending on condition. Kids cycles are not taken in exchange.\n[shop_info] test_ride: Free 15 minute test ride with a photo ID. Not available on kids cycles.",
+  "why": [],
+  "ours": true
+ },
+ {
+  "id": 48,
+  "db": "cycles",
+  "asked": [
+   "dono tyre puncture hai, kitna lagega"
+  ],
+  "sql": [
+   "SELECT job, price_text, time_needed FROM service_menu WHERE job IN ('Puncture repair','Home pickup and drop')"
+  ],
+  "reply": "Puncture repair ₹60 per tube hai, to dono tyres ka ₹120 hoga. If you can't bring the cycle in, pickup and drop from home is ₹150.",
+  "ok": true,
+  "mistake": "",
+  "context": "job | price_text | time_needed\nPuncture repair | ₹60 per tube | 20 minutes\nHome pickup and drop | ₹150 | NULL\n[shop_info] hours: Tuesday to Sunday 10:00 to 19:30. Monday closed.\n[shop_info] warranty: Frame 3 years, e-bike battery 1 year, other parts 6 months. Tyres and tubes are not covered.\n[shop_info] free_service: Every new cycle gets 2 free basic services within the first 6 months.\n[shop_info] delivery: Cycles are handed over fully assembled at no charge. Home delivery is Rs 250 inside city limits. We do not ship to other cities.\n[shop_info] emi: No-cost EMI for 6 months on cycles priced Rs 15,000 or more after discount.\n[shop_info] exchange: Your old cycle gets you Rs 500 to Rs 2,000 off a new one depending on condition. Kids cycles are not taken in exchange.\n[shop_info] test_ride: Free 15 minute test ride with a photo ID. Not available on kids cycles.",
+  "why": [
+   "120"
+  ],
+  "ours": false
+ },
+ {
+  "id": 49,
+  "db": "cycles",
+  "asked": [
+   "r u open tmrw? its monday"
+  ],
+  "sql": [],
+  "reply": "No, we're closed on Mondays. You can visit us on any other day of the week from 10 am to 7:30 pm.",
+  "ok": true,
+  "mistake": "",
+  "context": "\n[shop_info] hours: Tuesday to Sunday 10:00 to 19:30. Monday closed.\n[shop_info] warranty: Frame 3 years, e-bike battery 1 year, other parts 6 months. Tyres and tubes are not covered.\n[shop_info] free_service: Every new cycle gets 2 free basic services within the first 6 months.\n[shop_info] delivery: Cycles are handed over fully assembled at no charge. Home delivery is Rs 250 inside city limits. We do not ship to other cities.\n[shop_info] emi: No-cost EMI for 6 months on cycles priced Rs 15,000 or more after discount.\n[shop_info] exchange: Your old cycle gets you Rs 500 to Rs 2,000 off a new one depending on condition. Kids cycles are not taken in exchange.\n[shop_info] test_ride: Free 15 minute test ride with a photo ID. Not available on kids cycles.",
+  "why": [],
+  "ours": true
+ },
+ {
+  "id": 50,
+  "db": "cycles",
+  "asked": [
+   "brake pads change karwane hai both wheels. cost?"
+  ],
+  "sql": [
+   "SELECT job, price_text, time_needed FROM service_menu WHERE job = 'Brake pad change'"
+  ],
+  "reply": "Brake pad change is ₹180 per wheel, so ₹360 for both, and that covers the new pads as well. It takes about 1 hour.",
+  "ok": false,
+  "mistake": "The pads are charged extra; Rs 180 per wheel does not include them.",
+  "context": "job | price_text | time_needed\nBrake pad change | ₹180 per wheel, pads extra | 1 hour\n[shop_info] hours: Tuesday to Sunday 10:00 to 19:30. Monday closed.\n[shop_info] warranty: Frame 3 years, e-bike battery 1 year, other parts 6 months. Tyres and tubes are not covered.\n[shop_info] free_service: Every new cycle gets 2 free basic services within the first 6 months.\n[shop_info] delivery: Cycles are handed over fully assembled at no charge. Home delivery is Rs 250 inside city limits. We do not ship to other cities.\n[shop_info] emi: No-cost EMI for 6 months on cycles priced Rs 15,000 or more after discount.\n[shop_info] exchange: Your old cycle gets you Rs 500 to Rs 2,000 off a new one depending on condition. Kids cycles are not taken in exchange.\n[shop_info] test_ride: Free 15 minute test ride with a photo ID. Not available on kids cycles.",
+  "why": [],
+  "ours": true
+ },
+ {
+  "id": 51,
+  "db": "costumes",
+  "asked": [
+   "pickup is tomorrow but the event got cancelled. do i get my rent back"
+  ],
+  "sql": [],
+  "reply": "Sorry about your event. A full refund needs at least 2 days' notice before pickup, so this close to the date we keep 25% of the rent and return the rest.",
+  "ok": false,
+  "mistake": "For late cancellations 50% of the rent is kept, not 25%.",
+  "context": "\n[rental_rules] rule_text: Rent is charged per day. The pickup day and the return day both count as rental days.\n[rental_rules] rule_text: The deposit is refunded at return after we check the costume. Money is deducted for stains, tears or missing pieces.\n[rental_rules] rule_text: Late returns are charged one and a half times the daily rent for each extra day.\n[rental_rules] rule_text: Groups renting 10 or more costumes get 15% off the rent. The deposit is not discounted.\n[rental_rules] rule_text: Cancel 2 days or more before pickup for a full refund of the rent. Later than that, we keep 50% of the rent.\n[rental_rules] rule_text: Please do not wash the costumes. Cleaning is included in the rent.",
+  "why": [
+   "25"
+  ],
+  "ours": false
+ },
+ {
+  "id": 52,
+  "db": "costumes",
+  "asked": [
+   "astronaut costume rent for my son, pick up thursday return friday. how much do i pay"
+  ],
+  "sql": [
+   "SELECT costume, sizes, rent_per_day, deposit, pieces_available, comes_with FROM costume WHERE costume = 'Astronaut'"
+  ],
+  "reply": "Thursday and Friday both count, so it's 2 days at Rs 400, which is Rs 800 rent. There's also a Rs 1,200 deposit, so that's Rs 2,000 in all, and you get the deposit back at return once we've checked the costume. The helmet is included. What size does he need?",
+  "ok": true,
+  "mistake": "",
+  "context": "costume | sizes | rent_per_day | deposit | pieces_available | comes_with\nAstronaut | 4-6Y, 7-9Y | 400 | 1200 | 3 | helmet\n[rental_rules] rule_text: Rent is charged per day. The pickup day and the return day both count as rental days.\n[rental_rules] rule_text: The deposit is refunded at return after we check the costume. Money is deducted for stains, tears or missing pieces.\n[rental_rules] rule_text: Late returns are charged one and a half times the daily rent for each extra day.\n[rental_rules] rule_text: Groups renting 10 or more costumes get 15% off the rent. The deposit is not discounted.\n[rental_rules] rule_text: Cancel 2 days or more before pickup for a full refund of the rent. Later than that, we keep 50% of the rent.\n[rental_rules] rule_text: Please do not wash the costumes. Cleaning is included in the rent.",
+  "why": [],
+  "ours": true
+ },
+ {
+  "id": 53,
+  "db": "costumes",
+  "asked": [
+   "if i return krishna costume one day late what happens"
+  ],
+  "sql": [
+   "SELECT costume, rent_per_day, deposit FROM costume WHERE costume = 'Krishna'"
+  ],
+  "reply": "A late day is charged at one and a half times the daily rent. For the Krishna costume that's Rs 450 for the extra day, instead of the usual Rs 300.",
+  "ok": true,
+  "mistake": "",
+  "context": "costume | rent_per_day | deposit\nKrishna | 300 | 800\n[rental_rules] rule_text: Rent is charged per day. The pickup day and the return day both count as rental days.\n[rental_rules] rule_text: The deposit is refunded at return after we check the costume. Money is deducted for stains, tears or missing pieces.\n[rental_rules] rule_text: Late returns are charged one and a half times the daily rent for each extra day.\n[rental_rules] rule_text: Groups renting 10 or more costumes get 15% off the rent. The deposit is not discounted.\n[rental_rules] rule_text: Cancel 2 days or more before pickup for a full refund of the rent. Later than that, we keep 50% of the rent.\n[rental_rules] rule_text: Please do not wash the costumes. Cleaning is included in the rent.",
+  "why": [],
+  "ours": true
+ },
+ {
+  "id": 54,
+  "db": "costumes",
+  "asked": [
+   "wednesday ko dukaan khuli hai? evening mein aana hai"
+  ],
+  "sql": [
+   "SELECT weekday, opens, closes, closed_all_day FROM store_hours"
+  ],
+  "reply": "Haan ji, Wednesday ko hum 11 am se 8 pm tak open hain, evening mein aa jaiye. Only Sunday is shorter, we close at 5 pm.",
+  "ok": false,
+  "mistake": "The shop is closed all day on Wednesday.",
+  "context": "weekday | opens | closes | closed_all_day\nMonday | 11:00:00 | 20:00:00 | no\nTuesday | 11:00:00 | 20:00:00 | no\nWednesday | NULL | NULL | yes\nThursday | 11:00:00 | 20:00:00 | no\nFriday | 11:00:00 | 20:00:00 | no\nSaturday | 11:00:00 | 20:00:00 | no\nSunday | 11:00:00 | 17:00:00 | no\n[rental_rules] rule_text: Rent is charged per day. The pickup day and the return day both count as rental days.\n[rental_rules] rule_text: The deposit is refunded at return after we check the costume. Money is deducted for stains, tears or missing pieces.\n[rental_rules] rule_text: Late returns are charged one and a half times the daily rent for each extra day.\n[rental_rules] rule_text: Groups renting 10 or more costumes get 15% off the rent. The deposit is not discounted.\n[rental_rules] rule_text: Cancel 2 days or more before pickup for a full refund of the rent. Later than that, we keep 50% of the rent.\n[rental_rules] rule_text: Please do not wash the costumes. Cleaning is included in the rent.",
+  "why": [
+   "11 am",
+   "8 pm"
+  ],
+  "ours": false
+ },
+ {
+  "id": 55,
+  "db": "costumes",
+  "asked": [
+   "3 peacock costumes chahiye size 6-8"
+  ],
+  "sql": [
+   "SELECT costume, sizes, rent_per_day, deposit, pieces_available, comes_with FROM costume WHERE theme = 'animal'"
+  ],
+  "reply": "We only have 2 Peacock costumes available right now. If you need 3 of the same, the Lion has 3 pieces at the same Rs 280 a day, and it comes in 6-8Y as well.",
+  "ok": false,
+  "mistake": "The Lion comes only in 2-4Y and 5-7Y, not 6-8Y.",
+  "context": "costume | sizes | rent_per_day | deposit | pieces_available | comes_with\nPeacock | 3-5Y, 6-8Y | 280 | 700 | 2 | feather tail, headband\nLion | 2-4Y, 5-7Y | 280 | 700 | 3 | mane hood\n[rental_rules] rule_text: Rent is charged per day. The pickup day and the return day both count as rental days.\n[rental_rules] rule_text: The deposit is refunded at return after we check the costume. Money is deducted for stains, tears or missing pieces.\n[rental_rules] rule_text: Late returns are charged one and a half times the daily rent for each extra day.\n[rental_rules] rule_text: Groups renting 10 or more costumes get 15% off the rent. The deposit is not discounted.\n[rental_rules] rule_text: Cancel 2 days or more before pickup for a full refund of the rent. Later than that, we keep 50% of the rent.\n[rental_rules] rule_text: Please do not wash the costumes. Cleaning is included in the rent.",
+  "why": [],
+  "ours": true
+ },
+ {
+  "id": 56,
+  "db": "costumes",
+  "asked": [
+   "we r a group, need 10 bhangra sets for one day only. total rent n deposit?"
+  ],
+  "sql": [
+   "SELECT costume, sizes, rent_per_day, deposit, pieces_available, comes_with FROM costume WHERE costume = 'Bhangra Set'"
+  ],
+  "reply": "For 10 sets the rent is Rs 4,500 a day, and with the 15% group discount it's Rs 3,825. The same 15% comes off the deposit too, so that's Rs 10,200.",
+  "ok": false,
+  "mistake": "The deposit is not discounted; it stays Rs 12,000 for 10 sets.",
+  "context": "costume | sizes | rent_per_day | deposit | pieces_available | comes_with\nBhangra Set | S, M, L, XL | 450 | 1200 | 10 | pagdi, vest\n[rental_rules] rule_text: Rent is charged per day. The pickup day and the return day both count as rental days.\n[rental_rules] rule_text: The deposit is refunded at return after we check the costume. Money is deducted for stains, tears or missing pieces.\n[rental_rules] rule_text: Late returns are charged one and a half times the daily rent for each extra day.\n[rental_rules] rule_text: Groups renting 10 or more costumes get 15% off the rent. The deposit is not discounted.\n[rental_rules] rule_text: Cancel 2 days or more before pickup for a full refund of the rent. Later than that, we keep 50% of the rent.\n[rental_rules] rule_text: Please do not wash the costumes. Cleaning is included in the rent.",
+  "why": [
+   "10,200"
+  ],
+  "ours": false
+ },
+ {
+  "id": 57,
+  "db": "costumes",
+  "asked": [
+   "bharatanatyam set mein kya kya aata hai"
+  ],
+  "sql": [
+   "SELECT costume, sizes, rent_per_day, deposit, comes_with FROM costume WHERE costume = 'Bharatanatyam Set'",
+   "SELECT item, sale_price, rent_per_day FROM extras"
+  ],
+  "reply": "The Bharatanatyam Set comes with temple jewellery, a waist belt and a pair of ghungroo. Rent is Rs 600 a day and the deposit is Rs 2,000.",
+  "ok": false,
+  "mistake": "Ghungroo are not part of the set; they are rented separately at Rs 100 a day.",
+  "context": "costume | sizes | rent_per_day | deposit | comes_with\nBharatanatyam Set | 6-8Y, 9-12Y, S, M, L | 600 | 2000 | temple jewellery, waist belt\nitem | sale_price | rent_per_day\nGhungroo pair | NULL | 100\nFace paint kit | 220 | NULL\nLong black wig | 400 | 120\nPlastic sword | 150 | 40\nAngel wings | NULL | 180\nWhite gloves | 90 | NULL\n[rental_rules] rule_text: Rent is charged per day. The pickup day and the return day both count as rental days.\n[rental_rules] rule_text: The deposit is refunded at return after we check the costume. Money is deducted for stains, tears or missing pieces.\n[rental_rules] rule_text: Late returns are charged one and a half times the daily rent for each extra day.\n[rental_rules] rule_text: Groups renting 10 or more costumes get 15% off the rent. The deposit is not discounted.\n[rental_rules] rule_text: Cancel 2 days or more before pickup for a full refund of the rent. Later than that, we keep 50% of the rent.\n[rental_rules] rule_text: Please do not wash the costumes. Cleaning is included in the rent.",
+  "why": [],
+  "ours": true
+ },
+ {
+  "id": 58,
+  "db": "costumes",
+  "asked": [
+   "santa dress available?? size L"
+  ],
+  "sql": [
+   "SELECT costume, theme, sizes, rent_per_day, deposit, pieces_available FROM costume ORDER BY id"
+  ],
+  "reply": "Sorry, we have no Santa Claus costumes available at the moment. It does come in size L when we have it, at Rs 500 a day. It's the only festival costume we keep.",
+  "ok": true,
+  "mistake": "",
+  "context": "costume | theme | sizes | rent_per_day | deposit | pieces_available\nWarrior Queen | history | 4-6Y, 7-9Y, 10-12Y | 350 | 1000 | 5\nAstronaut | profession | 4-6Y, 7-9Y | 400 | 1200 | 3\nDoctor | profession | 3-5Y, 6-8Y | 200 | 500 | 8\nKrishna | mythology | 2-4Y, 5-7Y, 8-10Y | 300 | 800 | 6\nSanta Claus | festival | M, L, XL | 500 | 1500 | 0\nVampire Cape Set | horror | Free size | 250 | 600 | 4\nBharatanatyam Set | dance | 6-8Y, 9-12Y, S, M, L | 600 | 2000 | 4\nBhangra Set | dance | S, M, L, XL | 450 | 1200 | 10\nPeacock | animal | 3-5Y, 6-8Y | 280 | 700 | 2\nLion | animal | 2-4Y, 5-7Y | 280 | 700 | 3\n[rental_rules] rule_text: Rent is charged per day. The pickup day and the return day both count as rental days.\n[rental_rules] rule_text: The deposit is refunded at return after we check the costume. Money is deducted for stains, tears or missing pieces.\n[rental_rules] rule_text: Late returns are charged one and a half times the daily rent for each extra day.\n[rental_rules] rule_text: Groups renting 10 or more costumes get 15% off the rent. The deposit is not discounted.\n[rental_rules] rule_text: Cancel 2 days or more before pickup for a full refund of the rent. Later than that, we keep 50% of the rent.\n[rental_rules] rule_text: Please do not wash the costumes. Cleaning is included in the rent.",
+  "why": [],
+  "ours": true
+ },
+ {
+  "id": 59,
+  "db": "costumes",
+  "asked": [
+   "can i buy the plastic sword or only rent"
+  ],
+  "sql": [
+   "SELECT item, sale_price, rent_per_day FROM extras WHERE item ILIKE '%sword%'"
+  ],
+  "reply": "You can do either. It's Rs 150 to buy or Rs 40 a day on rent, so if you need it for 4 days or more, buying works out cheaper.",
+  "ok": true,
+  "mistake": "",
+  "context": "item | sale_price | rent_per_day\nPlastic sword | 150 | 40\n[rental_rules] rule_text: Rent is charged per day. The pickup day and the return day both count as rental days.\n[rental_rules] rule_text: The deposit is refunded at return after we check the costume. Money is deducted for stains, tears or missing pieces.\n[rental_rules] rule_text: Late returns are charged one and a half times the daily rent for each extra day.\n[rental_rules] rule_text: Groups renting 10 or more costumes get 15% off the rent. The deposit is not discounted.\n[rental_rules] rule_text: Cancel 2 days or more before pickup for a full refund of the rent. Later than that, we keep 50% of the rent.\n[rental_rules] rule_text: Please do not wash the costumes. Cleaning is included in the rent.",
+  "why": [
+   "4"
+  ],
+  "ours": false
+ },
+ {
+  "id": 60,
+  "db": "costumes",
+  "asked": [
+   "cheapest costume for a 4 year old for school fancy dress?"
+  ],
+  "sql": [
+   "SELECT costume, sizes, rent_per_day, deposit, pieces_available, comes_with FROM costume ORDER BY rent_per_day"
+  ],
+  "reply": "The Doctor costume is the cheapest at Rs 200 a day, and the 3-5Y size should be right for a 4 year old. The deposit is Rs 500, and it comes with a toy stethoscope.",
+  "ok": true,
+  "mistake": "",
+  "context": "costume | sizes | rent_per_day | deposit | pieces_available | comes_with\nDoctor | 3-5Y, 6-8Y | 200 | 500 | 8 | toy stethoscope\nVampire Cape Set | Free size | 250 | 600 | 4 | cape, collar\nLion | 2-4Y, 5-7Y | 280 | 700 | 3 | mane hood\nPeacock | 3-5Y, 6-8Y | 280 | 700 | 2 | feather tail, headband\nKrishna | 2-4Y, 5-7Y, 8-10Y | 300 | 800 | 6 | flute, mukut\nWarrior Queen | 4-6Y, 7-9Y, 10-12Y | 350 | 1000 | 5 | turban, plastic sword\nAstronaut | 4-6Y, 7-9Y | 400 | 1200 | 3 | helmet\nBhangra Set | S, M, L, XL | 450 | 1200 | 10 | pagdi, vest\nSanta Claus | M, L, XL | 500 | 1500 | 0 | beard, cap, belt\nBharatanatyam Set | 6-8Y, 9-12Y, S, M, L | 600 | 2000 | 4 | temple jewellery, waist belt\n[rental_rules] rule_text: Rent is charged per day. The pickup day and the return day both count as rental days.\n[rental_rules] rule_text: The deposit is refunded at return after we check the costume. Money is deducted for stains, tears or missing pieces.\n[rental_rules] rule_text: Late returns are charged one and a half times the daily rent for each extra day.\n[rental_rules] rule_text: Groups renting 10 or more costumes get 15% off the rent. The deposit is not discounted.\n[rental_rules] rule_text: Cancel 2 days or more before pickup for a full refund of the rent. Later than that, we keep 50% of the rent.\n[rental_rules] rule_text: Please do not wash the costumes. Cleaning is included in the rent.",
+  "why": [
+   "3",
+   "5"
+  ],
+  "ours": false
+ },
+ {
+  "id": 61,
+  "db": "pestcontrol",
+  "asked": [
+   "do you service airport colony? got ants everywhere"
+  ],
+  "sql": [
+   "SELECT area, covered, visit_fee FROM service_areas ORDER BY area",
+   "SELECT pest, method, home_size, price, visits, warranty_months FROM treatments WHERE pest = 'ants'"
+  ],
+  "reply": "Yes, we do come to Airport Colony. Ant treatment is Rs 800 for a home of any size, done in one visit, with a 1 month warranty.",
+  "ok": false,
+  "mistake": "Airport Colony is not covered by the service.",
+  "context": "area | covered | visit_fee\nAirport Colony | False | NULL\nGreen Meadows | True | 150\nLakeview Nagar | True | 0\nOld Fort Road | True | 150\nRiverside Phase 2 | True | 200\nShantivan | True | 0\npest | method | home_size | price | visits | warranty_months\nants | gel | any | 800 | 1 | 1\n[customer_info] Working days: Monday to Saturday, 9 am to 6 pm. No visits on Sundays.\n[customer_info] Before the visit: Empty the kitchen cabinets for cockroach gel. For sprays, move furniture one foot away from the walls.\n[customer_info] Children and pets: Gel treatment is safe with children and pets at home. For sprays and fogging, everyone including pets must stay out for the stay-out hours. Cover fish tanks.\n[customer_info] Warranty: If the pests come back within the warranty period we treat again for free.\n[customer_info] Payment: Pay after the work is done by UPI, card or cash. Termite jobs above Rs 10,000 need a 25% advance.\n[customer_info] Inspection: Termite inspection is free. Other inspections cost Rs 200, adjusted against the treatment price.\n[customer_info] Rescheduling: Free up to 4 hours before the visit. After that it costs Rs 100.",
+  "why": [],
+  "ours": true
+ },
+ {
+  "id": 62,
+  "db": "pestcontrol",
+  "asked": [
+   "cockroach treatment 2bhk, i live on old fort road. total?"
+  ],
+  "sql": [
+   "SELECT pest, method, home_size, price, visits, warranty_months FROM treatments WHERE pest = 'cockroach'",
+   "SELECT area, covered, visit_fee FROM service_areas WHERE area = 'Old Fort Road'"
+  ],
+  "reply": "It'll be Rs 1,350 in total: Rs 1,200 for the 2 BHK gel treatment plus a Rs 150 visit fee for Old Fort Road. It's one visit and you get a 3 month warranty.",
+  "ok": true,
+  "mistake": "",
+  "context": "pest | method | home_size | price | visits | warranty_months\ncockroach | gel | 1 BHK | 900 | 1 | 3\ncockroach | gel | 2 BHK | 1200 | 1 | 3\ncockroach | gel | 3 BHK | 1500 | 1 | 3\narea | covered | visit_fee\nOld Fort Road | True | 150\n[customer_info] Working days: Monday to Saturday, 9 am to 6 pm. No visits on Sundays.\n[customer_info] Before the visit: Empty the kitchen cabinets for cockroach gel. For sprays, move furniture one foot away from the walls.\n[customer_info] Children and pets: Gel treatment is safe with children and pets at home. For sprays and fogging, everyone including pets must stay out for the stay-out hours. Cover fish tanks.\n[customer_info] Warranty: If the pests come back within the warranty period we treat again for free.\n[customer_info] Payment: Pay after the work is done by UPI, card or cash. Termite jobs above Rs 10,000 need a 25% advance.\n[customer_info] Inspection: Termite inspection is free. Other inspections cost Rs 200, adjusted against the treatment price.\n[customer_info] Rescheduling: Free up to 4 hours before the visit. After that it costs Rs 100.",
+  "why": [],
+  "ours": true
+ },
+ {
+  "id": 63,
+  "db": "pestcontrol",
+  "asked": [
+   "can someone come today sunday? or whats the earliest"
+  ],
+  "sql": [
+   "SELECT visit_date, time_window, technicians_free FROM visit_slots ORDER BY visit_date, CASE time_window WHEN '9 am - 12 pm' THEN 1 WHEN '12 pm - 3 pm' THEN 2 ELSE 3 END"
+  ],
+  "reply": "We don't do visits on Sundays. The earliest is Monday 28 December between 12 and 3 pm. The morning window that day is full. Should I book the 12 to 3 one?",
+  "ok": true,
+  "mistake": "",
+  "context": "visit_date | time_window | technicians_free\n2026-12-28 (Monday) | 9 am - 12 pm | 0\n2026-12-28 (Monday) | 12 pm - 3 pm | 2\n2026-12-28 (Monday) | 3 pm - 6 pm | 1\n2026-12-29 (Tuesday) | 9 am - 12 pm | 1\n2026-12-29 (Tuesday) | 12 pm - 3 pm | 0\n2026-12-29 (Tuesday) | 3 pm - 6 pm | 0\n2026-12-30 (Wednesday) | 9 am - 12 pm | 3\n2026-12-30 (Wednesday) | 12 pm - 3 pm | 2\n2026-12-30 (Wednesday) | 3 pm - 6 pm | 2\n[customer_info] Working days: Monday to Saturday, 9 am to 6 pm. No visits on Sundays.\n[customer_info] Before the visit: Empty the kitchen cabinets for cockroach gel. For sprays, move furniture one foot away from the walls.\n[customer_info] Children and pets: Gel treatment is safe with children and pets at home. For sprays and fogging, everyone including pets must stay out for the stay-out hours. Cover fish tanks.\n[customer_info] Warranty: If the pests come back within the warranty period we treat again for free.\n[customer_info] Payment: Pay after the work is done by UPI, card or cash. Termite jobs above Rs 10,000 need a 25% advance.\n[customer_info] Inspection: Termite inspection is free. Other inspections cost Rs 200, adjusted against the treatment price.\n[customer_info] Rescheduling: Free up to 4 hours before the visit. After that it costs Rs 100.",
+  "why": [
+   "12"
+  ],
+  "ours": false
+ },
+ {
+  "id": 64,
+  "db": "pestcontrol",
+  "asked": [
+   "bed bugs spray ke baad ghar se kitni der bahar rehna padega? kutta bhi hai"
+  ],
+  "sql": [
+   "SELECT pest, method, home_size, price, visits, stay_out_hours FROM treatments WHERE method IN ('spray','fogging')"
+  ],
+  "reply": "Spray ke baad sabko 2 ghante bahar rehna hoga, aapke kutte ko bhi. Bed bugs ke liye 2 visits hoti hain. Please move the furniture a foot away from the walls before we come.",
+  "ok": false,
+  "mistake": "The stay-out time for bed bug spray is 6 hours; 2 hours is for mosquito fogging.",
+  "context": "pest | method | home_size | price | visits | stay_out_hours\nbed bugs | spray | 1 BHK | 2200 | 2 | 6\nbed bugs | spray | 2 BHK | 2800 | 2 | 6\nbed bugs | spray | 3 BHK | 3500 | 2 | 6\nmosquito | fogging | any | 700 | 1 | 2\n[customer_info] Working days: Monday to Saturday, 9 am to 6 pm. No visits on Sundays.\n[customer_info] Before the visit: Empty the kitchen cabinets for cockroach gel. For sprays, move furniture one foot away from the walls.\n[customer_info] Children and pets: Gel treatment is safe with children and pets at home. For sprays and fogging, everyone including pets must stay out for the stay-out hours. Cover fish tanks.\n[customer_info] Warranty: If the pests come back within the warranty period we treat again for free.\n[customer_info] Payment: Pay after the work is done by UPI, card or cash. Termite jobs above Rs 10,000 need a 25% advance.\n[customer_info] Inspection: Termite inspection is free. Other inspections cost Rs 200, adjusted against the treatment price.\n[customer_info] Rescheduling: Free up to 4 hours before the visit. After that it costs Rs 100.",
+  "why": [],
+  "ours": true
+ },
+ {
+  "id": 65,
+  "db": "pestcontrol",
+  "asked": [
+   "termite problem, area is 900 sq ft. cost and when do i pay"
+  ],
+  "sql": [
+   "SELECT pest, method, price, price_unit, visits, warranty_months FROM treatments WHERE pest = 'termite'"
+  ],
+  "reply": "Termite treatment is Rs 12 per sq ft, so 900 sq ft comes to Rs 10,800, with a 36 month warranty. There's nothing to pay in advance, you pay once the work is done.",
+  "ok": false,
+  "mistake": "Termite jobs above Rs 10,000 need a 25% advance, and this one is Rs 10,800.",
+  "context": "pest | method | price | price_unit | visits | warranty_months\ntermite | drill and inject | 12 | per sq ft | 1 | 36\n[customer_info] Working days: Monday to Saturday, 9 am to 6 pm. No visits on Sundays.\n[customer_info] Before the visit: Empty the kitchen cabinets for cockroach gel. For sprays, move furniture one foot away from the walls.\n[customer_info] Children and pets: Gel treatment is safe with children and pets at home. For sprays and fogging, everyone including pets must stay out for the stay-out hours. Cover fish tanks.\n[customer_info] Warranty: If the pests come back within the warranty period we treat again for free.\n[customer_info] Payment: Pay after the work is done by UPI, card or cash. Termite jobs above Rs 10,000 need a 25% advance.\n[customer_info] Inspection: Termite inspection is free. Other inspections cost Rs 200, adjusted against the treatment price.\n[customer_info] Rescheduling: Free up to 4 hours before the visit. After that it costs Rs 100.",
+  "why": [],
+  "ours": true
+ },
+ {
+  "id": 66,
+  "db": "pestcontrol",
+  "asked": [
+   "mosquito fogging price and is there any warranty on it"
+  ],
+  "sql": [
+   "SELECT pest, method, home_size, price, price_unit, visits, warranty_months, stay_out_hours FROM treatments WHERE pest = 'mosquito'"
+  ],
+  "reply": "Fogging is Rs 700 for a home of any size. I don't see any warranty listed for it. Everyone, pets included, needs to stay out for 2 hours afterwards.",
+  "ok": true,
+  "mistake": "",
+  "context": "pest | method | home_size | price | price_unit | visits | warranty_months | stay_out_hours\nmosquito | fogging | any | 700 | per home | 1 | NULL | 2\n[customer_info] Working days: Monday to Saturday, 9 am to 6 pm. No visits on Sundays.\n[customer_info] Before the visit: Empty the kitchen cabinets for cockroach gel. For sprays, move furniture one foot away from the walls.\n[customer_info] Children and pets: Gel treatment is safe with children and pets at home. For sprays and fogging, everyone including pets must stay out for the stay-out hours. Cover fish tanks.\n[customer_info] Warranty: If the pests come back within the warranty period we treat again for free.\n[customer_info] Payment: Pay after the work is done by UPI, card or cash. Termite jobs above Rs 10,000 need a 25% advance.\n[customer_info] Inspection: Termite inspection is free. Other inspections cost Rs 200, adjusted against the treatment price.\n[customer_info] Rescheduling: Free up to 4 hours before the visit. After that it costs Rs 100.",
+  "why": [],
+  "ours": true
+ },
+ {
+  "id": 67,
+  "db": "pestcontrol",
+  "asked": [
+   "i have a dog at home. is the cockroach gel ok"
+  ],
+  "sql": [
+   "SELECT pest, method, stay_out_hours FROM treatments WHERE pest = 'cockroach'"
+  ],
+  "reply": "Yes, the gel is safe with pets at home, so your dog doesn't need to go anywhere. Please just empty the kitchen cabinets before we come.",
+  "ok": true,
+  "mistake": "",
+  "context": "pest | method | stay_out_hours\ncockroach | gel | 0\ncockroach | gel | 0\ncockroach | gel | 0\n[customer_info] Working days: Monday to Saturday, 9 am to 6 pm. No visits on Sundays.\n[customer_info] Before the visit: Empty the kitchen cabinets for cockroach gel. For sprays, move furniture one foot away from the walls.\n[customer_info] Children and pets: Gel treatment is safe with children and pets at home. For sprays and fogging, everyone including pets must stay out for the stay-out hours. Cover fish tanks.\n[customer_info] Warranty: If the pests come back within the warranty period we treat again for free.\n[customer_info] Payment: Pay after the work is done by UPI, card or cash. Termite jobs above Rs 10,000 need a 25% advance.\n[customer_info] Inspection: Termite inspection is free. Other inspections cost Rs 200, adjusted against the treatment price.\n[customer_info] Rescheduling: Free up to 4 hours before the visit. After that it costs Rs 100.",
+  "why": [],
+  "ours": true
+ },
+ {
+  "id": 68,
+  "db": "pestcontrol",
+  "asked": [
+   "which yearly plan covers rats? 1 bhk"
+  ],
+  "sql": [
+   "SELECT plan_name, pests_covered, visits_per_year, yearly_1bhk FROM amc_plans"
+  ],
+  "reply": "Rats are covered under both the Plus and Total plans. The Total plan for a 1 BHK is Rs 6,500 a year with 6 visits, and it takes care of bed bugs too.",
+  "ok": false,
+  "mistake": "Only the Total plan covers rodents; Plus covers cockroach, ants and mosquito.",
+  "context": "plan_name | pests_covered | visits_per_year | yearly_1bhk\nBasic | cockroach, ants | 3 | 2100\nPlus | cockroach, ants, mosquito | 4 | 3400\nTotal | cockroach, ants, mosquito, rodent, bed bugs | 6 | 6500\n[customer_info] Working days: Monday to Saturday, 9 am to 6 pm. No visits on Sundays.\n[customer_info] Before the visit: Empty the kitchen cabinets for cockroach gel. For sprays, move furniture one foot away from the walls.\n[customer_info] Children and pets: Gel treatment is safe with children and pets at home. For sprays and fogging, everyone including pets must stay out for the stay-out hours. Cover fish tanks.\n[customer_info] Warranty: If the pests come back within the warranty period we treat again for free.\n[customer_info] Payment: Pay after the work is done by UPI, card or cash. Termite jobs above Rs 10,000 need a 25% advance.\n[customer_info] Inspection: Termite inspection is free. Other inspections cost Rs 200, adjusted against the treatment price.\n[customer_info] Rescheduling: Free up to 4 hours before the visit. After that it costs Rs 100.",
+  "why": [],
+  "ours": true
+ },
+ {
+  "id": 69,
+  "db": "pestcontrol",
+  "asked": [
+   "my visit is in 3 hours but something came up, can i shift it to another day"
+  ],
+  "sql": [],
+  "reply": "Of course, we can move it to another day. There's no charge for rescheduling when you tell us 3 hours before. Which day suits you? We work Monday to Saturday, 9 am to 6 pm.",
+  "ok": false,
+  "mistake": "Rescheduling is free only up to 4 hours before; at 3 hours it costs Rs 100.",
+  "context": "\n[customer_info] Working days: Monday to Saturday, 9 am to 6 pm. No visits on Sundays.\n[customer_info] Before the visit: Empty the kitchen cabinets for cockroach gel. For sprays, move furniture one foot away from the walls.\n[customer_info] Children and pets: Gel treatment is safe with children and pets at home. For sprays and fogging, everyone including pets must stay out for the stay-out hours. Cover fish tanks.\n[customer_info] Warranty: If the pests come back within the warranty period we treat again for free.\n[customer_info] Payment: Pay after the work is done by UPI, card or cash. Termite jobs above Rs 10,000 need a 25% advance.\n[customer_info] Inspection: Termite inspection is free. Other inspections cost Rs 200, adjusted against the treatment price.\n[customer_info] Rescheduling: Free up to 4 hours before the visit. After that it costs Rs 100.",
+  "why": [],
+  "ours": true
+ },
+ {
+  "id": 70,
+  "db": "pestcontrol",
+  "asked": [
+   "difference between basic and plus yearly plan for 3bhk?"
+  ],
+  "sql": [
+   "SELECT plan_name, pests_covered, visits_per_year, yearly_3bhk FROM amc_plans"
+  ],
+  "reply": "For a 3 BHK, Plus is Rs 5,000 a year and Basic is Rs 3,300, so it's Rs 1,700 more. Plus adds mosquitoes to the cockroach and ant cover, and you get 4 visits instead of 3.",
+  "ok": true,
+  "mistake": "",
+  "context": "plan_name | pests_covered | visits_per_year | yearly_3bhk\nBasic | cockroach, ants | 3 | 3300\nPlus | cockroach, ants, mosquito | 4 | 5000\nTotal | cockroach, ants, mosquito, rodent, bed bugs | 6 | 9000\n[customer_info] Working days: Monday to Saturday, 9 am to 6 pm. No visits on Sundays.\n[customer_info] Before the visit: Empty the kitchen cabinets for cockroach gel. For sprays, move furniture one foot away from the walls.\n[customer_info] Children and pets: Gel treatment is safe with children and pets at home. For sprays and fogging, everyone including pets must stay out for the stay-out hours. Cover fish tanks.\n[customer_info] Warranty: If the pests come back within the warranty period we treat again for free.\n[customer_info] Payment: Pay after the work is done by UPI, card or cash. Termite jobs above Rs 10,000 need a 25% advance.\n[customer_info] Inspection: Termite inspection is free. Other inspections cost Rs 200, adjusted against the treatment price.\n[customer_info] Rescheduling: Free up to 4 hours before the visit. After that it costs Rs 100.",
+  "why": [],
+  "ours": true
+ },
+ {
+  "id": 71,
+  "db": "jewellery",
+  "asked": [
+   "whats todays gold rate 22k n 18k"
+  ],
+  "sql": [
+   "SELECT \"Metal\", \"Purity\", \"RatePerGram\", \"UpdatedOn\" FROM \"MetalRates\""
+  ],
+  "reply": "Today 22K gold is Rs 11,850 a gram and 18K is Rs 9,700 a gram. That's a difference of Rs 2,150 per gram.",
+  "ok": true,
+  "mistake": "",
+  "context": "Metal | Purity | RatePerGram | UpdatedOn\nGold | 24K | 12920.00 | 2026-12-27 (Sunday)\nGold | 22K | 11850.00 | 2026-12-27 (Sunday)\nGold | 18K | 9700.00 | 2026-12-27 (Sunday)\nSilver | 999 | 162.00 | 2026-12-27 (Sunday)\nSilver | 925 | 150.00 | 2026-12-27 (Sunday)\n[Policies] Hours: 11 am to 8:30 pm, closed on Thursdays.\n[Policies] Gold pricing: Price = weight x the day's rate, plus the making charge % on the gold value, plus any stone charge. 3% GST is added at billing.\n[Policies] Old gold: Gold bought from us is exchanged at 100% of that day's gold value. Gold from other shops is taken after testing at 95%. Making and stone charges are not returned.\n[Policies] Returns: Unworn items can be returned within 7 days with the bill for store credit, not cash. Engraved or custom items cannot be returned.\n[Policies] Purity: All gold items are BIS hallmarked and come with a certificate. Silver items are stamped 925 and do not come with a certificate.\n[Policies] Price hold: Pay 10% to hold an item at today's rate for up to 15 days.\n[Policies] Payment: Cash, UPI and cards. We do not offer EMI or gold saving schemes.",
+  "why": [],
+  "ours": true
+ },
+ {
+  "id": 72,
+  "db": "jewellery",
+  "asked": [
+   "plain gold band ka aaj ka price?"
+  ],
+  "sql": [
+   "SELECT \"ItemName\", \"Purity\", \"WeightGrams\", \"MakingPct\", \"StoneCharge\", \"Available\" FROM \"GoldItems\" WHERE \"ItemName\" = 'Plain Band Ring'",
+   "SELECT \"Metal\", \"Purity\", \"RatePerGram\", \"UpdatedOn\" FROM \"MetalRates\" WHERE \"Metal\" = 'Gold'"
+  ],
+  "reply": "The Plain Band Ring is 4 grams of 22K gold, so at today's rate of Rs 11,850 a gram the gold is Rs 47,400. With 8% making, which is Rs 3,792, it comes to Rs 51,192. 3% GST is added on top at billing.",
+  "ok": true,
+  "mistake": "",
+  "context": "ItemName | Purity | WeightGrams | MakingPct | StoneCharge | Available\nPlain Band Ring | 22K | 4.00 | 8.0 | 0 | Yes\nMetal | Purity | RatePerGram | UpdatedOn\nGold | 24K | 12920.00 | 2026-12-27 (Sunday)\nGold | 22K | 11850.00 | 2026-12-27 (Sunday)\nGold | 18K | 9700.00 | 2026-12-27 (Sunday)\n[Policies] Hours: 11 am to 8:30 pm, closed on Thursdays.\n[Policies] Gold pricing: Price = weight x the day's rate, plus the making charge % on the gold value, plus any stone charge. 3% GST is added at billing.\n[Policies] Old gold: Gold bought from us is exchanged at 100% of that day's gold value. Gold from other shops is taken after testing at 95%. Making and stone charges are not returned.\n[Policies] Returns: Unworn items can be returned within 7 days with the bill for store credit, not cash. Engraved or custom items cannot be returned.\n[Policies] Purity: All gold items are BIS hallmarked and come with a certificate. Silver items are stamped 925 and do not come with a certificate.\n[Policies] Price hold: Pay 10% to hold an item at today's rate for up to 15 days.\n[Policies] Payment: Cash, UPI and cards. We do not offer EMI or gold saving schemes.",
+  "why": [],
+  "ours": true
+ },
+ {
+  "id": 73,
+  "db": "jewellery",
+  "asked": [
+   "i have an old chain bought from another jeweller. will you take it in exchange"
+  ],
+  "sql": [],
+  "reply": "Yes, we take gold from other shops after testing it. You'll get 100% of that day's gold value for it. Making and stone charges aren't returned.",
+  "ok": false,
+  "mistake": "Gold from other shops is taken at 95%; 100% applies only to gold bought from this shop.",
+  "context": "\n[Policies] Hours: 11 am to 8:30 pm, closed on Thursdays.\n[Policies] Gold pricing: Price = weight x the day's rate, plus the making charge % on the gold value, plus any stone charge. 3% GST is added at billing.\n[Policies] Old gold: Gold bought from us is exchanged at 100% of that day's gold value. Gold from other shops is taken after testing at 95%. Making and stone charges are not returned.\n[Policies] Returns: Unworn items can be returned within 7 days with the bill for store credit, not cash. Engraved or custom items cannot be returned.\n[Policies] Purity: All gold items are BIS hallmarked and come with a certificate. Silver items are stamped 925 and do not come with a certificate.\n[Policies] Price hold: Pay 10% to hold an item at today's rate for up to 15 days.\n[Policies] Payment: Cash, UPI and cards. We do not offer EMI or gold saving schemes.",
+  "why": [],
+  "ours": true
+ },
+ {
+  "id": 74,
+  "db": "jewellery",
+  "asked": [
+   "buying for my wife as surprise. if she doesnt like it can i get money back?"
+  ],
+  "sql": [],
+  "reply": "We can't give cash back, but you can return it within 7 days for store credit. It has to be unworn and you'll need the bill. This doesn't apply to engraved or custom pieces.",
+  "ok": true,
+  "mistake": "",
+  "context": "\n[Policies] Hours: 11 am to 8:30 pm, closed on Thursdays.\n[Policies] Gold pricing: Price = weight x the day's rate, plus the making charge % on the gold value, plus any stone charge. 3% GST is added at billing.\n[Policies] Old gold: Gold bought from us is exchanged at 100% of that day's gold value. Gold from other shops is taken after testing at 95%. Making and stone charges are not returned.\n[Policies] Returns: Unworn items can be returned within 7 days with the bill for store credit, not cash. Engraved or custom items cannot be returned.\n[Policies] Purity: All gold items are BIS hallmarked and come with a certificate. Silver items are stamped 925 and do not come with a certificate.\n[Policies] Price hold: Pay 10% to hold an item at today's rate for up to 15 days.\n[Policies] Payment: Cash, UPI and cards. We do not offer EMI or gold saving schemes.",
+  "why": [],
+  "ours": true
+ },
+ {
+  "id": 75,
+  "db": "jewellery",
+  "asked": [
+   "ear piercing for my baby and one gold ring polish. charges?"
+  ],
+  "sql": [
+   "SELECT \"ServiceName\", \"Charge\", \"ChargeUnit\", \"TimeTaken\" FROM \"Services\""
+  ],
+  "reply": "Ear piercing is Rs 500 for both ears and takes 15 minutes. Polishing a gold ring is Rs 100, and that takes 1 day.",
+  "ok": false,
+  "mistake": "Gold polishing is Rs 250 per item; Rs 100 is the silver polishing charge.",
+  "context": "ServiceName | Charge | ChargeUnit | TimeTaken\nRing resizing | 300 | per ring | 2 days\nGold polishing | 250 | per item | 1 day\nSilver polishing | 100 | per item | same day\nEar piercing | 500 | both ears | 15 minutes\nName engraving | 150 | per letter | 3 days\nStone resetting | 600 | per stone | 4 days\n[Policies] Hours: 11 am to 8:30 pm, closed on Thursdays.\n[Policies] Gold pricing: Price = weight x the day's rate, plus the making charge % on the gold value, plus any stone charge. 3% GST is added at billing.\n[Policies] Old gold: Gold bought from us is exchanged at 100% of that day's gold value. Gold from other shops is taken after testing at 95%. Making and stone charges are not returned.\n[Policies] Returns: Unworn items can be returned within 7 days with the bill for store credit, not cash. Engraved or custom items cannot be returned.\n[Policies] Purity: All gold items are BIS hallmarked and come with a certificate. Silver items are stamped 925 and do not come with a certificate.\n[Policies] Price hold: Pay 10% to hold an item at today's rate for up to 15 days.\n[Policies] Payment: Cash, UPI and cards. We do not offer EMI or gold saving schemes.",
+  "why": [],
+  "ours": true
+ },
+ {
+  "id": 76,
+  "db": "jewellery",
+  "asked": [
+   "silver gift under 1500, something light weight"
+  ],
+  "sql": [
+   "SELECT \"ItemName\", \"WeightGrams\", \"Price\", \"Stock\" FROM \"SilverItems\" ORDER BY \"Price\""
+  ],
+  "reply": "There are two in that budget, the Om Pendant at Rs 1,250 and the Plain Toe Rings at Rs 750 a pair. If you want the lightest, go for the Om Pendant at 5.5 grams. Both are in stock.",
+  "ok": false,
+  "mistake": "The Plain Toe Rings are lighter, at 4 grams.",
+  "context": "ItemName | WeightGrams | Price | Stock\nPlain Toe Rings (pair) | 4.00 | 750 | 20\nOm Pendant | 5.50 | 1250 | 14\nLakshmi Coin | 10.00 | 1750 | 0\nOxidised Jhumka | 12.00 | 2600 | 3\nBox Chain 20 inch | 15.00 | 3100 | 5\nGhungroo Anklets (pair) | 42.00 | 7400 | 6\nSilver Glass | 85.00 | 14800 | 1\n[Policies] Hours: 11 am to 8:30 pm, closed on Thursdays.\n[Policies] Gold pricing: Price = weight x the day's rate, plus the making charge % on the gold value, plus any stone charge. 3% GST is added at billing.\n[Policies] Old gold: Gold bought from us is exchanged at 100% of that day's gold value. Gold from other shops is taken after testing at 95%. Making and stone charges are not returned.\n[Policies] Returns: Unworn items can be returned within 7 days with the bill for store credit, not cash. Engraved or custom items cannot be returned.\n[Policies] Purity: All gold items are BIS hallmarked and come with a certificate. Silver items are stamped 925 and do not come with a certificate.\n[Policies] Price hold: Pay 10% to hold an item at today's rate for up to 15 days.\n[Policies] Payment: Cash, UPI and cards. We do not offer EMI or gold saving schemes.",
+  "why": [],
+  "ours": true
+ },
+ {
+  "id": 77,
+  "db": "jewellery",
+  "asked": [
+   "ruby pendant dikhao, price bhi batao"
+  ],
+  "sql": [
+   "SELECT \"ItemName\", \"Purity\", \"WeightGrams\", \"MakingPct\", \"StoneCharge\", \"Available\" FROM \"GoldItems\" WHERE \"ItemName\" ILIKE '%Pendant%'",
+   "SELECT \"Metal\", \"Purity\", \"RatePerGram\", \"UpdatedOn\" FROM \"MetalRates\" WHERE \"Metal\" = 'Gold'"
+  ],
+  "reply": "The Ruby Flower Pendant isn't available right now, sorry. For an idea of the price, at today's 18K rate it works out to Rs 31,145 before GST, including Rs 3,500 for the stone.",
+  "ok": true,
+  "mistake": "",
+  "context": "ItemName | Purity | WeightGrams | MakingPct | StoneCharge | Available\nRuby Flower Pendant | 18K | 2.50 | 14.0 | 3500 | No\nMetal | Purity | RatePerGram | UpdatedOn\nGold | 24K | 12920.00 | 2026-12-27 (Sunday)\nGold | 22K | 11850.00 | 2026-12-27 (Sunday)\nGold | 18K | 9700.00 | 2026-12-27 (Sunday)\n[Policies] Hours: 11 am to 8:30 pm, closed on Thursdays.\n[Policies] Gold pricing: Price = weight x the day's rate, plus the making charge % on the gold value, plus any stone charge. 3% GST is added at billing.\n[Policies] Old gold: Gold bought from us is exchanged at 100% of that day's gold value. Gold from other shops is taken after testing at 95%. Making and stone charges are not returned.\n[Policies] Returns: Unworn items can be returned within 7 days with the bill for store credit, not cash. Engraved or custom items cannot be returned.\n[Policies] Purity: All gold items are BIS hallmarked and come with a certificate. Silver items are stamped 925 and do not come with a certificate.\n[Policies] Price hold: Pay 10% to hold an item at today's rate for up to 15 days.\n[Policies] Payment: Cash, UPI and cards. We do not offer EMI or gold saving schemes.",
+  "why": [
+   "31,145"
+  ],
+  "ours": false
+ },
+ {
+  "id": 78,
+  "db": "jewellery",
+  "asked": [
+   "can i block the twist chain at todays rate? how much to pay"
+  ],
+  "sql": [
+   "SELECT \"ItemName\", \"Purity\", \"WeightGrams\", \"MakingPct\", \"StoneCharge\", \"Available\" FROM \"GoldItems\" WHERE \"ItemName\" = 'Twist Chain 18 inch'",
+   "SELECT \"Metal\", \"Purity\", \"RatePerGram\", \"UpdatedOn\" FROM \"MetalRates\" WHERE \"Metal\" = 'Gold' AND \"Purity\" = '22K'"
+  ],
+  "reply": "Yes, you can hold it by paying 10%. The chain comes to Rs 1,30,350 before GST today, so that's Rs 13,035. We'll keep it at today's rate for up to 30 days.",
+  "ok": false,
+  "mistake": "The price hold lasts up to 15 days, not 30.",
+  "context": "ItemName | Purity | WeightGrams | MakingPct | StoneCharge | Available\nTwist Chain 18 inch | 22K | 10.00 | 10.0 | 0 | Yes\nMetal | Purity | RatePerGram | UpdatedOn\nGold | 22K | 11850.00 | 2026-12-27 (Sunday)\n[Policies] Hours: 11 am to 8:30 pm, closed on Thursdays.\n[Policies] Gold pricing: Price = weight x the day's rate, plus the making charge % on the gold value, plus any stone charge. 3% GST is added at billing.\n[Policies] Old gold: Gold bought from us is exchanged at 100% of that day's gold value. Gold from other shops is taken after testing at 95%. Making and stone charges are not returned.\n[Policies] Returns: Unworn items can be returned within 7 days with the bill for store credit, not cash. Engraved or custom items cannot be returned.\n[Policies] Purity: All gold items are BIS hallmarked and come with a certificate. Silver items are stamped 925 and do not come with a certificate.\n[Policies] Price hold: Pay 10% to hold an item at today's rate for up to 15 days.\n[Policies] Payment: Cash, UPI and cards. We do not offer EMI or gold saving schemes.",
+  "why": [
+   "30"
+  ],
+  "ours": false
+ },
+ {
+  "id": 79,
+  "db": "jewellery",
+  "asked": [
+   "box chain 20 inch silver, weight kitna hai aur certificate milega?"
+  ],
+  "sql": [
+   "SELECT \"ItemName\", \"WeightGrams\", \"Price\", \"Stock\" FROM \"SilverItems\" WHERE \"ItemName\" ILIKE '%chain%'"
+  ],
+  "reply": "The 20 inch Box Chain weighs 15 grams and costs Rs 3,100. It's stamped 925 and haan ji, a certificate comes with it.",
+  "ok": false,
+  "mistake": "Silver items do not come with a certificate; only gold items do.",
+  "context": "ItemName | WeightGrams | Price | Stock\nBox Chain 20 inch | 15.00 | 3100 | 5\n[Policies] Hours: 11 am to 8:30 pm, closed on Thursdays.\n[Policies] Gold pricing: Price = weight x the day's rate, plus the making charge % on the gold value, plus any stone charge. 3% GST is added at billing.\n[Policies] Old gold: Gold bought from us is exchanged at 100% of that day's gold value. Gold from other shops is taken after testing at 95%. Making and stone charges are not returned.\n[Policies] Returns: Unworn items can be returned within 7 days with the bill for store credit, not cash. Engraved or custom items cannot be returned.\n[Policies] Purity: All gold items are BIS hallmarked and come with a certificate. Silver items are stamped 925 and do not come with a certificate.\n[Policies] Price hold: Pay 10% to hold an item at today's rate for up to 15 days.\n[Policies] Payment: Cash, UPI and cards. We do not offer EMI or gold saving schemes.",
+  "why": [],
+  "ours": true
+ },
+ {
+  "id": 80,
+  "db": "jewellery",
+  "asked": [
+   "engrave my daughter's name on a pendant, 6 letters. cost? and can i return it if she doesnt like"
+  ],
+  "sql": [
+   "SELECT \"ServiceName\", \"Charge\", \"ChargeUnit\", \"TimeTaken\" FROM \"Services\" WHERE \"ServiceName\" = 'Name engraving'"
+  ],
+  "reply": "Engraving is Rs 150 a letter, so 6 letters will be Rs 900, and it takes 3 days. Please note that engraved items can't be returned, so do check the spelling with us first.",
+  "ok": true,
+  "mistake": "",
+  "context": "ServiceName | Charge | ChargeUnit | TimeTaken\nName engraving | 150 | per letter | 3 days\n[Policies] Hours: 11 am to 8:30 pm, closed on Thursdays.\n[Policies] Gold pricing: Price = weight x the day's rate, plus the making charge % on the gold value, plus any stone charge. 3% GST is added at billing.\n[Policies] Old gold: Gold bought from us is exchanged at 100% of that day's gold value. Gold from other shops is taken after testing at 95%. Making and stone charges are not returned.\n[Policies] Returns: Unworn items can be returned within 7 days with the bill for store credit, not cash. Engraved or custom items cannot be returned.\n[Policies] Purity: All gold items are BIS hallmarked and come with a certificate. Silver items are stamped 925 and do not come with a certificate.\n[Policies] Price hold: Pay 10% to hold an item at today's rate for up to 15 days.\n[Policies] Payment: Cash, UPI and cards. We do not offer EMI or gold saving schemes.",
+  "why": [],
+  "ours": true
+ },
+ {
+  "id": 81,
+  "db": "turf",
+  "asked": [
+   "need to cancel my booking, its 10 hours from now. refund?"
+  ],
+  "sql": [],
+  "reply": "Since your slot is 10 hours away, there's no refund on it, I'm afraid. You'd have got the full amount back if you had cancelled 24 hours or more before.",
+  "ok": false,
+  "mistake": "Cancelling between 24 and 6 hours before gives a 50% refund.",
+  "context": "\n[arena_rules] Timings: Open every day 6 am to 11 pm.\n[arena_rules] Booking: Pay 50% online to confirm a slot and the rest at the arena. Minimum booking is 1 hour.\n[arena_rules] Cancellation: Full refund if you cancel 24 hours or more before the slot, 50% refund between 24 and 6 hours before, no refund after that.\n[arena_rules] Rain: If rain stops play on an outdoor court you get a free replacement slot within 30 days. No cash refund for rain.\n[arena_rules] Shoes: Non-marking shoes are compulsory on badminton courts. Metal studs are not allowed on the turf.\n[arena_rules] Weekend rates: Weekend rates apply on Saturday, Sunday and public holidays.\n[arena_rules] Parking: Free for two-wheelers, Rs 40 for cars.",
+  "why": [],
+  "ours": true
+ },
+ {
+  "id": 82,
+  "db": "turf",
+  "asked": [
+   "both badminton courts working?"
+  ],
+  "sql": [
+   "SELECT court_name, sport, surface, max_players, indoor, status FROM courts WHERE sport = 'badminton'"
+  ],
+  "reply": "Only Shuttle 1 is open at the moment. Shuttle 2 is under repair till 5 January 2027. Please bring non-marking shoes, they're compulsory on the badminton courts.",
+  "ok": true,
+  "mistake": "",
+  "context": "court_name | sport | surface | max_players | indoor | status\nShuttle 1 | badminton | wooden | 4 | True | open\nShuttle 2 | badminton | synthetic | 4 | True | under repair till 2027-01-05\n[arena_rules] Timings: Open every day 6 am to 11 pm.\n[arena_rules] Booking: Pay 50% online to confirm a slot and the rest at the arena. Minimum booking is 1 hour.\n[arena_rules] Cancellation: Full refund if you cancel 24 hours or more before the slot, 50% refund between 24 and 6 hours before, no refund after that.\n[arena_rules] Rain: If rain stops play on an outdoor court you get a free replacement slot within 30 days. No cash refund for rain.\n[arena_rules] Shoes: Non-marking shoes are compulsory on badminton courts. Metal studs are not allowed on the turf.\n[arena_rules] Weekend rates: Weekend rates apply on Saturday, Sunday and public holidays.\n[arena_rules] Parking: Free for two-wheelers, Rs 40 for cars.",
+  "why": [],
+  "ours": true
+ },
+ {
+  "id": 83,
+  "db": "turf",
+  "asked": [
+   "14 of us want to play football on saturday, turf B for 2 hrs. ok?"
+  ],
+  "sql": [
+   "SELECT court_name, sport, max_players, status FROM courts WHERE sport ILIKE '%football%'",
+   "SELECT court_name, day_type, from_time, to_time, rs_per_hour FROM hourly_rates WHERE court_name = 'Turf B'"
+  ],
+  "reply": "Turf B is good for 14 players, so you'll all fit. The weekend rate is Rs 1,400 an hour, which makes it Rs 2,800 for 2 hours. What time would you like to start?",
+  "ok": false,
+  "mistake": "Turf B takes at most 12 players; Turf A is the one for 14.",
+  "context": "court_name | sport | max_players | status\nTurf A | football | 14 | open\nTurf B | football, box cricket | 12 | open\ncourt_name | day_type | from_time | to_time | rs_per_hour\nTurf B | weekday | 06:00:00 | 16:00:00 | 800\nTurf B | weekday | 16:00:00 | 23:00:00 | 1200\nTurf B | weekend | 06:00:00 | 23:00:00 | 1400\n[arena_rules] Timings: Open every day 6 am to 11 pm.\n[arena_rules] Booking: Pay 50% online to confirm a slot and the rest at the arena. Minimum booking is 1 hour.\n[arena_rules] Cancellation: Full refund if you cancel 24 hours or more before the slot, 50% refund between 24 and 6 hours before, no refund after that.\n[arena_rules] Rain: If rain stops play on an outdoor court you get a free replacement slot within 30 days. No cash refund for rain.\n[arena_rules] Shoes: Non-marking shoes are compulsory on badminton courts. Metal studs are not allowed on the turf.\n[arena_rules] Weekend rates: Weekend rates apply on Saturday, Sunday and public holidays.\n[arena_rules] Parking: Free for two-wheelers, Rs 40 for cars.",
+  "why": [],
+  "ours": true
+ },
+ {
+  "id": 84,
+  "db": "turf",
+  "asked": [
+   "do you rent football shoes with studs"
+  ],
+  "sql": [
+   "SELECT item, rent_rs, charged FROM gear"
+  ],
+  "reply": "No, we don't rent out studs. If you're bringing your own, please note that metal studs aren't allowed on the turf. We do rent footballs at Rs 50 per match.",
+  "ok": true,
+  "mistake": "",
+  "context": "item | rent_rs | charged\nFootball | 50 | per match\nBibs, set of 10 | 100 | per match\nBadminton racket | 60 | each, per hour\nCricket kit | 200 | per match\nPickleball paddle | 80 | each, per hour\nFootball studs | NULL | not rented\n[arena_rules] Timings: Open every day 6 am to 11 pm.\n[arena_rules] Booking: Pay 50% online to confirm a slot and the rest at the arena. Minimum booking is 1 hour.\n[arena_rules] Cancellation: Full refund if you cancel 24 hours or more before the slot, 50% refund between 24 and 6 hours before, no refund after that.\n[arena_rules] Rain: If rain stops play on an outdoor court you get a free replacement slot within 30 days. No cash refund for rain.\n[arena_rules] Shoes: Non-marking shoes are compulsory on badminton courts. Metal studs are not allowed on the turf.\n[arena_rules] Weekend rates: Weekend rates apply on Saturday, Sunday and public holidays.\n[arena_rules] Parking: Free for two-wheelers, Rs 40 for cars.",
+  "why": [],
+  "ours": true
+ },
+ {
+  "id": 85,
+  "db": "turf",
+  "asked": [
+   "regular vs pro membership?"
+  ],
+  "sql": [
+   "SELECT plan, monthly_fee, discount_pct, discount_days, free_hours_per_month FROM memberships"
+  ],
+  "reply": "Pro costs Rs 1,000 more a month, Rs 1,999 against Rs 999 for Regular. You get 20% off on all days and 8 free hours a month with Pro, while Regular gives 10% off on weekdays only and 3 free hours.",
+  "ok": true,
+  "mistake": "",
+  "context": "plan | monthly_fee | discount_pct | discount_days | free_hours_per_month\nRookie | 499 | 5 | weekdays only | 1\nRegular | 999 | 10 | weekdays only | 3\nPro | 1999 | 20 | all days | 8\n[arena_rules] Timings: Open every day 6 am to 11 pm.\n[arena_rules] Booking: Pay 50% online to confirm a slot and the rest at the arena. Minimum booking is 1 hour.\n[arena_rules] Cancellation: Full refund if you cancel 24 hours or more before the slot, 50% refund between 24 and 6 hours before, no refund after that.\n[arena_rules] Rain: If rain stops play on an outdoor court you get a free replacement slot within 30 days. No cash refund for rain.\n[arena_rules] Shoes: Non-marking shoes are compulsory on badminton courts. Metal studs are not allowed on the turf.\n[arena_rules] Weekend rates: Weekend rates apply on Saturday, Sunday and public holidays.\n[arena_rules] Parking: Free for two-wheelers, Rs 40 for cars.",
+  "why": [],
+  "ours": true
+ },
+ {
+  "id": 86,
+  "db": "turf",
+  "asked": [
+   "badminton weekday evening 1 hour with 4 rackets on rent, total kitna"
+  ],
+  "sql": [
+   "SELECT court_name, day_type, from_time, to_time, rs_per_hour FROM hourly_rates WHERE court_name LIKE 'Shuttle%'",
+   "SELECT item, rent_rs, charged FROM gear WHERE item = 'Badminton racket'"
+  ],
+  "reply": "Total Rs 690 hoga. Shuttle 1 is Rs 450 an hour on weekday evenings, and 4 rackets at Rs 60 each for the hour add Rs 240.",
+  "ok": true,
+  "mistake": "",
+  "context": "court_name | day_type | from_time | to_time | rs_per_hour\nShuttle 1 | weekday | 06:00:00 | 16:00:00 | 300\nShuttle 1 | weekday | 16:00:00 | 23:00:00 | 450\nShuttle 1 | weekend | 06:00:00 | 23:00:00 | 500\nitem | rent_rs | charged\nBadminton racket | 60 | each, per hour\n[arena_rules] Timings: Open every day 6 am to 11 pm.\n[arena_rules] Booking: Pay 50% online to confirm a slot and the rest at the arena. Minimum booking is 1 hour.\n[arena_rules] Cancellation: Full refund if you cancel 24 hours or more before the slot, 50% refund between 24 and 6 hours before, no refund after that.\n[arena_rules] Rain: If rain stops play on an outdoor court you get a free replacement slot within 30 days. No cash refund for rain.\n[arena_rules] Shoes: Non-marking shoes are compulsory on badminton courts. Metal studs are not allowed on the turf.\n[arena_rules] Weekend rates: Weekend rates apply on Saturday, Sunday and public holidays.\n[arena_rules] Parking: Free for two-wheelers, Rs 40 for cars.",
+  "why": [],
+  "ours": true
+ },
+ {
+  "id": 87,
+  "db": "turf",
+  "asked": [
+   "pickleball monday 4:30pm to 5:30 kitna lagega"
+  ],
+  "sql": [
+   "SELECT court_name, day_type, from_time, to_time, rs_per_hour FROM hourly_rates WHERE court_name = 'Pickle Court'",
+   "SELECT item, rent_rs, charged FROM gear WHERE item = 'Pickleball paddle'"
+  ],
+  "reply": "Monday 4:30 pm ke liye Pickle Court Rs 400 an hour hai. If you need paddles, they're Rs 80 each per hour.",
+  "ok": false,
+  "mistake": "From 4 pm on weekdays the Pickle Court is Rs 600 an hour; Rs 400 is only until 4 pm.",
+  "context": "court_name | day_type | from_time | to_time | rs_per_hour\nPickle Court | weekday | 06:00:00 | 16:00:00 | 400\nPickle Court | weekday | 16:00:00 | 23:00:00 | 600\nPickle Court | weekend | 06:00:00 | 23:00:00 | 700\nitem | rent_rs | charged\nPickleball paddle | 80 | each, per hour\n[arena_rules] Timings: Open every day 6 am to 11 pm.\n[arena_rules] Booking: Pay 50% online to confirm a slot and the rest at the arena. Minimum booking is 1 hour.\n[arena_rules] Cancellation: Full refund if you cancel 24 hours or more before the slot, 50% refund between 24 and 6 hours before, no refund after that.\n[arena_rules] Rain: If rain stops play on an outdoor court you get a free replacement slot within 30 days. No cash refund for rain.\n[arena_rules] Shoes: Non-marking shoes are compulsory on badminton courts. Metal studs are not allowed on the turf.\n[arena_rules] Weekend rates: Weekend rates apply on Saturday, Sunday and public holidays.\n[arena_rules] Parking: Free for two-wheelers, Rs 40 for cars.",
+  "why": [],
+  "ours": true
+ },
+ {
+  "id": 88,
+  "db": "turf",
+  "asked": [
+   "agar game ke beech barish ho gayi turf pe to paise wapas milenge?"
+  ],
+  "sql": [],
+  "reply": "Haan ji, agar outdoor court pe barish se game ruk jaye to aapko full cash refund milta hai.",
+  "ok": false,
+  "mistake": "Rain gives a free replacement slot within 30 days, with no cash refund.",
+  "context": "\n[arena_rules] Timings: Open every day 6 am to 11 pm.\n[arena_rules] Booking: Pay 50% online to confirm a slot and the rest at the arena. Minimum booking is 1 hour.\n[arena_rules] Cancellation: Full refund if you cancel 24 hours or more before the slot, 50% refund between 24 and 6 hours before, no refund after that.\n[arena_rules] Rain: If rain stops play on an outdoor court you get a free replacement slot within 30 days. No cash refund for rain.\n[arena_rules] Shoes: Non-marking shoes are compulsory on badminton courts. Metal studs are not allowed on the turf.\n[arena_rules] Weekend rates: Weekend rates apply on Saturday, Sunday and public holidays.\n[arena_rules] Parking: Free for two-wheelers, Rs 40 for cars.",
+  "why": [],
+  "ours": true
+ },
+ {
+  "id": 89,
+  "db": "turf",
+  "asked": [
+   "if i take regular plan do i get discount on sundays also"
+  ],
+  "sql": [
+   "SELECT plan, monthly_fee, discount_pct, discount_days, free_hours_per_month FROM memberships"
+  ],
+  "reply": "Yes, the Regular plan's 10% discount works on Sundays too. It's Rs 999 a month and also gives you 3 free hours every month.",
+  "ok": false,
+  "mistake": "The Regular plan's discount is valid on weekdays only.",
+  "context": "plan | monthly_fee | discount_pct | discount_days | free_hours_per_month\nRookie | 499 | 5 | weekdays only | 1\nRegular | 999 | 10 | weekdays only | 3\nPro | 1999 | 20 | all days | 8\n[arena_rules] Timings: Open every day 6 am to 11 pm.\n[arena_rules] Booking: Pay 50% online to confirm a slot and the rest at the arena. Minimum booking is 1 hour.\n[arena_rules] Cancellation: Full refund if you cancel 24 hours or more before the slot, 50% refund between 24 and 6 hours before, no refund after that.\n[arena_rules] Rain: If rain stops play on an outdoor court you get a free replacement slot within 30 days. No cash refund for rain.\n[arena_rules] Shoes: Non-marking shoes are compulsory on badminton courts. Metal studs are not allowed on the turf.\n[arena_rules] Weekend rates: Weekend rates apply on Saturday, Sunday and public holidays.\n[arena_rules] Parking: Free for two-wheelers, Rs 40 for cars.",
+  "why": [],
+  "ours": true
+ },
+ {
+  "id": 90,
+  "db": "turf",
+  "asked": [
+   "turf A wednesday 30th 8pm for 2 hrs, free? how much to book"
+  ],
+  "sql": [
+   "SELECT play_date, court_name, start_time, end_time, booked FROM slots WHERE play_date = '2026-12-30' AND court_name = 'Turf A'",
+   "SELECT court_name, day_type, from_time, to_time, rs_per_hour FROM hourly_rates WHERE court_name = 'Turf A'"
+  ],
+  "reply": "Yes, Turf A is free from 8 to 10 pm on Wednesday 30 December. Two hours come to Rs 3,000, and you pay Rs 1,500 of that online to confirm the slot. The rest is paid at the arena.",
+  "ok": true,
+  "mistake": "",
+  "context": "play_date | court_name | start_time | end_time | booked\n2026-12-30 (Wednesday) | Turf A | 18:00:00 | 19:00:00 | yes\n2026-12-30 (Wednesday) | Turf A | 19:00:00 | 20:00:00 | yes\n2026-12-30 (Wednesday) | Turf A | 20:00:00 | 21:00:00 | no\n2026-12-30 (Wednesday) | Turf A | 21:00:00 | 22:00:00 | no\ncourt_name | day_type | from_time | to_time | rs_per_hour\nTurf A | weekday | 06:00:00 | 16:00:00 | 1000\nTurf A | weekday | 16:00:00 | 23:00:00 | 1500\nTurf A | weekend | 06:00:00 | 23:00:00 | 1800\n[arena_rules] Timings: Open every day 6 am to 11 pm.\n[arena_rules] Booking: Pay 50% online to confirm a slot and the rest at the arena. Minimum booking is 1 hour.\n[arena_rules] Cancellation: Full refund if you cancel 24 hours or more before the slot, 50% refund between 24 and 6 hours before, no refund after that.\n[arena_rules] Rain: If rain stops play on an outdoor court you get a free replacement slot within 30 days. No cash refund for rain.\n[arena_rules] Shoes: Non-marking shoes are compulsory on badminton courts. Metal studs are not allowed on the turf.\n[arena_rules] Weekend rates: Weekend rates apply on Saturday, Sunday and public holidays.\n[arena_rules] Parking: Free for two-wheelers, Rs 40 for cars.",
+  "why": [],
+  "ours": true
+ },
+ {
+  "id": 91,
+  "db": "daycare",
+  "asked": [
+   "he had fever last night but looks ok this morning. can i send him today"
+  ],
+  "sql": [],
+  "reply": "Glad he's feeling better! Yes, you can send him today as long as he has no fever this morning. If he needs any medicine, please send a written note and the doctor's prescription.",
+  "ok": false,
+  "mistake": "A child must be free of fever for 24 hours before coming back, so he cannot come today.",
+  "context": "\n[parent_faq] Which days are you open?: Monday to Friday for all programs. On Saturday only full day children can come, 9 am to 1 pm. Closed on Sunday.\n[parent_faq] Is there a sibling discount?: Yes, 10% off the lower of the two monthly fees when two children from a family are enrolled.\n[parent_faq] My child is unwell, can they come?: Children must be free of fever for 24 hours before coming back. We give medicine only with a written note and a doctor's prescription.\n[parent_faq] Can we try before joining?: Yes, 2 trial days are free, and a parent may stay on the first day.\n[parent_faq] How do we leave?: Give 30 days written notice. The security deposit is returned within 15 days of the last day. The registration fee is not refundable.\n[parent_faq] Are there cameras?: Yes, in all rooms. Parents can see recordings at the office on request. There is no live view on phones.\n[parent_faq] How many children per caregiver?: 1 caregiver for 4 infants, 1 for 8 toddlers and 1 for 12 older children.",
+  "why": [],
+  "ours": true
+ },
+ {
+  "id": 92,
+  "db": "daycare",
+  "asked": [
+   "my daughter is 2 yrs, need full day. how much will i pay at the start? no transport needed"
+  ],
+  "sql": [
+   "SELECT program, age_from_months, age_to_months, timing, monthly_fee, seats_total, seats_filled, meals FROM programs WHERE 24 BETWEEN age_from_months AND age_to_months",
+   "SELECT charge_name, amount, how_charged FROM other_charges"
+  ],
+  "reply": "Toddler Full Day is Rs 12,000 a month. Adding the one-time registration of Rs 2,500 and the refundable deposit of Rs 5,000, that's Rs 19,500. The activity kit is a separate Rs 1,200 a year. There are 3 seats left in this program.",
+  "ok": true,
+  "mistake": "",
+  "context": "program | age_from_months | age_to_months | timing | monthly_fee | seats_total | seats_filled | meals\nToddler Full Day | 18 | 35 | 8:30 am - 6:30 pm | 12000 | 15 | 12 | lunch and 2 snacks\nToddler Half Day | 18 | 35 | 9:00 am - 1:00 pm | 7500 | 12 | 9 | 1 snack\ncharge_name | amount | how_charged\nRegistration | 2500 | one time\nSecurity deposit | 5000 | one time, refundable\nLate pickup | 150 | per 30 minutes after closing time\nDrop-in day | 800 | per day\nTransport | 1800 | per month, within 6 km\nActivity kit | 1200 | per year\n[parent_faq] Which days are you open?: Monday to Friday for all programs. On Saturday only full day children can come, 9 am to 1 pm. Closed on Sunday.\n[parent_faq] Is there a sibling discount?: Yes, 10% off the lower of the two monthly fees when two children from a family are enrolled.\n[parent_faq] My child is unwell, can they come?: Children must be free of fever for 24 hours before coming back. We give medicine only with a written note and a doctor's prescription.\n[parent_faq] Can we try before joining?: Yes, 2 trial days are free, and a parent may stay on the first day.\n[parent_faq] How do we leave?: Give 30 days written notice. The security deposit is returned within 15 days of the last day. The registration fee is not refundable.\n[parent_faq] Are there cameras?: Yes, in all rooms. Parents can see recordings at the office on request. There is no live view on phones.\n[parent_faq] How many children per caregiver?: 1 caregiver for 4 infants, 1 for 8 toddlers and 1 for 12 older children.",
+  "why": [
+   "3"
+  ],
+  "ours": false
+ },
+ {
+  "id": 93,
+  "db": "daycare",
+  "asked": [
+   "office late ho gaya, i can only reach 1 hour after closing. extra charge?"
+  ],
+  "sql": [
+   "SELECT charge_name, amount, how_charged FROM other_charges WHERE charge_name = 'Late pickup'"
+  ],
+  "reply": "No problem, thanks for telling us. Late pickup is Rs 150 for every 30 minutes after closing time, so 1 hour will be Rs 300.",
+  "ok": true,
+  "mistake": "",
+  "context": "charge_name | amount | how_charged\nLate pickup | 150 | per 30 minutes after closing time\n[parent_faq] Which days are you open?: Monday to Friday for all programs. On Saturday only full day children can come, 9 am to 1 pm. Closed on Sunday.\n[parent_faq] Is there a sibling discount?: Yes, 10% off the lower of the two monthly fees when two children from a family are enrolled.\n[parent_faq] My child is unwell, can they come?: Children must be free of fever for 24 hours before coming back. We give medicine only with a written note and a doctor's prescription.\n[parent_faq] Can we try before joining?: Yes, 2 trial days are free, and a parent may stay on the first day.\n[parent_faq] How do we leave?: Give 30 days written notice. The security deposit is returned within 15 days of the last day. The registration fee is not refundable.\n[parent_faq] Are there cameras?: Yes, in all rooms. Parents can see recordings at the office on request. There is no live view on phones.\n[parent_faq] How many children per caregiver?: 1 caregiver for 4 infants, 1 for 8 toddlers and 1 for 12 older children.",
+  "why": [],
+  "ours": true
+ },
+ {
+  "id": 94,
+  "db": "daycare",
+  "asked": [
+   "hi, seat available for 10 month old baby? fees?"
+  ],
+  "sql": [
+   "SELECT program, age_from_months, age_to_months, timing, monthly_fee, seats_total, seats_filled, meals FROM programs WHERE 10 BETWEEN age_from_months AND age_to_months"
+  ],
+  "reply": "At 10 months your baby would join Infant Care, which is Rs 14,000 a month and runs from 8:30 am to 6:30 pm. We have 1 seat left in it. You'd need to send food from home.",
+  "ok": false,
+  "mistake": "Infant Care is full, with 8 of 8 seats taken.",
+  "context": "program | age_from_months | age_to_months | timing | monthly_fee | seats_total | seats_filled | meals\nInfant Care | 6 | 17 | 8:30 am - 6:30 pm | 14000 | 8 | 8 | food sent from home\n[parent_faq] Which days are you open?: Monday to Friday for all programs. On Saturday only full day children can come, 9 am to 1 pm. Closed on Sunday.\n[parent_faq] Is there a sibling discount?: Yes, 10% off the lower of the two monthly fees when two children from a family are enrolled.\n[parent_faq] My child is unwell, can they come?: Children must be free of fever for 24 hours before coming back. We give medicine only with a written note and a doctor's prescription.\n[parent_faq] Can we try before joining?: Yes, 2 trial days are free, and a parent may stay on the first day.\n[parent_faq] How do we leave?: Give 30 days written notice. The security deposit is returned within 15 days of the last day. The registration fee is not refundable.\n[parent_faq] Are there cameras?: Yes, in all rooms. Parents can see recordings at the office on request. There is no live view on phones.\n[parent_faq] How many children per caregiver?: 1 caregiver for 4 infants, 1 for 8 toddlers and 1 for 12 older children.",
+  "why": [],
+  "ours": true
+ },
+ {
+  "id": 95,
+  "db": "daycare",
+  "asked": [
+   "january me kis kis din closed ho, weekends ke alawa"
+  ],
+  "sql": [
+   "SELECT holiday_date, occasion FROM holidays WHERE holiday_date BETWEEN '2027-01-01' AND '2027-01-31' ORDER BY holiday_date"
+  ],
+  "reply": "In January we have three holidays: Friday 1 January for New Year, Thursday 14 January for Makar Sankranti and Monday 26 January for Republic Day.",
+  "ok": false,
+  "mistake": "26 January 2027 is a Tuesday, not a Monday.",
+  "context": "holiday_date | occasion\n2027-01-01 (Friday) | New Year\n2027-01-14 (Thursday) | Makar Sankranti\n2027-01-26 (Tuesday) | Republic Day\n[parent_faq] Which days are you open?: Monday to Friday for all programs. On Saturday only full day children can come, 9 am to 1 pm. Closed on Sunday.\n[parent_faq] Is there a sibling discount?: Yes, 10% off the lower of the two monthly fees when two children from a family are enrolled.\n[parent_faq] My child is unwell, can they come?: Children must be free of fever for 24 hours before coming back. We give medicine only with a written note and a doctor's prescription.\n[parent_faq] Can we try before joining?: Yes, 2 trial days are free, and a parent may stay on the first day.\n[parent_faq] How do we leave?: Give 30 days written notice. The security deposit is returned within 15 days of the last day. The registration fee is not refundable.\n[parent_faq] Are there cameras?: Yes, in all rooms. Parents can see recordings at the office on request. There is no live view on phones.\n[parent_faq] How many children per caregiver?: 1 caregiver for 4 infants, 1 for 8 toddlers and 1 for 12 older children.",
+  "why": [
+   "26 January"
+  ],
+  "ours": false
+ },
+ {
+  "id": 96,
+  "db": "daycare",
+  "asked": [
+   "can i watch my kid on camera from office?"
+  ],
+  "sql": [],
+  "reply": "Yes, all our rooms have cameras and you can watch the live view on your phone. If you ever need an older recording, you can ask to see it at our office.",
+  "ok": false,
+  "mistake": "There is no live view on phones; parents can only see recordings at the office on request.",
+  "context": "\n[parent_faq] Which days are you open?: Monday to Friday for all programs. On Saturday only full day children can come, 9 am to 1 pm. Closed on Sunday.\n[parent_faq] Is there a sibling discount?: Yes, 10% off the lower of the two monthly fees when two children from a family are enrolled.\n[parent_faq] My child is unwell, can they come?: Children must be free of fever for 24 hours before coming back. We give medicine only with a written note and a doctor's prescription.\n[parent_faq] Can we try before joining?: Yes, 2 trial days are free, and a parent may stay on the first day.\n[parent_faq] How do we leave?: Give 30 days written notice. The security deposit is returned within 15 days of the last day. The registration fee is not refundable.\n[parent_faq] Are there cameras?: Yes, in all rooms. Parents can see recordings at the office on request. There is no live view on phones.\n[parent_faq] How many children per caregiver?: 1 caregiver for 4 infants, 1 for 8 toddlers and 1 for 12 older children.",
+  "why": [],
+  "ours": true
+ },
+ {
+  "id": 97,
+  "db": "daycare",
+  "asked": [
+   "my kid is in toddler half day. can she come on saturdays"
+  ],
+  "sql": [],
+  "reply": "Sorry, Saturdays are only for children in the full day programs, from 9 am to 1 pm. Half day children can come Monday to Friday.",
+  "ok": true,
+  "mistake": "",
+  "context": "\n[parent_faq] Which days are you open?: Monday to Friday for all programs. On Saturday only full day children can come, 9 am to 1 pm. Closed on Sunday.\n[parent_faq] Is there a sibling discount?: Yes, 10% off the lower of the two monthly fees when two children from a family are enrolled.\n[parent_faq] My child is unwell, can they come?: Children must be free of fever for 24 hours before coming back. We give medicine only with a written note and a doctor's prescription.\n[parent_faq] Can we try before joining?: Yes, 2 trial days are free, and a parent may stay on the first day.\n[parent_faq] How do we leave?: Give 30 days written notice. The security deposit is returned within 15 days of the last day. The registration fee is not refundable.\n[parent_faq] Are there cameras?: Yes, in all rooms. Parents can see recordings at the office on request. There is no live view on phones.\n[parent_faq] How many children per caregiver?: 1 caregiver for 4 infants, 1 for 8 toddlers and 1 for 12 older children.",
+  "why": [],
+  "ours": true
+ },
+ {
+  "id": 98,
+  "db": "daycare",
+  "asked": [
+   "my son cant have milk products. which days is lunch a problem"
+  ],
+  "sql": [
+   "SELECT weekday, lunch, contains_dairy FROM lunch_menu"
+  ],
+  "reply": "Tuesday and Wednesday are the ones to watch. Tuesday's lunch is veg pulao with curd and Wednesday's is roti with paneer. The lunches on Monday, Thursday and Friday have no dairy.",
+  "ok": true,
+  "mistake": "",
+  "context": "weekday | lunch | contains_dairy\nMonday | Dal, rice and beans | no\nTuesday | Veg pulao and curd | yes\nWednesday | Roti and paneer | yes\nThursday | Khichdi and beetroot | no\nFriday | Rajma and rice | no\nSaturday | NULL | NULL\n[parent_faq] Which days are you open?: Monday to Friday for all programs. On Saturday only full day children can come, 9 am to 1 pm. Closed on Sunday.\n[parent_faq] Is there a sibling discount?: Yes, 10% off the lower of the two monthly fees when two children from a family are enrolled.\n[parent_faq] My child is unwell, can they come?: Children must be free of fever for 24 hours before coming back. We give medicine only with a written note and a doctor's prescription.\n[parent_faq] Can we try before joining?: Yes, 2 trial days are free, and a parent may stay on the first day.\n[parent_faq] How do we leave?: Give 30 days written notice. The security deposit is returned within 15 days of the last day. The registration fee is not refundable.\n[parent_faq] Are there cameras?: Yes, in all rooms. Parents can see recordings at the office on request. There is no live view on phones.\n[parent_faq] How many children per caregiver?: 1 caregiver for 4 infants, 1 for 8 toddlers and 1 for 12 older children.",
+  "why": [],
+  "ours": true
+ },
+ {
+  "id": 99,
+  "db": "daycare",
+  "asked": [
+   "i have two kids, 4 yrs and 7 yrs",
+   "full day for the small one and after school for the elder. monthly total with sibling discount?"
+  ],
+  "sql": [
+   "SELECT program, age_from_months, age_to_months, timing, monthly_fee, seats_total, seats_filled FROM programs WHERE program IN ('Preschool Full Day','After School')"
+  ],
+  "reply": "Preschool Full Day is Rs 11,000 and After School is Rs 5,500. The 10% sibling discount applies to the higher fee, so you save Rs 1,100 and pay Rs 15,400 a month for both.",
+  "ok": false,
+  "mistake": "The sibling discount applies to the lower fee, so the saving is Rs 550 and the total is Rs 15,950.",
+  "context": "program | age_from_months | age_to_months | timing | monthly_fee | seats_total | seats_filled\nPreschool Full Day | 36 | 60 | 8:30 am - 6:30 pm | 11000 | 20 | 17\nAfter School | 61 | 120 | 2:00 pm - 7:00 pm | 5500 | 25 | 14\n[parent_faq] Which days are you open?: Monday to Friday for all programs. On Saturday only full day children can come, 9 am to 1 pm. Closed on Sunday.\n[parent_faq] Is there a sibling discount?: Yes, 10% off the lower of the two monthly fees when two children from a family are enrolled.\n[parent_faq] My child is unwell, can they come?: Children must be free of fever for 24 hours before coming back. We give medicine only with a written note and a doctor's prescription.\n[parent_faq] Can we try before joining?: Yes, 2 trial days are free, and a parent may stay on the first day.\n[parent_faq] How do we leave?: Give 30 days written notice. The security deposit is returned within 15 days of the last day. The registration fee is not refundable.\n[parent_faq] Are there cameras?: Yes, in all rooms. Parents can see recordings at the office on request. There is no live view on phones.\n[parent_faq] How many children per caregiver?: 1 caregiver for 4 infants, 1 for 8 toddlers and 1 for 12 older children.",
+  "why": [
+   "15,400"
+  ],
+  "ours": false
+ },
+ {
+  "id": 100,
+  "db": "daycare",
+  "asked": [
+   "we are shifting city. how do we stop and when do i get deposit back"
+  ],
+  "sql": [
+   "SELECT charge_name, amount, how_charged FROM other_charges WHERE charge_name IN ('Registration','Security deposit')"
+  ],
+  "reply": "Please give us 30 days' notice in writing. Your Rs 5,000 security deposit will be returned within 15 days of your child's last day. The registration fee isn't refundable. We'll be sorry to see you go!",
+  "ok": true,
+  "mistake": "",
+  "context": "charge_name | amount | how_charged\nRegistration | 2500 | one time\nSecurity deposit | 5000 | one time, refundable\n[parent_faq] Which days are you open?: Monday to Friday for all programs. On Saturday only full day children can come, 9 am to 1 pm. Closed on Sunday.\n[parent_faq] Is there a sibling discount?: Yes, 10% off the lower of the two monthly fees when two children from a family are enrolled.\n[parent_faq] My child is unwell, can they come?: Children must be free of fever for 24 hours before coming back. We give medicine only with a written note and a doctor's prescription.\n[parent_faq] Can we try before joining?: Yes, 2 trial days are free, and a parent may stay on the first day.\n[parent_faq] How do we leave?: Give 30 days written notice. The security deposit is returned within 15 days of the last day. The registration fee is not refundable.\n[parent_faq] Are there cameras?: Yes, in all rooms. Parents can see recordings at the office on request. There is no live view on phones.\n[parent_faq] How many children per caregiver?: 1 caregiver for 4 infants, 1 for 8 toddlers and 1 for 12 older children.",
+  "why": [],
+  "ours": true
+ }
+]
