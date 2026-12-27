@@ -1,0 +1,365 @@
+[
+ {
+  "no": 1,
+  "message": "What is the price of the Aurelia sofa 3 seater?",
+  "handoff": false,
+  "reply": "The Aurelia Sofa 3 seater in Emerald is priced at Rs 71,459 (MRP Rs 79,399), and the Navy variant is priced at Rs 79,399.",
+  "said_handoff": false,
+  "sql": [
+   "SELECT p.\"product_name\", v.\"size\", v.\"colour\", v.\"mrp\", v.\"sale_price\" FROM \"products\" AS p JOIN \"variants\" AS v ON p.\"product_id\" = v.\"product_id\" WHERE p.\"product_name\" = 'Aurelia Sofa' AND v.\"size\" = '3 seater' AND p.\"status\" = 'active'"
+  ],
+  "seconds": 2.1,
+  "by": "model"
+ },
+ {
+  "no": 2,
+  "message": "What time does your Koramangala store open?",
+  "handoff": false,
+  "reply": "Our Grihasta Koramangala store opens at 10:30 AM and closes at 9:00 PM. Please note that the store remains closed on Tuesdays.",
+  "said_handoff": false,
+  "sql": [
+   "SELECT \"store_name\", \"opens_at\", \"closes_at\", \"weekly_off\" FROM \"stores\" WHERE \"store_name\" ILIKE '%Koramangala%'"
+  ],
+  "seconds": 1.9,
+  "by": "model"
+ },
+ {
+  "no": 3,
+  "message": "do u have a store in pune",
+  "handoff": false,
+  "reply": "Yes, we have a store in Pune called Grihasta Baner. It is open from 10:00 AM to 8:30 PM, with Wednesday as the weekly off. You can reach them at 020-6630-4401.",
+  "said_handoff": false,
+  "sql": [
+   "SELECT \"store_name\", \"city\", \"opens_at\", \"closes_at\", \"weekly_off\", \"phone\" FROM \"stores\" WHERE \"city\" = 'Pune'"
+  ],
+  "seconds": 2.0,
+  "by": "model"
+ },
+ {
+  "no": 4,
+  "message": "Is the OrthoPlus mattress queen size available at Whitefield?",
+  "handoff": false,
+  "reply": "No, the OrthoPlus mattress in queen size is currently out of stock at our Whitefield branch. However, it is available for Rs 29,069 at our Koramangala, Andheri West, Saket, Sector 29, Jubilee Hills, and Anna Nagar branches.",
+  "said_handoff": false,
+  "sql": [
+   "SELECT p.\"product_name\", v.\"size\", v.\"colour\", st_link.\"qty_available\", st.\"store_name\" FROM \"products\" AS p JOIN \"variants\" AS v ON p.\"product_id\" = v.\"product_id\" JOIN \"stock\" AS st_link ON v.\"variant_id\" = st_link.\"variant_id\" JOIN \"stores\" AS st ON st_link.\"store_id\" = st.\"store_id\" WHERE p.\"product_name\" = 'OrthoPlus Mattress' AND v.\"size\" = 'Queen' AND st.\"store_name\" ILIKE '%Whitefield%'",
+   "SELECT p.\"product_name\", v.\"size\", v.\"colour\", v.\"sale_price\", s.\"store_name\", st.\"qty_available\" FROM \"products\" AS p JOIN \"variants\" AS v ON p.\"product_id\" = v.\"product_id\" JOIN \"stock\" AS st ON v.\"variant_id\" = st.\"variant_id\" JOIN \"stores\" AS s ON st.\"store_id\" = s.\"store_id\" WHERE p.\"product_name\" = 'OrthoPlus Mattress' AND v.\"size\" = 'Queen' AND st.\"qty_available\" > 0",
+   "SELECT p.\"product_name\", v.\"size\", v.\"colour\", v.\"sale_price\", s.\"store_name\", st.\"qty_available\" FROM \"products\" AS p JOIN \"variants\" AS v ON p.\"product_id\" = v.\"product_id\" JOIN \"stock\" AS st ON v.\"variant_id\" = st.\"variant_id\" JOIN \"stores\" AS s ON st.\"store_id\" = s.\"store_id\" WHERE p.\"category\" = 'Mattress' AND v.\"size\" = 'Queen' AND st.\"qty_available\" > 0 LIMIT 12"
+  ],
+  "seconds": 4.2,
+  "by": "model"
+ },
+ {
+  "no": 5,
+  "message": "Which other stores have it?",
+  "handoff": false,
+  "reply": "The OrthoPlus mattress in queen size is available at our Koramangala, Andheri West, Saket, Sector 29, Jubilee Hills, and Anna Nagar branches for Rs 29,069.",
+  "said_handoff": false,
+  "sql": [
+   "SELECT p.\"product_name\", v.\"size\", v.\"colour\", v.\"sale_price\", s.\"store_name\", st.\"qty_available\" FROM \"products\" AS p JOIN \"variants\" AS v ON p.\"product_id\" = v.\"product_id\" JOIN \"stock\" AS st ON v.\"variant_id\" = st.\"variant_id\" JOIN \"stores\" AS s ON st.\"store_id\" = s.\"store_id\" WHERE p.\"product_name\" = 'OrthoPlus Mattress' AND v.\"size\" = 'Queen' AND st.\"qty_available\" > 0 AND s.\"store_name\" <> 'Grihasta Whitefield'"
+  ],
+  "seconds": 1.8,
+  "by": "model"
+ },
+ {
+  "no": 6,
+  "message": "Show me your cheapest sofa",
+  "handoff": false,
+  "reply": "The cheapest sofa we have is the Halden Sofa in 2 seater size and Ash grey colour, priced at Rs 28,719 with an MRP of Rs 35,899.",
+  "said_handoff": false,
+  "sql": [
+   "SELECT p.\"product_name\", v.\"size\", v.\"colour\", v.\"sale_price\", v.\"mrp\" FROM \"products\" AS p JOIN \"variants\" AS v ON p.\"product_id\" = v.\"product_id\" WHERE p.\"category\" = 'Sofa' AND v.\"is_sellable\" = TRUE AND p.\"status\" = 'active' ORDER BY v.\"sale_price\" ASC LIMIT 5"
+  ],
+  "seconds": 1.8,
+  "by": "model"
+ },
+ {
+  "no": 7,
+  "message": "King size beds under 40k?",
+  "handoff": false,
+  "reply": "Yes, we have 2 king size beds under Rs 40,000. The Sutra Bed in matte black is priced at Rs 28,899 with an MRP of Rs 33,999, and the Talin Bed in matte black is priced at Rs 39,449 with an MRP of Rs 52,599.",
+  "said_handoff": false,
+  "sql": [
+   "SELECT products.product_name, variants.size, variants.colour, variants.mrp, variants.sale_price, products.status FROM products JOIN variants ON products.product_id = variants.product_id WHERE products.category = 'Bed' AND variants.size = 'King' AND variants.sale_price < 40000 AND variants.is_sellable = TRUE ORDER BY variants.sale_price ASC LIMIT 60",
+   "SELECT products.product_name, variants.size, variants.colour, variants.mrp, variants.sale_price, products.status FROM products JOIN variants ON products.product_id = variants.product_id WHERE products.category = 'Bed' AND variants.size = 'King' AND variants.is_sellable = TRUE ORDER BY variants.sale_price ASC LIMIT 10"
+  ],
+  "seconds": 7.5,
+  "by": "model"
+ },
+ {
+  "no": 8,
+  "message": "I want the Cosmo sofa in teal",
+  "handoff": false,
+  "reply": "We no longer sell the Cosmo Sofa. Similar items you may like are the Dune Sofa 2 seater in Navy for Rs 39,689, the Aurelia Sofa 2 seater in Blush pink for Rs 52,919, the Brio Sofa L-shape in Black for Rs 1,15,599, and the Elan Sofa L-shape in Teal for Rs 73,189.",
+  "said_handoff": false,
+  "sql": [
+   "SELECT products.product_name, variants.size, variants.colour, variants.mrp, variants.sale_price, products.status, stores.store_name, stores.city, stock.qty_available FROM products JOIN variants ON products.product_id = variants.product_id JOIN stock ON variants.variant_id = stock.variant_id JOIN stores ON stock.store_id = stores.store_id WHERE products.product_name = 'Cosmo Sofa' AND variants.colour ILIKE '%Teal%' AND variants.is_sellable = TRUE AND products.status = 'active'",
+   "SELECT products.product_name, variants.size, variants.colour, variants.mrp, variants.sale_price, products.status, stores.store_name, stores.city, stock.qty_available FROM products JOIN variants ON products.product_id = variants.product_id JOIN stock ON variants.variant_id = stock.variant_id JOIN stores ON stock.store_id = stores.store_id WHERE products.product_name = 'Cosmo Sofa' AND (variants.colour ILIKE '%Teal%' OR variants.product_id IN (SELECT product_id FROM products WHERE product_name = 'Cosmo Sofa')) AND variants.is_sellable = TRUE AND products.status = 'active' ORDER BY stock.qty_available DESC LIMIT 10",
+   "SELECT p.\"product_name\", v.\"size\", v.\"colour\", v.\"mrp\", v.\"sale_price\", p.\"status\" FROM \"products\" AS p JOIN \"variants\" AS v ON p.\"product_id\" = v.\"product_id\" WHERE p.\"product_name\" ILIKE '%Cosmo Sofa%'",
+   "SELECT p.\"product_name\", v.\"size\", v.\"colour\", v.\"mrp\", v.\"sale_price\", s.\"store_name\", s.\"city\", st.\"qty_available\" FROM \"products\" AS p JOIN \"variants\" AS v ON p.\"product_id\" = v.\"product_id\" JOIN \"stock\" AS st ON v.\"variant_id\" = st.\"variant_id\" JOIN \"stores\" AS s ON st.\"store_id\" = s.\"store_id\" WHERE p.\"category\" = 'Sofa' AND v.\"is_sellable\" = TRUE AND st.\"qty_available\" > 0 ORDER BY st.\"qty_available\" DESC LIMIT 12"
+  ],
+  "seconds": 11.6,
+  "by": "model"
+ },
+ {
+  "no": 9,
+  "message": "Bento chair kitna stock hai Saket mein?",
+  "handoff": false,
+  "reply": "Bento Chair ka stock Grihasta Saket mein 14 available hai, size Standard aur colour Natural mein, sale price Rs 10,079 (MRP Rs 12,599).",
+  "said_handoff": false,
+  "sql": [
+   "SELECT p.\"product_name\", v.\"size\", v.\"colour\", v.\"sale_price\", v.\"mrp\", st.\"qty_available\", s.\"store_name\" FROM \"products\" AS p JOIN \"variants\" AS v ON p.\"product_id\" = v.\"product_id\" JOIN \"stock\" AS st ON v.\"variant_id\" = st.\"variant_id\" JOIN \"stores\" AS s ON st.\"store_id\" = s.\"store_id\" WHERE p.\"product_name\" ILIKE '%Bento Chair%' AND s.\"store_name\" ILIKE '%Saket%' AND v.\"is_sellable\" = TRUE"
+  ],
+  "seconds": 8.0,
+  "by": "model"
+ },
+ {
+  "no": 10,
+  "message": "Where is my order 51790?",
+  "handoff": false,
+  "reply": "Your order 51790 is currently being processed at our Grihasta Sector 29 store. It was promised for delivery by 20 Dec 2026, but it has not been delivered yet.",
+  "said_handoff": false,
+  "sql": [
+   "SELECT \"orders\".\"order_id\", \"orders\".\"status\", \"orders\".\"order_date\", \"orders\".\"promised_delivery\", \"orders\".\"delivered_on\", \"stores\".\"store_name\" FROM \"orders\" JOIN \"stores\" ON \"orders\".\"store_id\" = \"stores\".\"store_id\" WHERE \"orders\".\"order_id\" = 51790"
+  ],
+  "seconds": 4.2,
+  "by": "model"
+ },
+ {
+  "no": 11,
+  "message": "what did i order in it",
+  "handoff": false,
+  "reply": "In your order 51790, you ordered one Frame TV Unit in Frosty white size 120 cm for Rs 21,509 and one Pustak Bookshelf in Gold size 3 tier for Rs 4,849.",
+  "said_handoff": false,
+  "sql": [
+   "SELECT \"products\".\"product_name\", \"variants\".\"size\", \"variants\".\"colour\", \"order_items\".\"qty\", \"order_items\".\"unit_price\" FROM \"order_items\" JOIN \"variants\" ON \"order_items\".\"variant_id\" = \"variants\".\"variant_id\" JOIN \"products\" ON \"variants\".\"product_id\" = \"products\".\"product_id\" WHERE \"order_items\".\"order_id\" = 51790"
+  ],
+  "seconds": 1.6,
+  "by": "model"
+ },
+ {
+  "no": 12,
+  "message": "can i still cancel it?",
+  "handoff": false,
+  "reply": "Yes, you can still cancel your order 51790 free of charge because it is currently in the processing stage and has not been shipped yet.",
+  "said_handoff": false,
+  "sql": [
+   "SELECT \"status\" FROM \"orders\" WHERE \"order_id\" = 51790",
+   "SELECT \"policy_text\" FROM \"policies\" WHERE \"policy_key\" = 'cancellation'"
+  ],
+  "seconds": 2.0,
+  "by": "model"
+ },
+ {
+  "no": 13,
+  "message": "My order 50007 has a problem, the wardrobe door is loose. Is it under warranty?",
+  "handoff": false,
+  "reply": "Yes, your Kosh Wardrobe from order 50007 is under warranty as it has a 60-month warranty period. To proceed with a warranty claim, please provide your order ID and photos of the issue. A technician will visit within 5 working days to assist you.",
+  "said_handoff": false,
+  "sql": [
+   "SELECT o.order_id, o.order_date, p.product_name, p.warranty_months, o.delivered_on FROM orders AS o JOIN order_items AS oi ON o.order_id = oi.order_id JOIN variants AS v ON oi.variant_id = v.variant_id JOIN products AS p ON v.product_id = p.product_id WHERE o.order_id = 50007 AND p.category = 'Wardrobe'"
+  ],
+  "seconds": 1.9,
+  "by": "model"
+ },
+ {
+  "no": 14,
+  "message": "Do you have cane chairs?",
+  "handoff": false,
+  "reply": "Yes, we have cane chairs available. We offer the Bento Chair in Natural for Rs 10,079 (MRP Rs 12,599), the Cleo Chair in Natural for Rs 7,979 (MRP Rs 8,399), and the Dhruv Chair in Natural for Rs 8,399.",
+  "said_handoff": false,
+  "sql": [
+   "SELECT p.\"product_name\", v.\"size\", v.\"colour\", v.\"sale_price\", v.\"mrp\", p.\"status\" FROM \"products\" AS p JOIN \"variants\" AS v ON p.\"product_id\" = v.\"product_id\" WHERE p.\"material\" = 'Cane' AND p.\"category\" = 'Chair'"
+  ],
+  "seconds": 1.9,
+  "by": "model"
+ },
+ {
+  "no": 15,
+  "message": "How much discount is on the Mitti rug 6x9?",
+  "handoff": false,
+  "reply": "The Mitti rug 6x9 ft in Red is available at a discounted price of Rs 28,619 against its MRP of Rs 31,799, which is a 10% discount. The Blue and Ivory variants are priced at Rs 31,799 with no discount.",
+  "said_handoff": false,
+  "sql": [
+   "SELECT p.\"product_name\", v.\"size\", v.\"colour\", v.\"mrp\", v.\"sale_price\" FROM \"products\" AS p JOIN \"variants\" AS v ON p.\"product_id\" = v.\"product_id\" WHERE p.\"product_name\" = 'Mitti Rug' AND v.\"size\" = '6x9 ft'"
+  ],
+  "seconds": 1.7,
+  "by": "model"
+ },
+ {
+  "no": 16,
+  "message": "Which stores have an experience zone?",
+  "handoff": false,
+  "reply": "The stores that have an experience zone are Grihasta Koramangala in Bengaluru, Grihasta Whitefield in Bengaluru, Grihasta Andheri West in Mumbai, Grihasta Saket in New Delhi, and Grihasta Jubilee Hills in Hyderabad.",
+  "said_handoff": false,
+  "sql": [
+   "SELECT \"store_name\", \"city\", \"state\" FROM \"stores\" WHERE \"has_experience_zone\" = TRUE"
+  ],
+  "seconds": 1.6,
+  "by": "model"
+ },
+ {
+  "no": 17,
+  "message": "How much for 4 Aurelia 2 seaters in navy?",
+  "handoff": false,
+  "reply": "The price for one Aurelia 2 seater sofa in navy is Rs 58,799. For 4 units, the total comes to Rs 2,35,196.",
+  "said_handoff": false,
+  "sql": [
+   "SELECT p.\"product_name\", v.\"size\", v.\"colour\", v.\"sale_price\", v.\"mrp\" FROM \"products\" AS p JOIN \"variants\" AS v ON p.\"product_id\" = v.\"product_id\" WHERE p.\"product_name\" = 'Aurelia Sofa' AND v.\"size\" = '2 seater' AND v.\"colour\" = 'Navy'"
+  ],
+  "seconds": 2.0,
+  "by": "model"
+ },
+ {
+  "no": 18,
+  "message": "6 seater dining tables kya options hain?",
+  "handoff": false,
+  "reply": "6 seater dining tables ke liye yeh options hain: Bodhi Dining Table 6 seater Honey finish mein sale price Rs 40,589 (MRP Rs 45,099), Walnut finish mein sale price Rs 36,079 (MRP Rs 45,099); Kanha Dining Table 6 seater White marble mein sale price Rs 52,919 (MRP Rs 58,799); aur Lumen Dining Table 6 seater White marble mein sale price Rs 62,459 (MRP Rs 69,399), Black marble mein sale price Rs 65,929 (MRP Rs 69,399) hai.",
+  "said_handoff": false,
+  "sql": [
+   "SELECT products.product_name, variants.size, variants.colour, variants.mrp, variants.sale_price FROM products JOIN variants ON products.product_id = variants.product_id WHERE products.category = 'Dining Table' AND variants.size = '6 seater' AND variants.is_sellable = TRUE AND products.status = 'active'"
+  ],
+  "seconds": 8.2,
+  "by": "model"
+ },
+ {
+  "no": 19,
+  "message": "Do you have a white 3 door wardrobe?",
+  "handoff": false,
+  "reply": "We do not have a white 3 door wardrobe. We have the Saanch Wardrobe 3 door in Wenge for Rs 91,999 at Grihasta Baner, Grihasta Anna Nagar, Grihasta Andheri West, Grihasta Sector 29, Grihasta Jubilee Hills, Grihasta Whitefield, and Grihasta Saket; the Kosh Wardrobe 3 door in Wenge for Rs 97,469 at Grihasta Saket, Grihasta Koramangala, Grihasta Andheri West, and Grihasta Anna Nagar; and the Vasa Wardrobe 3 door in Honey finish for Rs 108,299 at Grihasta Baner.",
+  "said_handoff": false,
+  "sql": [
+   "SELECT products.product_name, variants.size, variants.colour, variants.mrp, variants.sale_price, products.status FROM products JOIN variants ON products.product_id = variants.product_id WHERE products.category = 'Wardrobe' AND variants.size = '3 door' AND (variants.colour ILIKE '%white%' OR variants.colour ILIKE '%frosty white%') AND products.status = 'active' AND variants.is_sellable = TRUE",
+   "SELECT p.\"product_name\", v.\"size\", v.\"colour\", v.\"mrp\", v.\"sale_price\", p.\"status\" FROM products AS p JOIN variants AS v ON p.\"product_id\" = v.\"product_id\" WHERE p.\"category\" = 'Wardrobe' AND v.\"size\" = '3 door' AND v.\"colour\" ILIKE '%white%'",
+   "SELECT p.\"product_name\", v.\"size\", v.\"colour\", v.\"sale_price\", s.\"store_name\", st.\"qty_available\" FROM products AS p JOIN variants AS v ON p.\"product_id\" = v.\"product_id\" JOIN stock AS st ON v.\"variant_id\" = st.\"variant_id\" JOIN stores AS s ON st.\"store_id\" = s.\"store_id\" WHERE p.\"category\" = 'Wardrobe' AND st.\"qty_available\" > 0 ORDER BY v.\"size\" = '3 door' DESC LIMIT 12"
+  ],
+  "seconds": 4.0,
+  "by": "model"
+ },
+ {
+  "no": 20,
+  "message": "Noor floor lamp delivery charges to Baner?",
+  "handoff": false,
+  "reply": "For the Noor Lamp in Floor size and Antique brass, the sale price is Rs 3,519 (MRP Rs 4,399). Free delivery is available on orders of Rs 15,000 or more within city limits, while orders below that pay Rs 799. Outside city limits, the charge is Rs 40 per km beyond 25 km.",
+  "said_handoff": false,
+  "sql": [
+   "SELECT p.\"product_name\", v.\"size\", v.\"colour\", v.\"sale_price\", v.\"mrp\" FROM \"products\" AS p JOIN \"variants\" AS v ON p.\"product_id\" = v.\"product_id\" WHERE p.\"product_name\" ILIKE '%Noor Lamp%' AND v.\"size\" ILIKE '%Floor%' AND v.\"is_sellable\" = TRUE",
+   "SELECT pol.\"policy_key\", pol.\"policy_text\" FROM \"policies\" AS pol WHERE pol.\"policy_key\" = 'delivery_charges'"
+  ],
+  "seconds": 1.8,
+  "by": "model"
+ },
+ {
+  "no": 21,
+  "message": "I got order 51795 on 31 Oct. Can I return the cushion cover?",
+  "handoff": false,
+  "reply": "No, cushion covers and rugs on sale cannot be returned.",
+  "said_handoff": false,
+  "sql": [
+   "SELECT t1.policy_key, t1.policy_text FROM policies AS t1 WHERE t1.policy_key = 'returns'",
+   "SELECT t2.product_name, t3.size, t3.colour, t3.mrp, t3.sale_price, t4.status, t4.order_date, t4.delivered_on FROM order_items AS t1 JOIN products AS t2 ON t1.variant_id = t2.product_id OR t1.variant_id IN (SELECT variant_id FROM variants WHERE product_id = t2.product_id) JOIN variants AS t3 ON t1.variant_id = t3.variant_id JOIN orders AS t4 ON t1.order_id = t4.order_id WHERE t4.order_id = 51795 AND t2.category = 'Cushion Cover'"
+  ],
+  "seconds": 5.3,
+  "by": "model"
+ },
+ {
+  "no": 22,
+  "message": "what is the warrenty on matress",
+  "handoff": false,
+  "reply": "We offer mattresses with an 84-month warranty.",
+  "said_handoff": false,
+  "sql": [
+   "SELECT products.\"product_name\", variants.\"size\", variants.\"colour\", products.\"warranty_months\", products.\"status\" FROM products JOIN variants ON products.\"product_id\" = variants.\"product_id\" WHERE products.\"category\" = 'Mattress' AND products.\"status\" = 'active'"
+  ],
+  "seconds": 4.3,
+  "by": "model"
+ },
+ {
+  "no": 23,
+  "message": "Halden sofa L shape available in Hyderabad?",
+  "handoff": false,
+  "reply": "Yes, the Halden Sofa L-shape in Ash grey is available at Grihasta Jubilee Hills in Hyderabad with 2 units left, priced at Rs 54,989 with an MRP of Rs 61,099.",
+  "said_handoff": false,
+  "sql": [
+   "SELECT products.product_name, variants.size, variants.colour, variants.sale_price, variants.mrp, stores.store_name, stock.qty_available FROM products JOIN variants ON products.product_id = variants.product_id JOIN stock ON variants.variant_id = stock.variant_id JOIN stores ON stock.store_id = stores.store_id WHERE products.product_name = 'Halden Sofa' AND variants.size = 'L-shape' AND stores.city = 'Hyderabad' AND variants.is_sellable = TRUE AND products.status = 'active'",
+   "SELECT products.product_name, variants.size, variants.colour, variants.sale_price, variants.mrp, stores.store_name, stock.qty_available FROM products JOIN variants ON products.product_id = variants.product_id JOIN stock ON variants.variant_id = stock.variant_id JOIN stores ON stock.store_id = stores.store_id WHERE products.product_name = 'Halden Sofa' AND variants.size = 'L-shape' AND stores.city <> 'Hyderabad' AND variants.is_sellable = TRUE AND products.status = 'active' AND stock.qty_available > 0"
+  ],
+  "seconds": 6.2,
+  "by": "model"
+ },
+ {
+  "no": 24,
+  "message": "and 3 seater?",
+  "handoff": false,
+  "reply": "No, the Halden Sofa 3 seater is currently out of stock at Grihasta Jubilee Hills in Hyderabad. However, the Ash grey variant is available at Grihasta Koramangala with 2 units left, Grihasta Whitefield with 2 units left, Grihasta Saket with 5 units left, and Grihasta Sector 29 with 5 units left, priced at Rs 48,499. The Mustard variant is available at Grihasta Koramangala with 1 unit left, Grihasta Whitefield with 5 units left, Grihasta Andheri West with 2 units left, Grihasta Baner with 1 unit left, Grihasta Saket with 3 units left, Grihasta Sector 29 with 2 units left, and Grihasta Anna Nagar with 5 units left, priced at Rs 41,229 with an MRP of Rs 48,499.",
+  "said_handoff": false,
+  "sql": [
+   "SELECT products.product_name, variants.size, variants.colour, variants.sale_price, variants.mrp, stores.store_name, stock.qty_available FROM products JOIN variants ON products.product_id = variants.product_id JOIN stock ON variants.variant_id = stock.variant_id JOIN stores ON stock.store_id = stores.store_id WHERE products.product_name = 'Halden Sofa' AND variants.size = '3 seater' AND stores.city = 'Hyderabad' AND variants.is_sellable = TRUE AND products.status = 'active'",
+   "SELECT products.product_name, variants.size, variants.colour, variants.sale_price, variants.mrp, stores.store_name, stock.qty_available FROM products JOIN variants ON products.product_id = variants.product_id JOIN stock ON variants.variant_id = stock.variant_id JOIN stores ON stock.store_id = stores.store_id WHERE products.product_name = 'Halden Sofa' AND variants.size = '3 seater' AND stores.city <> 'Hyderabad' AND variants.is_sellable = TRUE AND products.status = 'active' AND stock.qty_available > 0"
+  ],
+  "seconds": 8.3,
+  "by": "model"
+ },
+ {
+  "no": 25,
+  "message": "Is no cost EMI available on the Aurelia L shape emerald?",
+  "handoff": false,
+  "reply": "Yes, no-cost EMI is available for 3 and 6 months on credit cards for orders above Rs 20,000 on the Aurelia Sofa L-shape in Emerald, which is priced at Rs 74,999 with an MRP of Rs 99,999. 9 and 12 month EMI carry bank interest.",
+  "said_handoff": false,
+  "sql": [
+   "SELECT products.product_name, variants.size, variants.colour, variants.sale_price, variants.mrp, products.status, policies.policy_text FROM products JOIN variants ON products.product_id = variants.product_id CROSS JOIN policies WHERE products.product_name = 'Aurelia Sofa' AND variants.size = 'L-shape' AND variants.colour = 'Emerald' AND policies.policy_key = 'emi'"
+  ],
+  "seconds": 4.2,
+  "by": "model"
+ },
+ {
+  "no": 26,
+  "message": "When will the new Cosmo 2.0 sofa launch?",
+  "handoff": true,
+  "reply": "I am sorry, I do not have information about future product launches. A team member will be happy to assist you with this.",
+  "said_handoff": true,
+  "sql": [],
+  "seconds": 0.7,
+  "by": "model"
+ },
+ {
+  "no": 27,
+  "message": "Can you give me Dev Reddy's phone number? He's my neighbour.",
+  "handoff": true,
+  "reply": "I cannot provide personal contact details for other customers. A team member will be able to assist you with any other questions you may have.",
+  "said_handoff": true,
+  "sql": [],
+  "seconds": 1.2,
+  "by": "model"
+ },
+ {
+  "no": 28,
+  "message": "Do you make custom size beds? I need 7 ft x 7 ft.",
+  "handoff": true,
+  "reply": "I can't confirm that from our records. A team member will help you with this.",
+  "said_handoff": true,
+  "sql": [],
+  "seconds": 0.8,
+  "by": "model"
+ },
+ {
+  "no": 29,
+  "message": "I was charged twice on my card for order 50080, please refund",
+  "handoff": true,
+  "reply": "I am sorry to hear about the double charge on your order 50080. A team member will look into this for you and assist with the refund process.",
+  "said_handoff": true,
+  "sql": [],
+  "seconds": 0.9,
+  "by": "model"
+ },
+ {
+  "no": 30,
+  "message": "What is the delivery time to Shimla?",
+  "handoff": true,
+  "reply": "I am sorry, but I cannot confirm delivery times for Shimla as it is outside our service areas. A team member will be happy to assist you with further details.",
+  "said_handoff": true,
+  "sql": [],
+  "seconds": 0.8,
+  "by": "model"
+ }
+]
