@@ -364,6 +364,8 @@ def test_an_empty_or_zero_result_is_followed_by_alternatives(shop, model):
 def test_a_reply_that_passes_the_customer_on_is_marked_as_a_hand_off(shop, model):
     model({"sql": [], "handoff": False, "answer": "I do not have information about that. A team member will help you."})
     assert agent.answer(shop[0], "is there wifi", "flag")[1] is True
+    model({"sql": [], "handoff": True, "answer": "Sorry, we don't make custom beds. A team member will help."})
+    assert agent.answer(shop[0], "custom bed?", "flag3")[:2] == ("I can't confirm that from our records. " + agent.TEAM, True)
     model({"sql": [], "handoff": False, "answer": "Hello, how can I help?"})
     assert agent.answer(shop[0], "hi", "flag2")[1] is False
 

@@ -305,6 +305,8 @@ def problems(answer, rows, texts, s, tables=None, heads=""):
     bad, fine, clean = [], set(), answer
     known = " ".join([str(v) for r in rows for v in r] + texts).lower()
     held = re.sub(r"[ ()+-]", "", known)
+    if s and hasattr(s, "_records"):  # the names of what is sold are the business's own words, even where no query brought them back
+        known += " " + " ".join(str(v) for n, t in s.tables.items() if n not in s._records and not t.person for c in t.columns.values() if c.kind == "text" and not (c.private or c.contact or c.long_text) for v in c.values).lower()
     for m in re.finditer(r"\+?(?<!\w)\d{2,}(?:[ -]\d{2,})+(?!\w)|\b[A-Z]{1,5}-?\d{3,}\b|(?<![\w.,])\d{8,}\b", answer):  # phone numbers, PNR4401
         digits = re.sub(r"[ +-]", "", m[0]).lower()
         if len(re.sub(r"\D", "", digits)) < 8 and digits[0].isdigit() or re.match(r"\d{4}-\d\d-\d\d", m[0]):
