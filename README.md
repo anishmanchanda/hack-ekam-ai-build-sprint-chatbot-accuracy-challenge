@@ -2,7 +2,7 @@
 
 A support bot for any PostgreSQL database. It answers from the data or hands off to a person. A model writes the query and wording; code decides what may run and be said.
 
-**Live API:** https://no-cell-no-claim.onrender.com · **Video:** to follow
+**Live API:** https://no-cell-no-claim.onrender.com · **Video:** https://youtu.be/6YVceJFURkk
 
 ## How a message is answered
 
@@ -12,7 +12,7 @@ A support bot for any PostgreSQL database. It answers from the data or hands off
 4. **Word the reply** from the rows and policies.
 5. **Check the reply** (`bot/proof.py`). Every number must come from a row, a policy, the customer, or simple arithmetic on them. Names are checked less strictly. One retry, then a hand-off.
 
-If no model answers in time, a weaker [rule planner](docs/RULE_PLANNER.md) takes over.
+If no model answers in time, a weaker [rule planner](docs/RULE_PLANNER.md) answers.
 
 ## Run it
 
@@ -26,11 +26,11 @@ cp .env.example .env    # any OpenAI-compatible provider
 
 ## Results and limits
 
-178 automated tests pass.
+179 automated tests pass.
 
 On 27 Dec 2026 Claude read the replies to the 30 practice questions against the organisers' answers: all agree, though 20 and 21 leave out a detail. Median 2.0 s, slowest 11.6 s ([replies](evaluation/practice_run.json)). Not a blind score: we had fixed faults these questions showed. One run earlier, busy models caused one needless hand-off.
 
-Free model limits slow it under load.
+Free model limits slow it.
 
 ## AI use
 

@@ -391,3 +391,13 @@ def test_column_names_are_evidence_for_units_and_name_no_thing():
     assert not ask("Parivar has a maternity limit of Rs 50,000 after 24 months.") and not ask("Parivar can be taken for 5, 10 or 25 lakh.")
     assert ask("Parivar has a maternity limit of Rs 75,000.") and ask("Parivar can be taken for 60 lakh.")
     assert not agent.problems("Rs 30 for each extra 500 g.", [("Rs. 30/-",)], [], None, None, "addl_per_500g") and agent.problems("Rs 30 for each extra 500 g.", [("Rs. 30/-",)], [], None)
+
+
+def test_a_giant_database_does_not_hold_up_connect(monkeypatch):
+    import time
+    from bot import app
+    monkeypatch.setattr(app, "CONNECT_WAIT", 0.2)
+    monkeypatch.setattr(agent, "prepare", lambda dsn: time.sleep(3))
+    t = time.time()
+    r = TestClient(app.app).post("/connect", json={"db_url": "postgresql://demo@127.0.0.1:1/x"})
+    assert r.status_code == 200 and r.json()["source_id"] and time.time() - t < 2

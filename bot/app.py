@@ -52,6 +52,9 @@ ROOT = Path(__file__).resolve().parent.parent
 SEAL = Fernet(base64.urlsafe_b64encode(hashlib.sha256((os.getenv("SOURCE_SECRET") or os.urandom(32).hex()).encode()).digest()))
 
 
+CONNECT_WAIT = 50  # seconds; the contest allows 60
+
+
 class ConnectIn(BaseModel):
     db_url: SecretStr = Field(max_length=2000)
 
@@ -96,10 +99,15 @@ def health():
 def connect(body: ConnectIn):
     dsn = body.db_url.get_secret_value()
     reachable(dsn)
-    try:
-        agent.prepare(dsn)
-    except Exception as e:
-        logging.getLogger("bot").warning("connect: %s", e if isinstance(e, db.DatabaseUnavailable) else type(e).__name__)  # still answer: the first message tries again
+    def read():
+        try:
+            agent.prepare(dsn)
+        except Exception as e:
+            logging.getLogger("bot").warning("connect: %s", e if isinstance(e, db.DatabaseUnavailable) else type(e).__name__)  # still answer: the first message tries again
+
+    reading = threading.Thread(target=read, daemon=True)
+    reading.start()
+    reading.join(CONNECT_WAIT)  # a giant database goes on being read while the caller gets the reply it is owed
     return {"source_id": SEAL.encrypt(dsn.encode()).decode()}
 
 
